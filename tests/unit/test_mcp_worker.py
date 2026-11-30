@@ -206,3 +206,27 @@ def test_monitor_never_prints_analytics(monkeypatch, capsys, errors) -> None:
     else:
         mcp_worker.monitor()
     assert capsys.readouterr() == ("", "")
+
+
+@pytest.mark.parametrize(
+    ("accounts", "unavailable"),
+    [
+        ([{"workersInvocationsAdaptive": []}], False),
+        ([{"workersInvocationsAdaptive": None}], True),
+        ([], True),
+    ],
+)
+def test_monitor_passes_a_day_without_invocations_only_when_the_account_answers(
+    monkeypatch, capsys, accounts, unavailable
+) -> None:
+    monkeypatch.setenv("CLOUDFLARE_ANALYTICS_TOKEN", "fake")
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "account")
+    monkeypatch.setattr(mcp_worker, "smoke", lambda: None)
+    document = {"data": {"viewer": {"accounts": accounts}}}
+    monkeypatch.setattr(usage, "_post", lambda _token, _payload: document)
+    if unavailable:
+        with pytest.raises(CloudflareError, match=r"^MCP pilot metrics unavailable$"):
+            mcp_worker.monitor()
+    else:
+        mcp_worker.monitor()
+    assert capsys.readouterr() == ("", "")
