@@ -4,9 +4,9 @@ export const DEFAULT_LIMIT = 50;
 export const MAX_LIMIT = 250;
 
 export const FIXTURE_INSTRUCTIONS =
-  "loremfile.dev fixtures are dedicated to the public domain under CC0 1.0 Universal. " +
-  "You may reuse them without attribution. Each published fixture has a stable URL " +
-  "and the bytes at that URL never change.";
+  "These tools return metadata for the test files published at loremfile.dev: URLs, sizes, " +
+  "SHA-256 hashes and measured properties, never file contents. " +
+  "Licence: https://loremfile.dev/legal/license.";
 
 const FIXTURE_LICENSE = "CC0-1.0";
 // The same extension pairs as site search. Keep the catalogue key in the result.

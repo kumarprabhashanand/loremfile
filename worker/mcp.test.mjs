@@ -199,8 +199,8 @@ test("discovery and results expose licence, hashes and measured properties", asy
   intercept(t);
   const handle = start();
   const { result: { instructions } } = await rpc(handle, "initialize");
-  assert.match(instructions, /CC0 1\.0 Universal/);
-  assert.match(instructions, /the bytes at that URL never change/);
+  assert.match(instructions, /https:\/\/loremfile\.dev\/legal\/license/);
+  assert.doesNotMatch(instructions, /verify_file/);
 
   const { result: { tools } } = await rpc(handle, "tools/list");
   const [list, describe] = tools;
@@ -351,8 +351,8 @@ test("modern discovery and calls are stateless and require matching metadata hea
   const { result } = await discover.json();
   assert.ok(result.supportedVersions.includes(modernVersion));
   assert.deepEqual(result.capabilities, { tools: {} });
-  assert.match(result.instructions, /CC0 1\.0 Universal/);
-  assert.match(result.instructions, /the bytes at that URL never change/);
+  assert.match(result.instructions, /https:\/\/loremfile\.dev\/legal\/license/);
+  assert.doesNotMatch(result.instructions, /verify_file/);
   const listing = await post(start(), "tools/list", { _meta: meta }, extra("tools/list"), 2);
   assert.deepEqual((await listing.json()).result.tools.map((tool) => tool.name), names);
   const method = "tools/call";

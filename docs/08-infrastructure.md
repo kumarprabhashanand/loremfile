@@ -120,6 +120,7 @@ Do these in order. Each step says how to verify it.
   "early_hints": "off",
   "polish": "off",
   "mirage": "off",
+  "nel": { "enabled": false },
   "security_header": {
     "strict_transport_security": {
       "enabled": true,

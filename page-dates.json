@@ -40,8 +40,8 @@
     "sha256": "22d44d284fd08ee174e7fb7165086df003732c16d0451facefd52f36e79a0847"
   },
   "changelog": {
-    "date": "2026-11-24",
-    "sha256": "622ddd1fd540e14ab104b3b3de9f8578d9a5d323056b671494a578325c71674e"
+    "date": "2026-11-30",
+    "sha256": "8d7c2804c0623f9028870166f1b64090fc850c625827e62893cafbdcb26fc63b"
   },
   "compat": {
     "date": "2026-11-14",
@@ -136,8 +136,8 @@
     "sha256": "7ec98de1e9fad85a1a801b6432499e41c3143f1e6e89cfc0353a8c5c7fae5b4e"
   },
   "docs/mcp": {
-    "date": "2026-11-13",
-    "sha256": "e7f8abeaa98eacffa0bfc6d8ed791c56d86cbe8581d1a190c8b5fc6147a83672"
+    "date": "2026-11-30",
+    "sha256": "93813b59ffe435eed4332bc9c651babd0f385144ddfde10961011ffd57b4429d"
   },
   "docs/naming": {
     "date": "2026-11-24",

@@ -19,7 +19,7 @@ The site is static HTML rendered at build time from the manifest and stored in t
 | `/docs/contributing` | Rendered `CONTRIBUTING.md` | Links to the fixture-request issue template |
 | `/docs/security-policy` | `site/content/pages/security-policy.md` = `10` §7 verbatim | Referenced by security.txt |
 | `/docs` and `/legal` | Index pages listing their children (so `/docs/` and `/legal/` resolve after the trailing-slash rewrite) | |
-| `/legal/license`, `/legal/terms`, `/legal/privacy` | Legal | Full texts in `13` §1.1, §2, §3. `/legal/privacy` names the operator: its values are filled in **only** in jobs using the `production` environment (`13` §3b, ADR-028); pull-request CI renders placeholders |
+| `/legal/license`, `/legal/terms`, `/legal/privacy` | Legal | Full texts in `13` §1.1, §2, §3. None names the operator; `/legal/privacy` points to the Impressum |
 | `/legal/imprint` | Legal, headed **"Impressum"** | Template in `13` §3b (§ 18 Abs. 1 MStV, ADR-028). Filled in only in `production`-environment jobs from `IMPRINT_NAME`, `IMPRINT_STREET`, `IMPRINT_POSTAL_CITY`; the deploy **fails** if any is missing or empty |
 | `/changelog` | Catalog versions | From `CHANGELOG.md` |
 | `/status` | Static page explaining that a daily health check runs and linking to the open `health` issues in GitHub | No dynamic status (nothing to host it) |

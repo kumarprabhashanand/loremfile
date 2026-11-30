@@ -81,11 +81,8 @@ def replace(old: str, new: str) -> Callable[[bytes], bytes]:
     return edit
 
 
-ESCAPED_NAME = html.escape(VALUES["IMPRINT_NAME"], quote=True)
 COMPARISONS = (
-    "legal:same-controller /legal/privacy",
-    "legal:no-street /legal/privacy",
-    "legal:no-postal-city /legal/privacy",
+    "legal:no-value /legal/privacy",
     "legal:no-value /legal/terms",
     "legal:no-value /legal/license",
     "legal:no-value /legal",
@@ -98,9 +95,7 @@ def test_production_s_shape_passes_every_check(
     found = by_name(findings(monkeypatch, serve(pages)))
     named = {
         "legal:filled /legal/imprint",
-        "legal:filled /legal/privacy",
         "legal:imprint-lines /legal/imprint",
-        "legal:controller-paragraph /legal/privacy",
         *COMPARISONS,
         "legal:no-twin /legal/privacy/index.md",
         "legal:no-twin /legal/imprint/index",
@@ -129,61 +124,17 @@ def test_the_twelve_twin_paths_cover_the_build_guard_and_both_pages() -> None:
 
 def test_the_neighbours_are_every_legal_page_that_names_nobody() -> None:
     named = {routes.public_path(key) for key, _, _ in build.LEGAL} - {
-        routes.public_path(key) for key in routes.LEGAL_KEYS
+        routes.public_path(key) for key in legal.REQUIRED
     }
     assert set(verify_live.LEGAL_NEIGHBOURS) == named | {"/legal"}
 
 
-@pytest.mark.parametrize(
-    ("value", "check"),
-    [("IMPRINT_STREET", "no-street"), ("IMPRINT_POSTAL_CITY", "no-postal-city")],
-)
-def test_privacy_carrying_the_address_fails(
-    monkeypatch: pytest.MonkeyPatch, pages: dict[str, bytes], value: str, check: str
-) -> None:
-    edit = replace("</main>", f"<p>{html.escape(VALUES[value])}</p></main>")
-    found = by_name(findings(monkeypatch, serve(pages, **{"/legal/privacy": edit})))
-    assert found[f"legal:{check} /legal/privacy"].status is Status.LEGAL_VALUE
-    others = [f for name, f in found.items() if name != f"legal:{check} /legal/privacy"]
-    assert all(f.status is Status.OK for f in others)
-
-
-def test_privacy_naming_another_controller_fails(
-    monkeypatch: pytest.MonkeyPatch, pages: dict[str, bytes]
-) -> None:
-    edit = replace(f"<p>{ESCAPED_NAME} is", "<p>Someone Else is")
-    found = by_name(findings(monkeypatch, serve(pages, **{"/legal/privacy": edit})))
-    assert found["legal:same-controller /legal/privacy"].status is Status.LEGAL_VALUE
-    assert found["legal:controller-paragraph /legal/privacy"].status is Status.OK
-
-
-def test_the_paragraph_before_86_fails_on_shape_street_and_city(
-    monkeypatch: pytest.MonkeyPatch, pages: dict[str, bytes]
-) -> None:
-    """The text production served until 2026-10-13, as the old template rendered it."""
-    street, city = (html.escape(VALUES[n]) for n in ("IMPRINT_STREET", "IMPRINT_POSTAL_CITY"))
-    old = (
-        f"<p><strong>Who is responsible.</strong> {ESCAPED_NAME}, {street}, {city}\n"
-        "is the controller for the personal data described here. Contact: hello@loremfile.dev.</p>"
-    )
-
-    def edit(body: bytes) -> bytes:
-        current = verify_live.PRIVACY_CONTROLLER.search(body.decode())
-        assert current is not None
-        return body.replace(current.group(0).encode(), old.encode())
-
-    found = by_name(findings(monkeypatch, serve(pages, **{"/legal/privacy": edit})))
-    assert found["legal:controller-paragraph /legal/privacy"].status is Status.LEGAL_VALUE
-    assert found["legal:same-controller /legal/privacy"].status is Status.UNREADABLE
-    assert found["legal:no-street /legal/privacy"].status is Status.LEGAL_VALUE
-    assert found["legal:no-postal-city /legal/privacy"].status is Status.LEGAL_VALUE
-
-
-@pytest.mark.parametrize("path", ["/legal/terms", "/legal/license", "/legal"])
+@pytest.mark.parametrize("name", sorted(VALUES))
+@pytest.mark.parametrize("path", verify_live.LEGAL_NEIGHBOURS)
 def test_a_page_that_names_nobody_carrying_a_value_fails(
-    monkeypatch: pytest.MonkeyPatch, pages: dict[str, bytes], path: str
+    monkeypatch: pytest.MonkeyPatch, pages: dict[str, bytes], path: str, name: str
 ) -> None:
-    edit = replace("</main>", f"<p>{html.escape(VALUES['IMPRINT_POSTAL_CITY'])}</p></main>")
+    edit = replace("</main>", f"<p>{html.escape(VALUES[name])}</p></main>")
     found = by_name(findings(monkeypatch, serve(pages, **{path: edit})))
     assert found[f"legal:no-value {path}"].status is Status.LEGAL_VALUE
 
@@ -216,11 +167,8 @@ def unfilled(body: bytes) -> bytes:
 def test_served_placeholders_fail_and_compare_nothing(
     monkeypatch: pytest.MonkeyPatch, pages: dict[str, bytes]
 ) -> None:
-    """Otherwise a blank Impressum would pass: three non-empty lines, the same "name"."""
-    overrides = {"/legal/imprint": unfilled, "/legal/privacy": unfilled}
-    found = by_name(findings(monkeypatch, serve(pages, **overrides)))
+    found = by_name(findings(monkeypatch, serve(pages, **{"/legal/imprint": unfilled})))
     assert found["legal:filled /legal/imprint"].status is Status.LEGAL_VALUE
-    assert found["legal:filled /legal/privacy"].status is Status.LEGAL_VALUE
     assert found["legal:imprint-lines /legal/imprint"].status is Status.UNREADABLE
     for name in COMPARISONS:
         assert found[name].status is Status.UNREADABLE, name
@@ -233,11 +181,10 @@ def test_an_imprint_line_left_blank_is_unreadable_too(
     edit = replace(f"{street}<br />", " <br />")
     found = by_name(findings(monkeypatch, serve(pages, **{"/legal/imprint": edit})))
     assert found["legal:imprint-lines /legal/imprint"].status is Status.UNREADABLE
-    assert found["legal:no-street /legal/privacy"].status is Status.UNREADABLE
+    assert found["legal:no-value /legal/privacy"].status is Status.UNREADABLE
 
 
 def last_h2_demoted(body: bytes) -> bytes:
-    """The last one: the first on privacy is the controller section, checked on its own."""
     head, found, tail = body.rpartition(b"<h2 ")
     assert found
     return head + b"<h3 " + tail
@@ -297,9 +244,9 @@ def test_an_unreachable_privacy_page_is_not_a_pass(
     monkeypatch: pytest.MonkeyPatch, pages: dict[str, bytes]
 ) -> None:
     found = by_name(findings(monkeypatch, serve(pages, **{"/legal/privacy": Response(503, {})})))
-    assert found["legal:controller-paragraph /legal/privacy"].status is Status.STATUS
-    assert found["legal:same-controller /legal/privacy"].status is Status.UNREADABLE
-    assert found["legal:no-street /legal/privacy"].status is Status.UNREADABLE
+    assert found["legal:no-value /legal/privacy"].status is Status.STATUS
+    for check in ("sections", "no-em-dash", "dated"):
+        assert found[f"legal:{check} /legal/privacy"].status is Status.STATUS
 
 
 @pytest.mark.parametrize(

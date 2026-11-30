@@ -414,8 +414,6 @@ def test_the_agent_check_finds_a_cheerful_name_that_is_a_token() -> None:
 
 
 def test_each_published_template_carries_exactly_its_placeholders() -> None:
-    """Per page, from the quoted text the build publishes: the Impressum all three, the
-    privacy notice the name, pointing to the Impressum for the address (docs/13 §3)."""
     source = ROOT / "docs" / "13-legal-and-policy.md"
     headings = {key: heading for key, heading, _ in build.LEGAL}
     texts = {
@@ -424,9 +422,9 @@ def test_each_published_template_carries_exactly_its_placeholders() -> None:
     found = {key: set(PLACEHOLDER.findall(text)) for key, text in texts.items()}
     assert found == {
         "legal/imprint": {"%%IMPRINT_NAME%%", "%%IMPRINT_STREET%%", "%%IMPRINT_POSTAL_CITY%%"},
-        "legal/privacy": {"%%IMPRINT_NAME%%"},
+        "legal/privacy": set(),
     }
-    assert found == {
+    assert {key: names for key, names in found.items() if names} == {
         key: {legal.PLACEHOLDERS[name] for name in names} for key, names in legal.REQUIRED.items()
     }
     assert "[Impressum](/legal/imprint)" in texts["legal/privacy"]

@@ -22,8 +22,9 @@ VALUES = {
     "IMPRINT_POSTAL_CITY": "00000 Example City",
 }
 PLACEHOLDERS = "%%IMPRINT_NAME%%<br>%%IMPRINT_STREET%%<br>%%IMPRINT_POSTAL_CITY%%"
-#: The shape docs/13 §3 publishes: the name, and a pointer to the Impressum for the address.
-PRIVACY = '<p>%%IMPRINT_NAME%% is the controller. <a href="/legal/imprint">Impressum</a></p>'
+PRIVACY = (
+    '<p>The operator named in the <a href="/legal/imprint">Impressum</a> is the controller.</p>'
+)
 
 
 @pytest.fixture
@@ -51,8 +52,9 @@ def shown(report: legal.LegalReport) -> str:
     return " ".join([*report.problems, report.render()])
 
 
-def test_the_values_fill_exactly_the_two_pages_escaped(site: Path) -> None:
-    assert legal.fill(site, VALUES) == 4
+def test_the_values_fill_only_the_imprint_escaped(site: Path) -> None:
+    assert legal.fill(site, VALUES) == 3
+    assert (site / "legal" / "privacy.html").read_text() == PRIVACY
     imprint = (site / "legal" / "imprint.html").read_text()
     assert "Test Operator &amp; Co" in imprint
     assert "%%IMPRINT_" not in imprint
@@ -61,10 +63,8 @@ def test_the_values_fill_exactly_the_two_pages_escaped(site: Path) -> None:
     assert (site / "formats.html").read_text() == "<p>formats</p>"
 
 
-def test_each_page_must_carry_its_own_values_and_the_impressum_all_three() -> None:
-    assert set(legal.REQUIRED) == set(routes.LEGAL_KEYS)
-    assert legal.REQUIRED["legal/imprint"] == legal.SECRETS
-    assert legal.REQUIRED["legal/privacy"] == ("IMPRINT_NAME",)
+def test_only_the_impressum_must_carry_the_values() -> None:
+    assert legal.REQUIRED == {"legal/imprint": legal.SECRETS}
 
 
 @pytest.mark.parametrize(
@@ -73,11 +73,9 @@ def test_each_page_must_carry_its_own_values_and_the_impressum_all_three() -> No
         ("legal/imprint", "IMPRINT_NAME"),
         ("legal/imprint", "IMPRINT_STREET"),
         ("legal/imprint", "IMPRINT_POSTAL_CITY"),
-        ("legal/privacy", "IMPRINT_NAME"),
     ],
 )
 def test_a_page_without_a_value_it_must_carry_is_counted(site: Path, key: str, name: str) -> None:
-    """Control: privacy carrying the name alone passes, so watch the check still fire."""
     legal.fill(site, VALUES)
     page = site / routes.disk_path(key)
     before = page.read_text()
@@ -143,9 +141,9 @@ def test_a_value_in_any_other_key_is_counted_and_never_shown(site: Path, body: s
 
 def test_unfilled_pages_fail_both_guards(site: Path) -> None:
     report = legal.audit(site, VALUES, in_git=never)
-    assert report.placeholders_left == 2
-    assert report.pages_missing_a_value == 2
-    assert sorted(legal.leftover_placeholders(site)) == sorted(routes.LEGAL_KEYS)
+    assert report.placeholders_left == 1
+    assert report.pages_missing_a_value == 1
+    assert sorted(legal.leftover_placeholders(site)) == sorted(legal.REQUIRED)
 
 
 def test_a_value_committed_to_git_fails(site: Path) -> None:
@@ -265,3 +263,15 @@ def test_every_legal_build_receives_the_secret(workflow: str) -> None:
     assert builds, f"empty-set control: {workflow} must build with legal values"
     for step in builds:
         assert step["env"]["FORBIDDEN_STRINGS"] == "${{ secrets.FORBIDDEN_STRINGS }}"
+
+
+@pytest.mark.parametrize("name", sorted(VALUES))
+def test_the_privacy_notice_carrying_a_value_is_counted_and_never_shown(
+    site: Path, name: str
+) -> None:
+    legal.fill(site, VALUES)
+    page = site / routes.disk_path("legal/privacy")
+    page.write_text(f"<p>{html.escape(VALUES[name], quote=True)} is the controller.</p>")
+    report = legal.audit(site, VALUES, in_git=never)
+    assert report.other_keys_with_a_value == 1
+    assert all(value not in shown(report) for value in VALUES.values())
