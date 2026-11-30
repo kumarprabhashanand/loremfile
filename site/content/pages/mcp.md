@@ -5,7 +5,8 @@ It can find a fixture, read its URL and measured properties, and check a file it
 The server returns URLs and metadata. It never returns file bytes. The agent, or your test,
 fetches the URL.
 
-The server talks over stdio. It reads the manifest once per process from loremfile.dev.
+The local server talks over stdio. It reads the manifest once per process from loremfile.dev.
+There is also a [remote server](#is-there-a-remote-server).
 
 ## How do I set it up?
 
@@ -34,6 +35,22 @@ There are three tools. All three are read-only.
 | `list_fixtures` | `format`, `tag`, `max_bytes`, `limit`, `offset` | One page of published fixtures, each with `path`, `url`, `format`, `mime`, `bytes`, `tags` and `description`, plus `total` and `next_offset`. |
 | `describe_fixture` | `path` | One fixture's manifest entry: `url`, `mime`, `bytes`, `sha256`, `size_class`, `tags`, `description`, `props` and `added_in`. |
 | `verify_file` | `path`, `file` | Whether a local file is the published one: `ok`, `changed` or `missing`, with both hashes and sizes. The file is read to hash it and goes nowhere. |
+
+## Is there a remote server?
+
+Yes, at `https://mcp.loremfile.dev/mcp`. It speaks Streamable HTTP and needs no sign-in. In
+Claude Code:
+
+```sh
+claude mcp add --transport http loremfile https://mcp.loremfile.dev/mcp
+```
+
+It has `list_fixtures` and `describe_fixture`. `verify_file` reads a file on your machine, so
+only the local server has it.
+
+The remote server is best effort. It may be slow, limited or unavailable at any time. If your
+tests must not depend on it, use the local server or fetch the file URLs directly: the files
+do not go through it.
 
 ## Is it listed anywhere?
 

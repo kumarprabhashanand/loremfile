@@ -1,9 +1,3 @@
-"""The two pages that name the operator (ADR-028, docs/13 §3b).
-
-Values come only from the production environment and are never printed: every message here
-is a count or a secret's name. Committed pages carry `%%IMPRINT_*%%` placeholders.
-"""
-
 from __future__ import annotations
 
 import html
@@ -17,12 +11,7 @@ from loremfile.site import routes
 
 SECRETS = ("IMPRINT_NAME", "IMPRINT_STREET", "IMPRINT_POSTAL_CITY")
 PLACEHOLDERS = {name: f"%%{name}%%" for name in SECRETS}
-#: What each page must carry once filled: the Impressum all three (§ 18 Abs. 1 MStV), the
-#: privacy notice the controller's name (Art. 13 GDPR), pointing to the Impressum (docs/13 §3).
-REQUIRED: dict[str, tuple[str, ...]] = {
-    "legal/imprint": SECRETS,
-    "legal/privacy": ("IMPRINT_NAME",),
-}
+REQUIRED: dict[str, tuple[str, ...]] = {"legal/imprint": SECRETS}
 
 
 class LegalError(RuntimeError):
@@ -84,7 +73,7 @@ class LegalReport:
             (self.pages_missing_a_value, "legal page(s) lack a value after filling"),
             (
                 self.other_keys_with_a_value,
-                "site key(s) other than legal/imprint and legal/privacy contain a legal value",
+                "site key(s) other than legal/imprint contain a legal value",
             ),
             (self.twins, "twin key(s) of the legal pages exist; the edge rules match exact paths"),
             (self.placeholders_left, "site key(s) still carry an %%IMPRINT_ placeholder"),
@@ -130,14 +119,13 @@ def audit(
     forbidden: Sequence[str] = (),
     forbidden_in_git: Callable[[str], bool] | None = None,
 ) -> LegalReport:
-    """The count-only checks of docs/15 M4.1, run after `fill`."""
     report = LegalReport()
     files = routes.site_files(site_dir)
     escaped = {name: html.escape(value, quote=True).encode() for name, value in values.items()}
     forms = {form for name, value in values.items() for form in (value.encode(), escaped[name])}
     for key, path in files.items():
         body = path.read_bytes()
-        if key in routes.LEGAL_KEYS:
+        if key in REQUIRED:
             report.pages_missing_a_value += not all(escaped[name] in body for name in REQUIRED[key])
         elif any(form in body for form in forms):
             report.other_keys_with_a_value += 1

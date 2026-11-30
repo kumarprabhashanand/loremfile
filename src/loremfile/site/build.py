@@ -1548,6 +1548,7 @@ def llms(
         f"{base}compat",
         "- MCP server for agents: `npx -y loremfile mcp` or `uvx loremfile mcp`, three read-only "
         f"tools (list_fixtures, describe_fixture, verify_file): {base}docs/mcp",
+        "- Remote MCP server, best effort, two of those tools: https://mcp.loremfile.dev/mcp",
         "",
         "## Formats",
     ]

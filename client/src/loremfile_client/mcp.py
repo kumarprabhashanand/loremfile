@@ -44,14 +44,11 @@ UNSUPPORTED_VERSION = -32022
 SERVER_INFO = {"name": "loremfile", "version": __version__}
 
 FIXTURE_INSTRUCTIONS = (
-    "loremfile.dev fixtures are dedicated to the public domain under CC0 1.0 Universal. "
-    "You may reuse them without attribution. Each published fixture has a stable URL "
-    "and the bytes at that URL never change."
+    "These tools return metadata for the test files published at loremfile.dev: URLs, sizes, "
+    "SHA-256 hashes and measured properties, never file contents. "
+    "Licence: https://loremfile.dev/legal/license."
 )
-STDIO_INSTRUCTIONS = (
-    "Use list_fixtures to find files and their hashes, describe_fixture for measured properties, "
-    "and verify_file to check a copy on disk. The tools return URLs, never file contents."
-)
+STDIO_INSTRUCTIONS = "verify_file compares a local file with the published hash."
 INSTRUCTIONS = f"{FIXTURE_INSTRUCTIONS} {STDIO_INSTRUCTIONS}"
 
 FIXTURE_LICENSE = "CC0-1.0"

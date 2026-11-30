@@ -523,15 +523,7 @@ PLACEHOLDER = "%%IMPRINT_"
 IMPRINT_LINES = re.compile(
     r"<p>Angaben gemäß § 18 Abs\. 1 MStV</p>\n<p>([^<\n]+)<br />\n([^<\n]+)<br />\n([^<\n]+)</p>"
 )
-#: The privacy notice's controller section (docs/13 §3): the name, the contact, the pointer.
-PRIVACY_CONTROLLER = re.compile(
-    r'<h2 id="who-is-responsible">Who is responsible</h2>\n'
-    r"<p>([^<\n]+) is the controller for the personal "
-    r"data\ndescribed here\. Contact: hello@loremfile\.dev\. The postal address is in the\n"
-    r'<a href="/legal/imprint">Impressum</a>\.</p>'
-)
-#: The legal pages that name nobody.
-LEGAL_NEIGHBOURS = ("/legal/terms", "/legal/license", "/legal")
+LEGAL_NEIGHBOURS = ("/legal/privacy", "/legal/terms", "/legal/license", "/legal")
 #: Each dated legal page and its number of h2 sections, as the build writes them; a unit test
 #: holds these to the build, so a text change updates both or fails CI (docs/13 §2).
 LEGAL_SECTIONS = {"/legal/license": 4, "/legal/terms": 11, "/legal/privacy": 9}
@@ -570,42 +562,6 @@ def _filled(path: str, response: Response) -> Finding:
 
 def _carries(text: str, value: str) -> bool:
     return any(form in text for form in {value, html.unescape(value)})
-
-
-def _privacy_findings(
-    privacy: Response, values: list[str] | None, not_compared: str
-) -> list[Finding]:
-    """The controller paragraph, its name against the Impressum's, and no address."""
-    text = privacy.body.decode("utf-8", "replace") if privacy.status == HTTP_OK else ""
-    paragraph = PRIVACY_CONTROLLER.search(text)
-    findings = [_filled("/legal/privacy", privacy)]
-    label = "legal:controller-paragraph /legal/privacy"
-    if privacy.status != HTTP_OK:
-        findings.append(Finding(label, Status.STATUS, str(privacy.status)))
-    elif paragraph is None:
-        findings.append(Finding(label, Status.LEGAL_VALUE, "not in its published form"))
-    else:
-        findings.append(Finding(label, Status.OK))
-    label = "legal:same-controller /legal/privacy"
-    if values is None:
-        findings.append(Finding(label, Status.UNREADABLE, not_compared))
-    elif paragraph is None:
-        findings.append(Finding(label, Status.UNREADABLE, "not compared: no controller paragraph"))
-    elif paragraph.group(1) != values[0]:
-        findings.append(Finding(label, Status.LEGAL_VALUE, "not the Impressum's name"))
-    else:
-        findings.append(Finding(label, Status.OK))
-    for label, line, index in (("no-street", "street", 1), ("no-postal-city", "postal city", 2)):
-        name = f"legal:{label} /legal/privacy"
-        if values is None:
-            findings.append(Finding(name, Status.UNREADABLE, not_compared))
-        elif privacy.status != HTTP_OK:
-            findings.append(Finding(name, Status.UNREADABLE, f"privacy answered {privacy.status}"))
-        elif _carries(text, values[index]):
-            findings.append(Finding(name, Status.LEGAL_VALUE, f"carries the Impressum's {line}"))
-        else:
-            findings.append(Finding(name, Status.OK))
-    return findings
 
 
 def _neighbour_finding(
@@ -663,17 +619,7 @@ def _twin_finding(path: str) -> Finding:
 
 
 def legal_findings() -> list[Finding]:
-    """The legal pages on production, compared against the live Impressum (ADR-028).
-
-    The values exist only in production, so the one source to compare against is the
-    Impressum itself. When it cannot be read, every comparison reports `unreadable`: a check
-    that could not look has learned nothing, and must not pass. Robots header and meta tag
-    on both URL forms are `check_page_headers`'s, which every `--site-dir` run applies.
-    """
-    pages = {
-        path: fetch(path, method="GET")
-        for path in ("/legal/imprint", "/legal/privacy", *LEGAL_NEIGHBOURS)
-    }
+    pages = {path: fetch(path, method="GET") for path in ("/legal/imprint", *LEGAL_NEIGHBOURS)}
     imprint = pages["/legal/imprint"]
     values, why = _imprint_values(imprint)
     label = "legal:imprint-lines /legal/imprint"
@@ -684,7 +630,6 @@ def legal_findings() -> list[Finding]:
         else Finding(label, Status.UNREADABLE, why),
     ]
     not_compared = f"not compared: {why}"
-    findings += _privacy_findings(pages["/legal/privacy"], values, not_compared)
     findings += [
         _neighbour_finding(path, pages[path], values, not_compared) for path in LEGAL_NEIGHBOURS
     ]

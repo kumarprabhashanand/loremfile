@@ -39,7 +39,7 @@ Why CC0 for fixtures: users must be able to embed, redistribute, modify and comm
 >
 > ## Licence
 >
-> Every file is released under CC0 1.0. You may use the files for any purpose, without attribution.
+> We dedicate every right we hold in the files under CC0 1.0. You may use them for any purpose, without attribution.
 >
 > ## Warranty
 >
@@ -73,15 +73,15 @@ Why CC0 for fixtures: users must be able to embed, redistribute, modify and comm
 >
 > ## The metadata API
 >
-> A machine-readable HTTPS endpoint (an MCP server) returns metadata about the files. It needs no authentication, creates no account and asks you for no personal data. Everything on this page applies to it, including the rate limit and the warranty and liability sections. Its shape may change.
+> A machine-readable HTTPS endpoint (an MCP server) returns metadata about the files. It needs no authentication, creates no account and asks you for no personal data. Everything on this page applies to it, including the rate limit and the warranty and liability sections. It may be slow, limited or unavailable at any time, and its shape may change.
 >
 > ## Discontinuation
 >
-> The service may be discontinued at any time, with or without notice. Every file is CC0, and the release archives and `manifest.json` let anyone mirror the collection.
+> The service may be discontinued at any time, with or without notice. The release archives and `manifest.json` let anyone mirror the collection.
 >
 > ## Changes
 >
-> These terms may change. The version in force is the one published here, with the date shown. Every file is CC0 and the release archives can be mirrored, so you keep what you already hold.
+> These terms may change. The version in force is the one published here, with the date shown. You keep the files you already hold.
 >
 > ## Law
 >
@@ -122,22 +122,26 @@ Why CC0 for fixtures: users must be able to embed, redistribute, modify and comm
 >
 > ## Who is responsible
 >
-> `%%IMPRINT_NAME%%` is the controller for the personal data
-> described here. Contact: hello@loremfile.dev. The postal address is in the
-> [Impressum](/legal/imprint).
+> The operator named in the [Impressum](/legal/imprint) is the controller for the personal
+> data described here. Contact: hello@loremfile.dev.
 >
 > ## What is processed, and by whom
 >
-> loremfile.dev has no server, no accounts, no logins,
+> loremfile.dev has no accounts, no logins,
 > no cookies and no analytics scripts. The one exception: if Cloudflare has to show a
 > security check during an attack, it sets one strictly necessary cookie (cf_clearance)
-> recording that the check was passed. Every request is answered by Cloudflare's network in
-> front of a Cloudflare R2 bucket. To deliver and protect the service, Cloudflare processes:
+> recording that the check was passed. Every request is answered by Cloudflare's network:
+> files and pages come from a Cloudflare R2 bucket, and the metadata API at
+> mcp.loremfile.dev runs on Cloudflare Workers. To deliver and protect the service,
+> Cloudflare processes:
 >
 > - your **IP address**;
 > - **request metadata**: timestamp, requested URL, HTTP method and status code, bytes
 >   served, user agent, referrer, TLS and protocol details, and the approximate country
 >   derived from the IP address.
+>
+> A request to the metadata API also carries the request itself, such as a file path or a
+> format. It is used only to answer that request, and we do not store it.
 >
 > An IP address is personal data. Cloudflare, Inc. does this as our **processor** under the
 > Cloudflare Customer Data Processing Addendum; we are the controller. Cloudflare's own
@@ -146,17 +150,18 @@ Why CC0 for fixtures: users must be able to embed, redistribute, modify and comm
 >
 > ## Legal basis
 >
-> Article 6(1)(f) GDPR: our legitimate interests in delivering the file you
+> Article 6(1)(f) GDPR: our legitimate interests in delivering what you
 > asked for, keeping the service available, and protecting it from abuse (rate limiting,
 > blocking attack traffic). There is no profiling, no advertising, no automated
 > decision-making and no tracking across sites. You may object; see **Your rights**.
 >
 > ## What the operator sees
 >
-> **We retain no server logs: there is no server.** We read only
-> aggregated statistics that Cloudflare produces: request counts, bandwidth, cache hit ratio,
-> countries, referrer hosts, top paths and status codes. Those aggregates identify nobody and
-> we do not try to re-identify anyone from them.
+> **We keep no request logs.** We read only aggregated statistics that
+> Cloudflare produces: request and error counts, bandwidth, cache hit ratio, countries, user
+> agents, referrer hosts, top paths and status codes. They contain no IP addresses, and we do
+> not try to identify anyone from them. Request data is kept only as long as needed to
+> deliver and protect the service; we keep none of it ourselves.
 >
 > ## Email
 >
@@ -184,36 +189,32 @@ Why CC0 for fixtures: users must be able to embed, redistribute, modify and comm
 > Contractual Clauses (Module Two, controller to processor), amended by the UK Addendum and the
 > Swiss modifications, which the Cloudflare Customer DPA incorporates. Where Cloudflare's
 > certification under the EU-U.S. Data Privacy Framework, its UK extension or the Swiss-U.S.
-> Data Privacy Framework applies, it covers the transfer as well. Details in §3a.
+> Data Privacy Framework applies, it covers the transfer as well.
 >
 > ## Your rights
 >
 > Under the GDPR and the UK GDPR you have the right of access,
-> rectification, erasure, restriction and portability, and the right to object to processing
-> based on legitimate interests. Write to hello@loremfile.dev; we answer within one month.
-> In practice we hold nothing that identifies you except an email thread you started, so an
-> access or erasure request is normally answered with exactly that. For the data Cloudflare
-> processes on our behalf, send us the approximate time and the URL and we will pass the
-> request to Cloudflare. You may complain to the authority responsible for us, the Berliner
-> Beauftragte für Datenschutz und Informationsfreiheit (datenschutz-berlin.de), or to your
-> own supervisory authority: in the EU the one where you live or work, in the UK the
-> Information Commissioner's Office (ico.org.uk).
+> rectification, erasure, restriction and portability. Write to hello@loremfile.dev; we
+> answer within one month. In practice we hold nothing that identifies you except an email
+> thread you started, so an access or erasure request is normally answered with exactly that.
+> For the data Cloudflare processes on our behalf, send us the approximate time and the URL
+> and we will pass the request to Cloudflare. You may complain to the authority responsible
+> for us, the Berliner Beauftragte für Datenschutz und Informationsfreiheit
+> (datenschutz-berlin.de), or to your own supervisory authority: in the EU the one where you
+> live or work, in the UK the Information Commissioner's Office (ico.org.uk).
+>
+> **Right to object.** You may object at any time, on grounds relating to your particular
+> situation, to processing based on our legitimate interests (Article 21 GDPR). Write to
+> hello@loremfile.dev.
 >
 > ## Changes
 >
 > This notice lives in the project's public repository; its version history is
 > the changelog.
 
-**Placeholders (resolved 2026-09-15, ADR-028).** The contact address is
-**hello@loremfile.dev** (Q-07). The controller is named (Q-21): the notice keeps the
-`%%IMPRINT_NAME%%` placeholder in the repository, and the value is filled in at deploy from
-production secrets exactly as for the Impressum (§3b). Art. 13 GDPR asks for the controller's
-identity and contact details; the requirement for a **serviceable postal address** comes from
-**§ 18 Abs. 1 MStV** for the Impressum, not from Art. 13. **On the owner's instruction
-(2026-10-13) the notice no longer repeats the address.** It names the controller, because for a
-natural person the name is that identity, gives hello@loremfile.dev, and points to
-`/legal/imprint`, which carries the street and postal city in full. `legal.REQUIRED` holds what
-each page must carry once filled.
+**Placeholders (ADR-028).** The contact address is **hello@loremfile.dev** (Q-07). The notice
+names no person: the controller is the operator named in the Impressum (§3b), whose values are
+filled in at deploy from production secrets.
 
 ## 3b. Impressum (`/legal/imprint`) — template, and how its values are handled
 

@@ -149,9 +149,8 @@ def test_no_site_key_sits_under_a_locked_prefix(keys: dict[str, Path]) -> None:
     assert [key for key in keys if any(key.startswith(prefix) for prefix in prefixes)] == []
 
 
-def test_the_legal_placeholders_live_in_exactly_the_two_legal_keys(site: Path) -> None:
-    """Full tokens: the changelog quotes `%%IMPRINT_*%%` as documentation, and must."""
-    assert sorted(legal.leftover_placeholders(site)) == sorted(routes.LEGAL_KEYS)
+def test_the_legal_placeholders_live_only_in_the_imprint(site: Path) -> None:
+    assert sorted(legal.leftover_placeholders(site)) == sorted(legal.REQUIRED)
     assert all(token.startswith("%%IMPRINT_") for token in legal.PLACEHOLDERS.values())
 
 
@@ -405,12 +404,15 @@ def test_the_mcp_page_has_both_configs_the_tools_and_the_registry(site: Path) ->
         'href="https://registry.modelcontextprotocol.io/v0/servers?search=io.github.kumarprabhashanand/loremfile"'
         in page
     )
+    assert "claude mcp add --transport http loremfile https://mcp.loremfile.dev/mcp" in plain
+    assert 'id="is-there-a-remote-server"' in page
 
 
 def test_both_llms_files_point_agents_at_the_mcp_server(site: Path) -> None:
     for key in ("llms.txt", "llms-full.txt"):
         body = text(site, key)
         assert "uvx loremfile mcp" in body and "https://loremfile.dev/docs/mcp" in body, key
+        assert "https://mcp.loremfile.dev/mcp" in body, key
 
 
 def test_every_format_page_names_the_command_for_its_whole_format(site: Path) -> None:

@@ -49,9 +49,7 @@ export const SERVER_INFO = {
   version: JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version,
 };
 
-const STDIO_INSTRUCTIONS =
-  "Use list_fixtures to find files and their hashes, describe_fixture for measured properties, " +
-  "and verify_file to check a copy on disk. The tools return URLs, never file contents.";
+const STDIO_INSTRUCTIONS = "verify_file compares a local file with the published hash.";
 const INSTRUCTIONS = `${FIXTURE_INSTRUCTIONS} ${STDIO_INSTRUCTIONS}`;
 
 /**

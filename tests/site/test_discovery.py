@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from loremfile.site import checks, legal, routes
+from loremfile.site import checks, legal
 
 
 def test_the_discovery_files_follow_their_specifications(
@@ -13,7 +13,5 @@ def test_the_discovery_files_follow_their_specifications(
     assert checks.discovery_problems(site_dir, set(site_keys)) == []
 
 
-def test_pull_request_builds_keep_the_placeholders_in_the_two_legal_pages_only(
-    site_dir: Path,
-) -> None:
-    assert sorted(legal.leftover_placeholders(site_dir)) == sorted(routes.LEGAL_KEYS)
+def test_pull_request_builds_keep_the_placeholders_in_the_imprint_only(site_dir: Path) -> None:
+    assert sorted(legal.leftover_placeholders(site_dir)) == sorted(legal.REQUIRED)
