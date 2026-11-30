@@ -232,7 +232,6 @@ def smoke() -> None:
 
 
 def monitor() -> None:
-    """The public job reports health only. Aggregates stay in Cloudflare and process memory."""
     smoke()
     end = dt.datetime.now(dt.UTC)
     start = end - dt.timedelta(days=1)
@@ -250,6 +249,8 @@ def monitor() -> None:
             },
         )
         rows = document["data"]["viewer"]["accounts"][0]["workersInvocationsAdaptive"]
+        if rows == []:
+            return
         (row,) = rows
         requests, errors = (row["sum"][key] for key in ("requests", "errors"))
         p50, p99 = (row["quantiles"][key] for key in ("cpuTimeP50", "cpuTimeP99"))
