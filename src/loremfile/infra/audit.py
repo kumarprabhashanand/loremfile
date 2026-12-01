@@ -54,6 +54,7 @@ from loremfile.infra.apply import (
     load_desired,
     managed_ruleset_deployed,
     no_entry_point,
+    setting_of,
 )
 from loremfile.infra.cloudflare_api import Client, CloudflareError, Response
 from loremfile.infra.r2 import bucket_name
@@ -226,7 +227,7 @@ def audit_zone_settings(client: Client, report: AuditReport) -> None:
         return
     by_id = {item["id"]: item for item in (current.result or [])}
     for key, value in desired.items():
-        found = by_id.get(key)
+        found = setting_of(client, by_id, key)
         if found is None:
             report.add(f"setting:{key}", UNREADABLE, "not offered on this plan")
         elif found.get("value") != (wanted := converged(found.get("value"), value)):

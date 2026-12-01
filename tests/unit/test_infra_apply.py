@@ -664,3 +664,22 @@ def test_a_single_valued_type_with_one_candidate_still_patches(
 
     assert [w[0] for w in client.writes] == ["PATCH"]
     assert client.writes[0][1].endswith("/c1")
+
+
+def test_a_setting_missing_from_the_list_is_read_and_written_on_its_own_endpoint() -> None:
+    nel = {"id": "nel", "value": {"enabled": True}, "editable": True}
+    client = FakeClient(
+        {
+            f"GET /zones/{OUR_ZONE}/settings": ok([]),
+            f"GET /zones/{OUR_ZONE}/settings/nel": ok(nel),
+        }
+    )
+    client.verify_zone()
+    report = apply_module.Report()
+    apply_module.apply_zone_settings(client, report)
+    assert ("PATCH", f"/zones/{OUR_ZONE}/settings/nel", {"value": {"enabled": False}}) in (
+        client.writes
+    )
+    states = {o.resource: o.state for o in report.outcomes}
+    assert states["setting:nel"] == "updated"
+    assert states["setting:ssl"] == "skipped"
