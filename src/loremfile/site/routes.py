@@ -27,14 +27,9 @@ SITE_CSP: Final = (
 #: Registered relation types only: `sitemap` is not one, and robots.txt names the sitemap.
 LINK_HEADER: Final = '</llms.txt>; rel="describedby", </.well-known/api-catalog>; rel="api-catalog"'
 LEGAL_ROBOTS: Final = "noindex, nofollow, nosnippet"
-#: Both edge rules match these exact paths, so the values may live nowhere else (docs/15 M4.1).
-LEGAL_KEYS: Final = ("legal/imprint", "legal/privacy")
+LEGAL_KEYS: Final = ("legal/imprint",)
 FORMAT_INDEX_DIR: Final = "_formats"
 MCP_INDEX_KEY: Final = "mcp-index.json"
-#: Every other key a build could write a legal page's text to, as `site_files` returns it: a
-#: `legal/privacy/index.html` file becomes `legal/privacy/index`, and the Markdown twin is
-#: `twin_key`. Neither edge rule matches their paths (docs/13 §3b). `legal/privacy.html` is
-#: absent because on disk it is the page itself, never a second key.
 LEGAL_TWINS: Final = tuple(
     twin for key in LEGAL_KEYS for twin in (f"{key}/index", f"{FORMAT_INDEX_DIR}/{key}.md")
 )

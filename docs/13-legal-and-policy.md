@@ -241,7 +241,7 @@ JSON blob, because GitHub warns structured data "can cause secret redaction with
 `AGENTS.md` rule 5 forbids writing them anywhere, for any reason. Rendering lands with M4.1:
 
 1. Committed templates hold `%%IMPRINT_NAME%%`, `%%IMPRINT_STREET%%` and `%%IMPRINT_POSTAL_CITY%%`
-   only. `/legal/imprint` and `/legal/privacy` are filled in **only** in jobs using the
+   only. `/legal/imprint` is filled in **only** in jobs using the
    `production` environment — `deploy.yml` and `health.yml`'s integrity rebuild. Pull-request CI
    renders the placeholders.
 2. **The deploy hard-fails if any `IMPRINT_*` secret is missing or empty** — a blank Impressum

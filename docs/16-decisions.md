@@ -84,6 +84,7 @@ Format: context → decision → consequences. Status is *Accepted* unless noted
 - **Context**: search should land on pages with context; agents should still find fixtures via `llms.txt`/manifest.
 - **Decision**: `X-Robots-Tag: noindex` on files via header rule; `robots.txt` allows everything.
 - **Amended 2026-09-15: the legal pages that name a person are the exception** (ADR-028). `/legal/imprint` and `/legal/privacy` carry `X-Robots-Tag: noindex, nofollow, nosnippet` (header rule `legal_pages_noindex`, `08` §5.3) and the same `<meta name="robots">`; `robots.txt` still allows everything for `User-agent: *` (Google honours `noindex` only on a page it is not blocked from crawling), but disallows both paths for a named group of AI tokens, each checked against its vendor's own documentation (`04` §6); both pages are excluded from `sitemap.xml`, `llms.txt`, `llms-full.txt`, `search-index.json` and all JSON-LD. Every other page stays indexable and every AI crawler stays welcome everywhere else.
+- **Amended 2026-12-01:** `/legal/privacy` names no person, so only `/legal/imprint` keeps the noindex header, the robots.txt disallow and the AI-agent rule.
 
 ## ADR-017 No analytics script; usage from Cloudflare zone analytics
 - **Context**: privacy, CSP strictness, no cookie banner.

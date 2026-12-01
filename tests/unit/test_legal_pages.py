@@ -1,11 +1,3 @@
-"""The two legal pages that name the operator: out of search, AI crawlers and every index.
-
-`/legal/imprint` carries the operator's name and address, `/legal/privacy` the name (ADR-028). The
-values never enter the repository, so nothing here can test them; these tests guard the
-parts that do live here — the edge header rule, the robots.txt specification, and the
-placeholder hygiene of the templates.
-"""
-
 from __future__ import annotations
 
 import datetime as dt
@@ -20,8 +12,7 @@ from loremfile.infra import verify_live
 from loremfile.site import build, legal, routes
 
 ROOT = Path(__file__).resolve().parents[2]
-LEGAL_PAGES = {"/legal/imprint", "/legal/privacy"}
-#: ADR-032 rewrites `/legal/imprint/` to the page, so each rule names both forms.
+LEGAL_PAGES = {"/legal/imprint"}
 RULE_PATHS = LEGAL_PAGES | {f"{page}/" for page in LEGAL_PAGES}
 DIRECTIVE = "noindex, nofollow, nosnippet"
 #: Each checked against its vendor's own documentation (docs/04 §6). Adding one means

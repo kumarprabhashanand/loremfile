@@ -90,9 +90,9 @@
     },
     {
       "ref": "legal_pages_noindex",
-      "description": "keep the pages that name the operator out of search (ADR-028)",
+      "description": "keep the page that names the operator out of search (ADR-028)",
       "enabled": true,
-      "expression": "(http.request.uri.path eq \"/legal/imprint\" or http.request.uri.path eq \"/legal/imprint/\" or http.request.uri.path eq \"/legal/privacy\" or http.request.uri.path eq \"/legal/privacy/\")",
+      "expression": "(http.request.uri.path eq \"/legal/imprint\" or http.request.uri.path eq \"/legal/imprint/\")",
       "action": "rewrite",
       "action_parameters": {
         "headers": {
