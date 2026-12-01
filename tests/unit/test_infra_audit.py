@@ -560,3 +560,16 @@ def test_drift_only_when_no_candidate_matches(monkeypatch: pytest.MonkeyPatch) -
     )
     assert report.findings[0].state == DRIFT
     assert "2 present" in report.findings[0].detail
+
+
+def test_a_setting_missing_from_the_list_is_audited_on_its_own_endpoint() -> None:
+    zone = FakeZone(
+        {
+            "/settings": response([]),
+            "/settings/nel": response({"id": "nel", "value": {"enabled": True}}),
+        }
+    )
+    report = AuditReport()
+    audit.audit_zone_settings(zone, report)  # type: ignore[arg-type]
+    assert [f.resource for f in report.drifted] == ["setting:nel"]
+    assert "setting:ssl" in [f.resource for f in report.findings if f.state == UNREADABLE]

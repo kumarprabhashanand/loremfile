@@ -172,6 +172,14 @@ def converged(current: Any, desired: Any) -> Any:  # noqa: ANN401 - walks decode
     return desired
 
 
+def setting_of(client: Client, by_id: dict[str, dict[str, Any]], key: str) -> dict[str, Any] | None:
+    if key in by_id:
+        return by_id[key]
+    response = client.get(f"/zones/{client.zone_id}/settings/{key}")
+    result = response.result if response.ok else None
+    return result if isinstance(result, dict) and result.get("id") == key else None
+
+
 def apply_zone_settings(client: Client, report: Report) -> None:
     desired = load_desired("zone-settings.json")
     current = client.get(f"/zones/{client.zone_id}/settings")
@@ -180,7 +188,7 @@ def apply_zone_settings(client: Client, report: Report) -> None:
         return
     by_id = {item["id"]: item for item in (current.result or [])}
     for key, value in desired.items():
-        found = by_id.get(key)
+        found = setting_of(client, by_id, key)
         if found is None:
             report.add(f"setting:{key}", "skipped", "not offered on this plan")
             continue
