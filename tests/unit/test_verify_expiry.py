@@ -154,7 +154,9 @@ def test_a_registry_answer_of_404_is_quiet_and_200_raises_the_finding(
         Status.OK,
         "the registry answered 404",
     )
-    assert asked == [("https://rdap.verisign.com/com/v1/domain/loremfile.com", "application/rdap+json")]
+    assert asked == [
+        ("https://rdap.verisign.com/com/v1/domain/loremfile.com", "application/rdap+json")
+    ]
 
     registry(monkeypatch, 200)
     raised = verify_live.watch_finding()
