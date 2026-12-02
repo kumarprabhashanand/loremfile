@@ -18,7 +18,7 @@ import pytest
 from loremfile import __version__, config
 from loremfile.infra import locks, purge
 from loremfile.manifest import Manifest, is_alias
-from loremfile.site import build, checks, icons, legal, page_dates, routes
+from loremfile.site import build, checks, icons, legal, mcp, page_dates, routes
 
 ROOT = Path(__file__).resolve().parents[2]
 WHEN = dt.datetime(2026, 9, 15, 12, 0, tzinfo=dt.UTC)
@@ -310,9 +310,24 @@ def test_a_format_index_has_the_manifest_shape_for_one_format(site: Path) -> Non
     assert [row["path"] for row in index["aliases"]] == ["pdf/sample.pdf"]
 
 
+def test_the_mcp_index_limit_is_400000_and_the_error_says_so(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    manifest = Manifest.load(ROOT / "manifest.json")
+    size = len(mcp.compact_index(manifest))
+    assert mcp.MAX_INDEX_BYTES == 400_000
+    assert 0 < size < mcp.MAX_INDEX_BYTES, "control: the real index fits under the real limit"
+    monkeypatch.setattr(mcp, "MAX_INDEX_BYTES", size - 1)
+    with pytest.raises(ValueError) as refused:
+        mcp.compact_index(manifest)
+    assert str(refused.value) == f"MCP fixture index is {size} bytes (limit {size - 1})"
+    monkeypatch.setattr(mcp, "MAX_INDEX_BYTES", size)
+    assert len(mcp.compact_index(manifest)) == size, "control: exactly at the limit is accepted"
+
+
 def test_mcp_index_has_only_tool_fields(site: Path) -> None:
     payload = (site / "mcp-index.json").read_bytes()
-    assert len(payload) < 150_000
+    assert 0 < len(payload) < mcp.MAX_INDEX_BYTES
     index = json.loads(payload)
     assert set(index) == {"catalog_version", "fixtures", "aliases"}
     columns = index["fixtures"]
