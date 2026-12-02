@@ -1,16 +1,12 @@
-`pptx/with-hidden-slide.pptx` has 3 slides, 1 of them marked hidden. A slideshow skips it,
-but a renderer or PDF converter that draws every slide of `pptx/with-hidden-slide.pptx` shows
-it, and a counter that ignores the flag reports all 3: the one failure here that looks like
-success.
+`pptx/1slide.pptx` is the smallest, a single widescreen slide, for upload forms and thumbnails.
+`pptx/10slides.pptx` has a title on every slide, for slide counting and per-slide text.
 
-`pptx/with-table.pptx` holds a native table and `pptx/with-chart.pptx` a native chart, each on
-its own slide: an extractor that reads only text frames finds none of the table's text in
-the first, and a converter that cannot draw charts leaves a hole in the second, whose numbers
-live in the workbook PowerPoint embeds beside it.
+`pptx/with-hidden-slide.pptx` has one slide marked hidden. A slideshow skips it, but a converter
+that draws every slide shows it, and a counter that ignores the flag gets the count wrong. It is
+the one failure here that looks like success.
 
-`pptx/aspect-4-3-5slides.pptx` measures 9,144,000 by 6,858,000 EMU, 4:3, where `pptx/1slide.pptx`
-measures 12,191,695 by 6,858,000, widescreen: a thumbnailer or converter that assumes widescreen
-crops or letterboxes it. `pptx/1mb.pptx` has speaker notes on all 5 of its slides and 5
-embedded images, for extraction tools that must find notes. `pptx/10slides.pptx` has 10
-titled slides for slide counting and per-slide text, and `pptx/1slide.pptx` is the smallest,
-for upload forms and thumbnailers.
+`pptx/with-table.pptx` has a real table and `pptx/with-chart.pptx` a real chart. A tool that reads
+only text boxes finds none of the table's text, and a converter that cannot draw charts leaves a
+hole where the chart was. `pptx/aspect-4-3-5slides.pptx` is 4:3 instead of widescreen, so a tool
+that assumes widescreen crops it or adds bars. `pptx/1mb.pptx` has speaker notes on every slide,
+for tools that should find notes.

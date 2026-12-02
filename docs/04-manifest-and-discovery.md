@@ -316,7 +316,7 @@ Disallow: /legal/privacy
 Sitemap: https://loremfile.dev/sitemap.xml
 ```
 
-AI crawlers are deliberately allowed (the audience includes agents). Raw fixtures carry `X-Robots-Tag: noindex`; pages are indexable, **except the two legal pages that name the operator** (ADR-016 amendment, ADR-028).
+AI crawlers are deliberately allowed (the audience includes agents). Raw fixtures carry `X-Robots-Tag: noindex`; pages are indexable, **except the two legal pages that name the operator** (ADR-016 amendment, ADR-028). Format pages outside `SEARCH_FOCUS` also carry `<meta name="googlebot" content="noindex">`, which only Google reads (`07`).
 
 - **`User-agent: *` keeps `Allow: /`.** Google honours `noindex` only on a page it is "not … blocked by a robots.txt file"; disallowing the legal pages for everyone would stop search engines from ever seeing the `noindex` that keeps them out.
 - **The named group replaces the `*` group for those crawlers, and disallows only the two paths**; everything else stays allowed for them. Each token is checked against its vendor's own documentation wherever the vendor publishes any, and the standing rule below says what happens when it publishes none: OpenAI documents `GPTBot`, `OAI-SearchBot`, `ChatGPT-User` and `OAI-AdsBot` ("OAI-AdsBot only visits pages submitted as ads, and the data collected by OAI-AdsBot is not used to train generative AI foundation models"), and says of `ChatGPT-User` that "robots.txt rules may not apply" to user-initiated actions; Anthropic documents `ClaudeBot`, `Claude-User` and `Claude-SearchBot` as robots.txt user agents; Google documents `Google-Extended` as a robots.txt token that "does not impact a site's inclusion in Google Search".

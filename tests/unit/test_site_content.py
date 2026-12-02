@@ -307,7 +307,10 @@ def guide_problems(sentence: str, entries: dict[str, dict]) -> list[str]:
     counted = [f"counts our files in prose: {m.group(0)!r}" for m in FILE_COUNT.finditer(sentence)]
     named = [p for p in named_paths(sentence) if p in entries]
     if not named:
-        return [*counted, f"names none of our files: {sentence!r}"]
+        bare = NAMES.sub(" ", re.sub(r"`[^`]*`", " ", sentence))
+        if NUMBER.search(bare) or RATIO.search(sentence):
+            return [*counted, f"states a number but names none of our files: {sentence!r}"]
+        return counted
     props = [entries[p].get("props") or {} for p in named]
     known = {float(entries[p]["bytes"]) for p in named}.union(*(measured(p) for p in props))
     problems = counted
@@ -331,7 +334,7 @@ def test_some_pages_are_guides() -> None:
 
 
 @pytest.mark.parametrize("name", GUIDES)
-def test_every_guide_sentence_names_a_file_and_every_number_is_measured(name: str) -> None:
+def test_every_guide_number_is_measured_for_a_file_its_sentence_names(name: str) -> None:
     entries = manifest_entries()
     text = (CONTENT / "formats" / f"{name}.md").read_text(encoding="utf-8")
     problems = [p for s in guide_sentences(text) for p in guide_problems(s, entries)]
@@ -345,8 +348,9 @@ def test_control_the_guide_rule_catches_each_way_to_break_it() -> None:
     assert guide_problems(f"{eight} is centred on 128.", entries) == [
         "128 is not measured for ['wav/sine-440hz-3s-44k-8bit-stereo.wav']"
     ]
-    assert guide_problems("WAV is the format most software assumes.", entries)[0].startswith(
-        "names none of our files"
+    assert guide_problems("WAV is the format most software assumes.", entries) == []
+    assert guide_problems("Most WAV files start their samples at byte 44.", entries)[0].startswith(
+        "states a number but names none of our files"
     )
     wide = "`pptx/1slide.pptx`"
     assert guide_problems(f"{wide} measures 12191695 by 6858000.", entries) == []

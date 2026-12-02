@@ -8,6 +8,9 @@
 {% if page.robots %}
 <meta name="robots" content="{{ page.robots }}">
 {% endif %}
+{% if page.googlebot %}
+<meta name="googlebot" content="{{ page.googlebot }}">
+{% endif %}
 <link rel="canonical" href="{{ page.canonical }}">
 {% for type, href in page.alternates %}
 <link rel="alternate" type="{{ type }}" href="{{ href }}">
