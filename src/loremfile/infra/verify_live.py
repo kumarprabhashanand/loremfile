@@ -50,6 +50,7 @@ class Status(StrEnum):
     RDAP_EXPIRY = "rdap_expiry"
     TLS_EXPIRY = "tls_expiry"
     SECURITY_TXT_EXPIRY = "security_txt_expiry"
+    DOMAIN_WATCH = "domain_watch"
     COUNT_MISMATCH = "count_mismatch"
     #: A legal page breaks its contract: a value where none may be, or a value, section or
     #: date it must carry is missing.
@@ -659,6 +660,25 @@ def registration_expiry(url: str = RDAP_URL) -> dt.datetime:
     raise ValueError("the RDAP record has no expiration event")
 
 
+WATCH_DOMAIN = "loremfile.com"
+WATCH_URL = f"https://rdap.verisign.com/com/v1/domain/{WATCH_DOMAIN}"
+HTTP_OK = 200
+HTTP_NOT_FOUND = 404
+
+
+def watch_finding(url: str = WATCH_URL) -> Finding:
+    response = _open(url, method="GET", headers={"Accept": "application/rdap+json"})
+    name = f"domain:{WATCH_DOMAIN}"
+    if response.status == 0:
+        return Finding(name, Status.UNREADABLE, "no answer from the registry")
+    shown = f"the registry answered {response.status}"
+    if response.status == HTTP_NOT_FOUND:
+        return Finding(name, Status.OK, shown)
+    if response.status == HTTP_OK:
+        return Finding(name, Status.DOMAIN_WATCH, shown)
+    return Finding(name, Status.UNREADABLE, shown)
+
+
 def parse_not_after(value: str) -> dt.datetime:
     """`notAfter` as `ssl.getpeercert` reports it, e.g. `Dec  7 06:23:04 2026 GMT`."""
     return dt.datetime.fromtimestamp(ssl.cert_time_to_seconds(value), tz=dt.UTC)
@@ -718,6 +738,7 @@ def expiry_findings(now: dt.datetime | None = None) -> list[Finding]:
             warn_days=SECURITY_TXT_WARN_DAYS,
             now=moment,
         ),
+        watch_finding(),
     ]
 
 
