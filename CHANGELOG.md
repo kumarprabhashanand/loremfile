@@ -7,6 +7,9 @@
 - `edge/zero-byte.csv` is labelled `varies`, not `must-fail`: an empty CSV has no record to
   lose, so a reader that returns zero rows is not wrong. Its `damage` sentence says only what
   the bytes lack. No file's bytes changed.
+- Each `/compat/{format}` page names the exceptions that apply to its readers, shows the value
+  it compared where that is not the manifest's own, and gives every file row an anchor, for
+  example `/compat/gz#multi-member-3`.
 - Search matches whole words, puts a format's files first, labels edge cases, shows the total
   with a way to see every match, and retries after a failed load. Page dates were corrected.
 - Per-format JSON indexes include sample alias metadata for direct lookups.

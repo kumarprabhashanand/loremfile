@@ -91,7 +91,8 @@
         "name": "CSV header",
         "applies": [
           "go/encoding/csv",
-          "python/csv"
+          "python/csv",
+          "ruby/CSV"
         ],
         "text": "rows is compared with the manifest's rows plus one when has_header is true: the header is a record to a reader and not a data row."
       },
