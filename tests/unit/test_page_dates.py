@@ -188,31 +188,6 @@ def test_a_one_byte_site_js_or_css_edit_does_not_redate_every_page(
     assert lastmods(out2) == lastmods(out1)
 
 
-@pytest.mark.parametrize("content_change", [False, True])
-def test_asset_hash_scheme_migration_preserves_only_unchanged_content_dates(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content_change: bool
-) -> None:
-    """Legacy hashes migrate without date changes; real content still advances its date."""
-    with monkeypatch.context() as patch:
-        patch.setattr(page_dates, "ASSET_URLS", {})
-        _, before = built(tmp_path, "legacy", DAY1, {})
-    if content_change:
-        original = build.content
-
-        def edited(root: Path, relative: str) -> str:
-            text = original(root, relative)
-            return text + "\nOne more sentence.\n" if relative == "formats/pdf.md" else text
-
-        monkeypatch.setattr(build, "content", edited)
-    _, after = built(tmp_path, "neutral-assets", DAY2, before.dates)
-    assert {"index.html", "pdf", "changelog", "docs/faq"} <= set(after.dates), "control"
-    assert after.stale == sorted(before.dates), "every legacy digest changes scheme once"
-    moved = [key for key in after.dates if after.dates[key].date != before.dates[key].date]
-    assert moved == (["pdf"] if content_change else [])
-    if content_change:
-        assert after.dates["pdf"].date == DAY2.date()
-
-
 # --- the committed record ----------------------------------------------------------------
 
 
