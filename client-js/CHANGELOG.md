@@ -1,8 +1,12 @@
 # Changelog
 
 All notable changes to the `loremfile` npm package. The files it downloads have their own
-versions, published at <https://loremfile.dev/changelog> — a catalog version says what is
+versions, published at <https://loremfile.dev/changelog>: a catalog version says what is
 on the service, this one says what the client does.
+
+## [0.2.3]
+
+- The MCP server's instructions describe what the tools return.
 
 ## [0.2.2]
 
