@@ -1,8 +1,8 @@
 {
   "$schema": "https://loremfile.dev/schema/manifest-v1.json",
   "schema_version": 1,
-  "catalog_version": "1.17.0",
-  "generated_at": "2026-11-25T22:22:51Z",
+  "catalog_version": "1.17.1",
+  "generated_at": "2026-12-02T20:20:39Z",
   "base_url": "https://loremfile.dev/",
   "license": "CC0-1.0",
   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -3430,8 +3430,8 @@
         "defect": "zero-byte",
         "intended_format": "csv",
         "bytes": 0,
-        "damage": "The file holds no bytes at all: no header row and no record, and RFC 4180 requires at least one.",
-        "outcome": "must-fail",
+        "damage": "The file holds no bytes at all: no header row and no record, so there is nothing to read.",
+        "outcome": "varies",
         "compare_with": "csv/people-10.csv"
       },
       "generator": "edge.zero_byte",

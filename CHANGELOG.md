@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.17.1] - 2026-12-02
+
+- `edge/zero-byte.csv` is labelled `varies`, not `must-fail`: an empty CSV has no record to
+  lose, so a reader that returns zero rows is not wrong. Its `damage` sentence says only what
+  the bytes lack. No file's bytes changed.
 - Search matches whole words, puts a format's files first, labels edge cases, shows the total
   with a way to see every match, and retries after a failed load. Page dates were corrected.
 - Per-format JSON indexes include sample alias metadata for direct lookups.
