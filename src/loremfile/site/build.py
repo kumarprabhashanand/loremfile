@@ -146,6 +146,11 @@ User-agent: ScryBot
 User-agent: ExaSearchBot
 User-agent: AIWebIndex
 User-agent: Claude-Agent
+User-agent: Google-GeminiNotebook
+User-agent: Haiku-SearchBot
+User-agent: Liner-User
+User-agent: MiniMaxAgent
+User-agent: RiverBot
 User-agent: Google-Extended
 User-agent: Applebot-Extended
 Content-Signal: search=yes, ai-input=yes, ai-train=yes

@@ -127,6 +127,20 @@ def test_the_pair_141_reported_is_decided_and_no_longer_reported() -> None:
     assert names == ["__usage_ai-training", "Claude-Agent"], "the order #141 printed them in"
 
 
+REPORTED_162 = ("Google-GeminiNotebook", "Haiku-SearchBot", "Liner-User", "MiniMaxAgent")
+
+
+def test_the_four_162_reported_and_riverbot_are_blocked_and_no_longer_reported() -> None:
+    """All five are blocked, none is deferred. The control strips the records and gets back
+    exactly the four the watch named; `RiverBot` is blocked by name and was never on the list."""
+    blocked, seen = crawlers.blocked_tokens(ROOT), crawlers.seen_names(ROOT)
+    assert crawlers.unreviewed(known(*REPORTED_162, "RiverBot"), blocked, seen) == []
+    assert {name.lower() for name in (*REPORTED_162, "RiverBot")} <= blocked
+    assert not {name.lower() for name in (*REPORTED_162, "RiverBot")} & seen
+    stripped = crawlers.unreviewed(known(*REPORTED_162, "RiverBot"), set(), set())
+    assert {agent.name for agent in stripped} == {*REPORTED_162, "RiverBot"}
+
+
 def test_the_policy_token_record_carries_its_date_issue_reasons_and_what_reopens_it() -> None:
     deferred = json.loads((ROOT / crawlers.SEEN_FILE).read_text(encoding="utf-8"))["deferred"]
     entry = deferred["__usage_ai-training"]
