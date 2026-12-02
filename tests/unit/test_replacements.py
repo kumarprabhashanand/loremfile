@@ -48,11 +48,44 @@ HOSTS = {
 def test_the_list_is_the_five_that_were_read_and_not_the_one_that_was_not() -> None:
     """Empty-set control: everything below holds of a list with nothing in it."""
     assert {re.match(r"https://([^/]+)/", row["url"]).group(1) for row in ROWS} == HOSTS
-    assert dt.date.fromisoformat(CHECKED) == dt.date(2026, 11, 13)
+    assert dt.date.fromisoformat(CHECKED) == dt.date(2026, 12, 2)
     assert {row["kind"] for row in ROWS} == {"status", "tls", "not-the-file", "no-cors"}
-    # w3.org's dummy.pdf answers a curl that claims to be Chrome with a challenge, but a real
-    # headless Chrome fetch gets the PDF (read 2026-11-13), so it fails for no plain client.
     assert not [row for row in ROWS if "w3.org" in row["url"]]
+
+
+def row_for(host: str) -> dict[str, Any]:
+    return next(row for row in ROWS if f"://{host}/" in row["url"])
+
+
+def test_file_examples_says_a_browser_gets_the_file_and_a_script_never_does() -> None:
+    row = row_for("file-examples.com")
+    assert row["kind"] == "not-the-file" and row["status"] == 200
+    assert "script never gets the file" in row["seen"] and "3 seconds" in row["seen"]
+    assert "3 seconds" in row["browser"] and "real PDF" in row["browser"]
+    assert not re.search(r"[0-9a-f]{16,}", row["seen"] + row["browser"]), "no per-page hash"
+    assert re.search(r"[0-9a-f]{16,}", "storage/fe770464bd6b1070c96b88d/"), "control: it finds one"
+
+
+def test_sample_videos_names_the_certificate_and_what_a_browser_shows() -> None:
+    row = row_for("sample-videos.com")
+    assert row["kind"] == "tls"
+    assert "*.crazydomains.com" in row["seen"] and "refuses the connection" in row["seen"]
+    assert "not private" in row["browser"] and "click past" in row["browser"]
+
+
+def test_africau_keeps_the_address_that_answers_404_directly() -> None:
+    row = row_for("africau.edu")
+    assert row["url"] == "https://africau.edu/images/default/sample.pdf"
+    assert row["status"] == 404 and "Page not found - Africa University" in row["seen"]
+    assert "www" in row["seen"] and "redirects" in row["seen"]
+    assert not any("://www.africau.edu" in other["url"] for other in ROWS)
+
+
+def test_only_the_rows_measured_in_a_browser_say_what_a_browser_does() -> None:
+    assert {row["url"].split("/")[2] for row in ROWS if "browser" in row} == {
+        "file-examples.com",
+        "sample-videos.com",
+    }
 
 
 def test_every_row_names_a_published_alias_as_its_nearest_file() -> None:
@@ -232,12 +265,14 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 def test_the_page_lists_every_row_as_text_with_what_was_seen_and_the_nearest_file(site) -> None:
     html = (site / "replacements.html").read_text(encoding="utf-8")
-    assert "Read on 13 November 2026." in html
+    assert "Read on 2 December 2026." in html
     body = html.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
     assert len(re.findall(r"<tr>", body)) == len(ROWS) == 5
     for row in ROWS:
         assert f"<code>{row['url']}</code>" in body, row["url"]
         assert row["seen"] in body
+        if "browser" in row:
+            assert row["browser"] in body, row["url"]
         near = f"https://loremfile.dev/{row['nearest']}"
         assert f'<a href="/{row["nearest"]}"><code>{near}</code></a>' in body
         assert f'data-copy="{near}"' in body and f'href="/{row["nearest"]}" download' in body

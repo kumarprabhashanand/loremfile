@@ -1394,6 +1394,7 @@ def replacements_page(root: Path, manifest: Manifest) -> Page:
             {
                 "url": row["url"],
                 "seen": row["seen"],
+                "browser": row.get("browser", ""),
                 "nearest": {
                     "path": near["path"],
                     "url": f"{config.BASE_URL}{near['path']}",

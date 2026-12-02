@@ -2,7 +2,7 @@
 # Read monthly (docs/11 §3): a row whose URL works again is deleted, and one that fails
 # differently is corrected, never left to read as it did. `kind` is one of status, tls,
 # not-the-file or no-cors (src/loremfile/replacements.py); `nearest` is a published path.
-checked: 2026-11-13
+checked: 2026-12-02
 entries:
   - url: https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4
     kind: status
@@ -12,17 +12,19 @@ entries:
   - url: https://africau.edu/images/default/sample.pdf
     kind: status
     status: 404
-    seen: "404, an HTML error page in place of the PDF."
+    seen: "404 on this address, with a page titled Page not found - Africa University in place of the PDF. The www address redirects before it reaches that page."
     nearest: pdf/sample.pdf
   - url: https://sample-videos.com/video321/mp4/720/big_buck_bunny_720p_1mb.mp4
     kind: tls
-    seen: "The certificate does not name sample-videos.com, so a client that checks it refuses the connection."
+    seen: "The certificate is issued to *.crazydomains.com and not to sample-videos.com, so a client that checks it refuses the connection."
+    browser: "A browser warns that the connection is not private, and a person can click past the warning."
     nearest: mp4/sample.mp4
   - url: https://file-examples.com/wp-content/storage/2017/10/file-sample_150kB.pdf
     kind: not-the-file
     status: 200
     type: application/pdf
-    seen: "200, but the body is a short HTML page titled Download redirect, not a PDF."
+    seen: "200, but the body is a short HTML page titled Download redirect, not a PDF. The page rewrites its own address after 3 seconds, which a script never waits for, so a script never gets the file."
+    browser: "After 3 seconds the page moves to a second address and the browser receives the real PDF (application/pdf, 142,786 bytes). Nothing looks wrong to a person, and a status check shows 200 throughout."
     nearest: pdf/sample.pdf
   - url: https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3
     kind: no-cors
