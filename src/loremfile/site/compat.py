@@ -140,7 +140,6 @@ def cell_text(cell: dict[str, Any], row: dict[str, Any], fmt: str) -> str:
 
 
 def row_anchor(path: str, fmt: str) -> str:
-    """The fragment that links one file's row: its name without the format's own extension."""
     name = path.rsplit("/", 1)[-1]
     own = f".{fmt}"
     if name.endswith(own) and len(name) > len(own):
@@ -149,7 +148,6 @@ def row_anchor(path: str, fmt: str) -> str:
 
 
 def compared_values(fmt: str, expect: dict[str, Any]) -> dict[str, Any]:
-    """The manifest's values as the harness compares them with what a reader reports."""
     values = {name: value for name, value in expect.items() if name != "has_header"}
     if fmt == "csv" and "rows" in values and expect.get("has_header"):
         values["rows"] = values["rows"] + 1
@@ -157,7 +155,6 @@ def compared_values(fmt: str, expect: dict[str, Any]) -> dict[str, Any]:
 
 
 def compared_text(fmt: str, expect: dict[str, Any]) -> str:
-    """The values that were compared where they are not the manifest's own."""
     shown = {name: value for name, value in expect.items() if name != "has_header"}
     return props_text({k: v for k, v in compared_values(fmt, expect).items() if shown.get(k) != v})
 

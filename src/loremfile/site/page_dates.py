@@ -56,8 +56,6 @@ def render(record: Record) -> bytes:
 
 
 def update(previous: Record, hashes: dict[str, str], today: dt.date) -> Record:
-    """A page keeps its date while its undated hash is unchanged, and otherwise moves to
-    `today`, never backwards. A page no longer built drops out."""
     record: Record = {}
     for key, digest in sorted(hashes.items()):
         old = previous.get(key)

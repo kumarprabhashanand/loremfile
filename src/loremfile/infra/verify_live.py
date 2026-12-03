@@ -662,8 +662,6 @@ def registration_expiry(url: str = RDAP_URL) -> dt.datetime:
 
 WATCH_DOMAIN = "loremfile.com"
 WATCH_URL = f"https://rdap.verisign.com/com/v1/domain/{WATCH_DOMAIN}"
-HTTP_OK = 200
-HTTP_NOT_FOUND = 404
 
 
 def watch_finding(url: str = WATCH_URL) -> Finding:

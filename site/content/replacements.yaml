@@ -1,7 +1,3 @@
-# Sample-file URLs that fail for a plain client, each as `loremfile replacements check` reads it.
-# Read monthly (docs/11 §3): a row whose URL works again is deleted, and one that fails
-# differently is corrected, never left to read as it did. `kind` is one of status, tls,
-# not-the-file or no-cors (src/loremfile/replacements.py); `nearest` is a published path.
 checked: 2026-12-02
 entries:
   - url: https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4

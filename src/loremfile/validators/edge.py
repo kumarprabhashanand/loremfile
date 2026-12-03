@@ -274,10 +274,6 @@ def _json_kind(document: object) -> str:
 
 @_recovers("csv")
 def _recover_csv(data: bytes) -> Recovery | None:
-    """RFC 4180 §2 describes a file of at least one record and says every record "should"
-    contain the same number of fields, a recommendation with no error handling attached,
-    which is why readers return ragged rows rather than refusing them. An empty input has no
-    record to misread, so a reader that returns an empty table has lost nothing."""
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:

@@ -131,8 +131,6 @@ REPORTED_162 = ("Google-GeminiNotebook", "Haiku-SearchBot", "Liner-User", "MiniM
 
 
 def test_the_four_162_reported_and_riverbot_are_blocked_and_no_longer_reported() -> None:
-    """All five are blocked, none is deferred. The control strips the records and gets back
-    exactly the four the watch named; `RiverBot` is blocked by name and was never on the list."""
     blocked, seen = crawlers.blocked_tokens(ROOT), crawlers.seen_names(ROOT)
     assert crawlers.unreviewed(known(*REPORTED_162, "RiverBot"), blocked, seen) == []
     assert {name.lower() for name in (*REPORTED_162, "RiverBot")} <= blocked

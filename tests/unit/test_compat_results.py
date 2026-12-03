@@ -65,7 +65,6 @@ def cells_of(row: dict[str, Any]) -> dict[tuple[str, str], dict[str, Any]]:
 
 
 def hidden_by_added_in(run_version: str) -> list[str]:
-    """Paths `check.problems` would not ask the results for, because the run is older."""
     files, skipped = scope.corpus(MANIFEST, CONFIG)
     known = merge.version_key(run_version)
     return [f["path"] for f in [*files, *skipped] if merge.version_key(f["added_in"]) > known]
@@ -122,9 +121,6 @@ def test_the_8_bit_8_khz_wav_reads_everywhere() -> None:
 
 
 def test_the_96_khz_float_wav_is_refused_by_python_before_3_15_and_misread_by_java_8() -> None:
-    """Predicted from the file's chunks: IEEE float (format tag 3) is not PCM, so `wave` refuses
-    it until 3.15, and 2,304,000 bytes over 96,000 frames per second is exactly 24 seconds for
-    a runtime that counts float frames as bytes. A different answer means the adapter."""
     row = next(r for r in document("wav")["files"] if r["path"] == NEW_WAV[2])
     cells = cells_of(row)
     for version in ("3.11", "3.12", "3.13", "3.14"):
