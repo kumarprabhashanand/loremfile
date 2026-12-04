@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import copy
 import datetime as dt
 import html as htmllib
 import json
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -14,6 +16,10 @@ from loremfile import config
 from loremfile.site import build, compat, routes
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "compat"))
+
+from harness import compare  # noqa: E402
+
 WHEN = dt.datetime(2026, 9, 15, 12, 0, tzinfo=dt.UTC)
 RESULTS = ROOT / "compat" / "results"
 READERS = json.loads((ROOT / "compat" / "readers.yaml").read_text(encoding="utf-8"))
@@ -232,3 +238,111 @@ def test_a_varies_file_that_no_reader_read_is_said_to_be_so_in_one_line(site: Pa
     assert "None of the" not in main_text(text(site, "compat/csv")), "control: csv files were read"
     note = compat.unread_notes(compat.load(ROOT), "json")
     assert len(note) == 1 and "edge/json-bom.json" in note[0]
+
+
+def results_rows(fmt: str) -> list[dict[str, object]]:
+    document = json.loads((RESULTS / f"{fmt}.json").read_text(encoding="utf-8"))
+    rows: list[dict[str, object]] = document["files"]
+    return rows
+
+
+def readers_of(fmt: str) -> set[str]:
+    return {r["id"] for r in READERS["readers"] if fmt in r["formats"]}
+
+
+def test_a_format_page_names_the_exceptions_of_its_own_readers_and_no_others(site: Path) -> None:
+    exceptions = READERS["scope"]["exceptions"]
+    carrying = {
+        fmt: [e for e in exceptions if set(e["applies"]) & readers_of(fmt)] for fmt in FORMATS
+    }
+    assert [e["name"] for e in carrying["csv"]] == ["CSV header"], "control: csv has one"
+    assert not carrying["zip"], "control: some formats have none"
+    for fmt, expected in carrying.items():
+        body = main_text(text(site, f"compat/{fmt}"))
+        twin = text(site, routes.twin_key(f"compat/{fmt}"))
+        assert ("Named exceptions" in body) == bool(expected), fmt
+        for exception in exceptions:
+            present = exception in expected
+            assert (f"{exception['name']} (" in body) == present, (fmt, exception["name"])
+            assert (f"Named exception, {exception['name']} (" in twin) == present, fmt
+            if present:
+                assert exception["text"] in body, (fmt, exception["name"])
+
+
+def test_the_csv_header_exception_names_every_csv_reader() -> None:
+    exception = next(e for e in READERS["scope"]["exceptions"] if e["name"] == "CSV header")
+    assert {"go/encoding/csv", "python/csv", "ruby/CSV"} <= readers_of("csv")
+    assert readers_of("csv") <= set(exception["applies"])
+
+
+def test_the_csv_page_shows_the_value_that_was_compared_beside_the_manifests(site: Path) -> None:
+    body = main_text(text(site, "compat/csv"))
+    headed = [
+        r for r in results_rows("csv") if r["expect"].get("has_header") and r["expect"].get("rows")
+    ]
+    assert any(r["path"] == "csv/people-10.csv" for r in headed), "control: the case is there"
+    for row in headed:
+        assert f"compared as rows {row['expect']['rows'] + 1}" in body, row["path"]
+    assert body.count("compared as") == len(headed)
+    assert "compared as" not in main_text(text(site, "compat/wav")), "control: no other page"
+    twin = text(site, routes.twin_key("compat/csv"))
+    assert twin.count("(compared as rows ") == len(headed)
+
+
+def test_the_compared_values_are_the_harnesss_own() -> None:
+    checked = set()
+    for fmt in FORMATS:
+        for row in results_rows(fmt):
+            expect = row["expect"]
+            assert compat.compared_values(fmt, expect) == compare.comparable(fmt, expect)
+            checked.add(row["path"])
+    assert {"csv/people-10.csv", "wav/silence-5s.wav", "gz/multi-member-3.gz"} <= checked
+    headed = {"rows": 10, "columns": 3, "has_header": True}
+    assert compat.compared_values("csv", headed)["rows"] == 11
+    assert compat.compared_values("csv", {**headed, "has_header": False})["rows"] == 10
+    assert compat.compared_values("wav", {"duration_ms": 3000}) == {"duration_ms": 3000}
+
+
+@pytest.mark.parametrize(
+    ("path", "fmt", "anchor"),
+    [
+        ("gz/multi-member-3.gz", "gz", "multi-member-3"),
+        ("gz/lorem-1mb.txt.gz", "gz", "lorem-1mb-txt"),
+        ("tar/3-text-files.tar", "tar", "3-text-files"),
+        ("tar/3-text-files.tar.gz", "tar", "3-text-files-tar-gz"),
+        ("edge/zero-byte.csv", "csv", "zero-byte"),
+        ("csv/Mixed Case.csv", "csv", "mixed-case"),
+    ],
+)
+def test_a_row_anchor_is_the_file_name_without_the_formats_own_extension(
+    path: str, fmt: str, anchor: str
+) -> None:
+    assert compat.row_anchor(path, fmt) == anchor
+
+
+def test_every_file_row_has_an_anchor_that_is_unique_on_its_page(site: Path) -> None:
+    for fmt in FORMATS:
+        html = text(site, f"compat/{fmt}")
+        found = re.findall(r'<tr id="([^"]+)">', html)
+        assert found == [compat.row_anchor(r["path"], fmt) for r in results_rows(fmt)], fmt
+        assert len(found) == len(set(found)) and not set(found) & compat.RESERVED_ANCHORS, fmt
+        every_id = re.findall(r'\bid="([^"]+)"', html)
+        assert len(every_id) == len(set(every_id)), (fmt, "an id is used twice on the page")
+    assert 'id="multi-member-3"' in text(site, "compat/gz"), "the example in the brief"
+    assert 'id="3-text-files-tar-gz"' in text(site, "compat/tar")
+
+
+def test_two_rows_that_would_share_an_anchor_stop_the_build() -> None:
+    results = copy.deepcopy(compat.load(ROOT))
+    files = results.formats["gz"]["files"]
+    files[1] = {**files[1], "path": "edge/" + files[0]["path"].split("/", 1)[1]}
+    with pytest.raises(compat.CompatError, match="not unique"):
+        compat.format_context(results, "gz", build.sized)
+
+
+def test_the_reserved_anchors_hold_every_id_the_page_defines_itself() -> None:
+    chrome = (ROOT / "site" / "templates" / "base.html").read_text(encoding="utf-8")
+    page = (ROOT / "site" / "templates" / "compat_format.html").read_text(encoding="utf-8")
+    literal = set(re.findall(r'\bid="([a-z-]+)"', chrome + page))
+    assert {"main", "exceptions"} <= literal, "control: the ids were found"
+    assert literal <= compat.RESERVED_ANCHORS

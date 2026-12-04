@@ -274,13 +274,14 @@ def _json_kind(document: object) -> str:
 
 @_recovers("csv")
 def _recover_csv(data: bytes) -> Recovery | None:
-    """RFC 4180 §2 requires at least one record and says every record "should" contain
-    the same number of fields — a recommendation with no error handling attached, which
-    is why readers return ragged rows rather than refusing them."""
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:
         return None
+    if not text:
+        return Recovery(
+            whole=True, evidence="no records, which a reader may return as an empty table"
+        )
     rows = [row for row in csv.reader(io.StringIO(text)) if row]
     if not rows:
         return None
@@ -540,8 +541,6 @@ def _and(parts: Iterable[str]) -> str:
 
 # --- the damage, in one measured sentence -----------------------------------------------------
 
-#: The first structure a reader of each format looks for. Named in the sentence a
-#: zero-byte fixture gets, because "it is empty" says nothing about what broke.
 FIRST_STRUCTURE = {
     "pdf": "no %PDF- header, and nothing after it to read",
     "png": "no eight-byte PNG signature, so nothing identifies it as an image",
@@ -549,7 +548,7 @@ FIRST_STRUCTURE = {
     "zip": "no local file header and no end-of-central-directory record",
     "mp4": "no ftyp box, so nothing declares what the container is",
     "json": "no JSON value, and RFC 8259 requires one",
-    "csv": "no header row and no record, and RFC 4180 requires at least one",
+    "csv": "no header row and no record, so there is nothing to read",
     "xml": "no root element, which XML 1.0 requires",
     "txt": "no text to read",
 }

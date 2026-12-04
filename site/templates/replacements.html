@@ -13,7 +13,7 @@
 {% for row in rows %}
     <tr>
       <th scope="row"><code>{{ row.url }}</code></th>
-      <td>{{ row.seen }}</td>
+      <td>{% if row.browser %}<span class="size">With a script</span> {{ row.seen }}<br><span class="size">In a browser</span> {{ row.browser }}{% else %}{{ row.seen }}{% endif %}</td>
       <td><a href="/{{ row.nearest.path }}"><code>{{ row.nearest.url }}</code></a> <span class="size">{{ row.nearest.size }}</span>
         <button type="button" class="copy" data-copy="{{ row.nearest.url }}" hidden>Copy URL</button>
         <a class="download" href="/{{ row.nearest.path }}" download>Download</a></td>

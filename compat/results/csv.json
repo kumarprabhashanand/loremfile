@@ -1418,7 +1418,7 @@
      }
     }
    },
-   "edge_outcome": "must-fail",
+   "edge_outcome": "varies",
    "expect": {},
    "kind": "edge",
    "no_reader": [],

@@ -9,6 +9,7 @@ results into the figures, the sentences and the Markdown the pages show.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -35,6 +36,7 @@ EDGE_NOTE = {
     "varies": "readers differ, and none is wrong",
 }
 ADAPTER_LINK = f"{config.SOURCE_URL}/blob/main/compat/"
+RESERVED_ANCHORS = frozenset({"copy-status", "exceptions", "main"})
 
 
 class CompatError(Exception):
@@ -135,6 +137,26 @@ def cell_text(cell: dict[str, Any], row: dict[str, Any], fmt: str) -> str:
         kind = f"{cell['error_type']}: " if cell.get("error_type") else ""
         return f"with {kind}{cell['error']}"
     return f"({cell['detail']})" if cell.get("detail") else ""
+
+
+def row_anchor(path: str, fmt: str) -> str:
+    name = path.rsplit("/", 1)[-1]
+    own = f".{fmt}"
+    if name.endswith(own) and len(name) > len(own):
+        name = name[: -len(own)]
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def compared_values(fmt: str, expect: dict[str, Any]) -> dict[str, Any]:
+    values = {name: value for name, value in expect.items() if name != "has_header"}
+    if fmt == "csv" and "rows" in values and expect.get("has_header"):
+        values["rows"] = values["rows"] + 1
+    return values
+
+
+def compared_text(fmt: str, expect: dict[str, Any]) -> str:
+    shown = {name: value for name, value in expect.items() if name != "has_header"}
+    return props_text({k: v for k, v in compared_values(fmt, expect).items() if shown.get(k) != v})
 
 
 def edge_note(row: dict[str, Any], outcome: str) -> str:
@@ -312,8 +334,6 @@ def format_context(results: Results, fmt: str, size: Callable[[int], str]) -> di
         cells: list[dict[str, Any]] = []
         for column in columns:
             if column["id"] not in row["cells"]:
-                # Not handed this file (`when` in readers.yaml); where the runtime has no reader
-                # for the file at all, that is the cell's outcome.
                 missing = column["runtime"] in row.get("no_reader", [])
                 cells.append({"state": "no-reader" if missing else "not-given", "groups": []})
                 continue
@@ -343,9 +363,16 @@ def format_context(results: Results, fmt: str, size: Callable[[int], str]) -> di
                 "edge": EDGE_NOTE.get(row["edge_outcome"] or "", ""),
                 "edge_outcome": row["edge_outcome"],
                 "expect": props_text({k: v for k, v in row["expect"].items() if k != "has_header"}),
+                "compared": compared_text(fmt, row["expect"]),
+                "anchor": row_anchor(row["path"], fmt),
                 "cells": cells,
             }
         )
+    anchors = [row["anchor"] for row in rows]
+    clashing = sorted({a for a in anchors if anchors.count(a) > 1 or a in RESERVED_ANCHORS})
+    if clashing:
+        raise CompatError(f"{fmt}: row anchors {clashing} are not unique on the page")
+    ids = {r["id"] for r in readers}
     return {
         "format": fmt,
         "columns": columns,
@@ -358,6 +385,11 @@ def format_context(results: Results, fmt: str, size: Callable[[int], str]) -> di
             for runtime in document["no_reader"]
         ],
         "notes": unread_notes(results, fmt),
+        "exceptions": [
+            {**e, "applies": [r for r in e["applies"] if r in ids]}
+            for e in results.config["scope"]["exceptions"]
+            if set(e["applies"]) & ids
+        ],
         "routing": [r for r in results.config["scope"].get("routing", []) if r["format"] == fmt],
         "rows": rows,
         "skipped": [{**s, "size": size(s["bytes"])} for s in document["skipped"]],
@@ -427,7 +459,10 @@ def format_twin(page_context: dict[str, Any]) -> str:
             for cell in row["cells"]
         ]
         cells += ["**no-reader**"] * len(page_context["no_reader"])
-        lines.append("| " + " | ".join([link, row["expect"] or "nothing compared", *cells]) + " |")
+        expect = row["expect"] or "nothing compared"
+        if row["compared"]:
+            expect = f"{expect} (compared as {row['compared']})"
+        lines.append("| " + " | ".join([link, expect, *cells]) + " |")
     out = ["\n".join(lines)]
     if page_context["skipped"]:
         out.append(
@@ -436,6 +471,10 @@ def format_twin(page_context: dict[str, Any]) -> str:
             + "."
         )
     out.extend(f"{r['text']}" for r in page_context["routing"])
+    out.extend(
+        f"Named exception, {e['name']} ({', '.join(e['applies'])}): {e['text']}"
+        for e in page_context["exceptions"]
+    )
     out.extend(
         f"{r['name']} has no reader for these files. {r['reason']}"
         for r in page_context["no_reader"]

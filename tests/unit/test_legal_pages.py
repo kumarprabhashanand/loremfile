@@ -24,8 +24,6 @@ LEGAL_PAGES = {"/legal/imprint", "/legal/privacy"}
 #: ADR-032 rewrites `/legal/imprint/` to the page, so each rule names both forms.
 RULE_PATHS = LEGAL_PAGES | {f"{page}/" for page in LEGAL_PAGES}
 DIRECTIVE = "noindex, nofollow, nosnippet"
-#: Each checked against its vendor's own documentation (docs/04 §6). Adding one means
-#: checking that vendor's documentation first.
 AI_TOKENS = {
     "GPTBot",
     "OAI-SearchBot",
@@ -44,37 +42,22 @@ AI_TOKENS = {
     "Diffbot",
     "MistralAI-User",
     "DuckAssistBot",
-    # Weighed 2026-09-28. Only Cloudflare documents its own (`…Crawler/1.0`, not
-    # customizable); the other four are the list's spelling, and docs/04 §6 says so for
-    # each rather than implying they were all checked the same way.
     "AgentDataBot",
     "BixelBot",
     "CloudflareBrowserRenderingCrawler",
     "Kimi-Agent",
     "qodercli",
-    # Weighed 2026-10-07 (#51). Keenable documents both, with full user-agent strings;
-    # Keenable-User is user-directed and was refused under the same rule as qodercli.
     "KeenableBot",
     "Keenable-User",
-    # Weighed 2026-10-15 (#96) under docs/04 §6's standing rule. xAI documents neither;
-    # both are the list's spelling.
     "GrokBot",
     "GrokAppAndroid",
-    # Weighed 2026-10-22 (#110) under the standing rule: no operator publishes a crawler page
-    # for these four, so they are the list's spelling.
     "Hunyuan",
     "MoonshotBot",
     "xAI-Grok",
     "YiBot",
-    # A separate decision the same day: Moonshot documents these three, in this casing, on
-    # its own crawler page; all are on the 2026-09-22 snapshot, so the watch cannot raise them.
     "KimiBot",
     "Kimi-SearchBot",
     "Kimi-User",
-    # Weighed 2026-10-26 (#110) under the standing rule: user-directed agents in the list's
-    # spelling. OpenAI's and Meta's crawler pages do not name `Codex` or `Muse`; of the other
-    # five, only ElevenLabs publishes a page, and it names `ElevenlabsBot` (docs/04 §6).
-    # `Dot` and four display names were not added (docs/04 §6).
     "CledaraBot",
     "Codex",
     "ElevenlabsBot",
@@ -82,17 +65,16 @@ AI_TOKENS = {
     "HarkBot",
     "Instinct",
     "Muse",
-    # Weighed 2026-11-02 (#131) under the standing rule. ElevenLabs documents the first in this
-    # casing on its bots page; Scry publishes nothing, so `ScryBot` is the list's spelling.
     "ElevenlabsCrawler",
     "ScryBot",
-    # Weighed 2026-11-06 under the standing rule. Exa's crawler page and Lyrenth's /bot page
-    # each publish their token in this casing; both are on the 2026-09-22 snapshot (docs/04 §6).
     "ExaSearchBot",
     "AIWebIndex",
-    # Weighed 2026-11-09 (#141). Anthropic's help center publishes the token in this casing, as
-    # the addition to a real browser's user agent (docs/04 §6).
     "Claude-Agent",
+    "Google-GeminiNotebook",
+    "Haiku-SearchBot",
+    "Liner-User",
+    "MiniMaxAgent",
+    "RiverBot",
     "Google-Extended",
     "Applebot-Extended",
 }
@@ -390,8 +372,7 @@ def test_no_waf_token_is_contained_in_the_agent_our_own_checks_send() -> None:
     agent turns every deploy's check into a 403. The tokens are read from the committed
     expression, so one added later is held against the agents too."""
     waf = re.findall(r'http\.user_agent contains "([^"]+)"', ai_agent_rule()["expression"])
-    # Empty-set controls, naming specifics: the 45 were found, and both agents exist.
-    assert {"Instinct", "Muse", "Codex", "ExaSearchBot"} <= set(waf) and len(waf) >= 45
+    assert {"Instinct", "Muse", "Codex", "ExaSearchBot", "RiverBot"} <= set(waf) and len(waf) >= 50
     assert all(agent.startswith("loremfile-") for agent in OWN_AGENTS.values())
     assert held_by(waf, OWN_AGENTS.values()) == {}
 

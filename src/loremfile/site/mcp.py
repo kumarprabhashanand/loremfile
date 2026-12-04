@@ -8,7 +8,7 @@ from typing import Any
 from loremfile.config import BASE_URL
 from loremfile.manifest import Manifest, is_alias
 
-MAX_INDEX_BYTES = 150_000
+MAX_INDEX_BYTES = 400_000
 IDENTITY_FIELDS = ("path", "format", "mime", "bytes", "sha256")
 OPTIONAL_FIELDS = ("size_class", "added_in")
 ROW_FIELDS = (*IDENTITY_FIELDS, *OPTIONAL_FIELDS, "tags", "description")

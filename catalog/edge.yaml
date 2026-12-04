@@ -95,7 +95,7 @@ fixtures:
       intended_format: csv
       defect: zero-byte
       compare_with: csv/people-10.csv
-      outcome: must-fail
+      outcome: varies
 
   - name: zero-byte.mp4
     phase: 1

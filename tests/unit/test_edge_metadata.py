@@ -401,6 +401,44 @@ def test_nothing_readable_is_must_fail() -> None:
     assert why == "no conforming reader gets anything out of it"
 
 
+EMPTY_FILE_OUTCOMES = {
+    "edge/zero-byte.csv": Outcome.VARIES,
+    "edge/zero-byte.txt": Outcome.VARIES,
+    "edge/zero-byte.json": Outcome.MUST_FAIL,
+    "edge/zero-byte.pdf": Outcome.MUST_FAIL,
+    "edge/zero-byte.png": Outcome.MUST_FAIL,
+    "edge/zero-byte.zip": Outcome.MUST_FAIL,
+    "edge/zero-byte.mp4": Outcome.MUST_FAIL,
+}
+
+
+@pytest.mark.parametrize(("path", "expected"), sorted(EMPTY_FILE_OUTCOMES.items()))
+def test_each_empty_file_gets_the_outcome_its_format_allows(path: str, expected: Outcome) -> None:
+    fixture = entry(path)
+    assert fixture.edge is not None
+    outcome, _why = edge_validator.derive_outcome(subject(fixture, b""))
+    assert outcome is expected
+    assert fixture.edge.outcome is expected, "and the catalog declares the same"
+
+
+def test_the_empty_files_are_the_zero_byte_fixtures_the_catalog_holds() -> None:
+    zero = {f.path for f in EDGE if f.edge is not None and f.edge.defect.value == "zero-byte"}
+    assert {"edge/zero-byte.csv", "edge/zero-byte.json"} <= zero, "control: they were found"
+    assert zero == set(EMPTY_FILE_OUTCOMES)
+
+
+def test_an_empty_csv_is_varies_and_its_sentence_claims_no_failure() -> None:
+    fixture = entry("edge/zero-byte.csv")
+    outcome, why = edge_validator.derive_outcome(subject(fixture, b""))
+    assert outcome is Outcome.VARIES
+    assert why == "a conforming reader gets no records, which a reader may return as an empty table"
+    props = run(fixture, b"")
+    assert props["outcome"] == "varies"
+    assert props["damage"] == (
+        "The file holds no bytes at all: no header row and no record, so there is nothing to read."
+    )
+
+
 def test_part_of_the_content_is_may_recover() -> None:
     fixture = entry("edge/utf8-invalid-bytes.txt")
     outcome, why = edge_validator.derive_outcome(subject(fixture, b"before \xc3\x28 after\n"))

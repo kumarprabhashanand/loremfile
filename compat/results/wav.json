@@ -238,6 +238,193 @@
    "url": "https://loremfile.dev/wav/10mb.wav"
   },
   {
+   "bytes": 882044,
+   "cells": {
+    "java/javax.sound.sampled": {
+     "java-11": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 16,
+       "channels": 2,
+       "duration_ms": 5000,
+       "sample_rate": 44100
+      }
+     },
+     "java-17": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 16,
+       "channels": 2,
+       "duration_ms": 5000,
+       "sample_rate": 44100
+      }
+     },
+     "java-21": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 16,
+       "channels": 2,
+       "duration_ms": 5000,
+       "sample_rate": 44100
+      }
+     },
+     "java-25": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 16,
+       "channels": 2,
+       "duration_ms": 5000,
+       "sample_rate": 44100
+      }
+     },
+     "java-27": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 16,
+       "channels": 2,
+       "duration_ms": 5000,
+       "sample_rate": 44100
+      }
+     },
+     "java-8": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 16,
+       "channels": 2,
+       "duration_ms": 5000,
+       "sample_rate": 44100
+      }
+     }
+    },
+    "python/wave": {
+     "python-3.11": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 16,
+       "channels": 2,
+       "duration_ms": 5000,
+       "sample_rate": 44100
+      }
+     },
+     "python-3.12": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 16,
+       "channels": 2,
+       "duration_ms": 5000,
+       "sample_rate": 44100
+      }
+     },
+     "python-3.13": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 16,
+       "channels": 2,
+       "duration_ms": 5000,
+       "sample_rate": 44100
+      }
+     },
+     "python-3.14": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 16,
+       "channels": 2,
+       "duration_ms": 5000,
+       "sample_rate": 44100
+      }
+     },
+     "python-3.15": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 16,
+       "channels": 2,
+       "duration_ms": 5000,
+       "sample_rate": 44100
+      }
+     }
+    }
+   },
+   "edge_outcome": null,
+   "expect": {
+    "bit_depth": 16,
+    "channels": 2,
+    "duration_ms": 5000,
+    "sample_rate": 44100
+   },
+   "kind": "ordinary",
+   "no_reader": [],
+   "path": "wav/silence-5s.wav",
+   "role": "ordinary",
+   "sha256": "728d8a027848aa5be1c3cbd20a1de4de177472efab72174d0f34bccfd3ec46e2",
+   "url": "https://loremfile.dev/wav/silence-5s.wav"
+  },
+  {
    "bytes": 264644,
    "cells": {
     "java/javax.sound.sampled": {
@@ -1119,6 +1306,346 @@
    "url": "https://loremfile.dev/wav/sine-440hz-3s-48k-24bit-stereo.wav"
   },
   {
+   "bytes": 24044,
+   "cells": {
+    "java/javax.sound.sampled": {
+     "java-11": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 8,
+       "channels": 1,
+       "duration_ms": 3000,
+       "sample_rate": 8000
+      }
+     },
+     "java-17": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 8,
+       "channels": 1,
+       "duration_ms": 3000,
+       "sample_rate": 8000
+      }
+     },
+     "java-21": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 8,
+       "channels": 1,
+       "duration_ms": 3000,
+       "sample_rate": 8000
+      }
+     },
+     "java-25": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 8,
+       "channels": 1,
+       "duration_ms": 3000,
+       "sample_rate": 8000
+      }
+     },
+     "java-27": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 8,
+       "channels": 1,
+       "duration_ms": 3000,
+       "sample_rate": 8000
+      }
+     },
+     "java-8": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 8,
+       "channels": 1,
+       "duration_ms": 3000,
+       "sample_rate": 8000
+      }
+     }
+    },
+    "python/wave": {
+     "python-3.11": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 8,
+       "channels": 1,
+       "duration_ms": 3000,
+       "sample_rate": 8000
+      }
+     },
+     "python-3.12": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 8,
+       "channels": 1,
+       "duration_ms": 3000,
+       "sample_rate": 8000
+      }
+     },
+     "python-3.13": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 8,
+       "channels": 1,
+       "duration_ms": 3000,
+       "sample_rate": 8000
+      }
+     },
+     "python-3.14": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 8,
+       "channels": 1,
+       "duration_ms": 3000,
+       "sample_rate": 8000
+      }
+     },
+     "python-3.15": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 8,
+       "channels": 1,
+       "duration_ms": 3000,
+       "sample_rate": 8000
+      }
+     }
+    }
+   },
+   "edge_outcome": null,
+   "expect": {
+    "bit_depth": 8,
+    "channels": 1,
+    "duration_ms": 3000,
+    "sample_rate": 8000
+   },
+   "kind": "ordinary",
+   "no_reader": [],
+   "path": "wav/sine-440hz-3s-8k-8bit-mono.wav",
+   "role": "ordinary",
+   "sha256": "877a6a91ac3eb6bebebb31763bb01a3797e7a14301c58c84dc31badacf9471d7",
+   "url": "https://loremfile.dev/wav/sine-440hz-3s-8k-8bit-mono.wav"
+  },
+  {
+   "bytes": 2304058,
+   "cells": {
+    "java/javax.sound.sampled": {
+     "java-11": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 32,
+       "channels": 2,
+       "duration_ms": 3000,
+       "sample_rate": 96000
+      }
+     },
+     "java-17": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 32,
+       "channels": 2,
+       "duration_ms": 3000,
+       "sample_rate": 96000
+      }
+     },
+     "java-21": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 32,
+       "channels": 2,
+       "duration_ms": 3000,
+       "sample_rate": 96000
+      }
+     },
+     "java-25": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 32,
+       "channels": 2,
+       "duration_ms": 3000,
+       "sample_rate": 96000
+      }
+     },
+     "java-27": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 32,
+       "channels": 2,
+       "duration_ms": 3000,
+       "sample_rate": 96000
+      }
+     },
+     "java-8": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "differs": {
+       "duration_ms": {
+        "expected": 3000,
+        "reported": 24000
+       }
+      },
+      "outcome": "differs",
+      "props": {
+       "bit_depth": 32,
+       "channels": 2,
+       "duration_ms": 24000,
+       "sample_rate": 96000
+      }
+     }
+    },
+    "python/wave": {
+     "python-3.11": {
+      "error": "unknown format: 3",
+      "error_type": "wave.Error",
+      "outcome": "refuses"
+     },
+     "python-3.12": {
+      "error": "unknown format: 3",
+      "error_type": "wave.Error",
+      "outcome": "refuses"
+     },
+     "python-3.13": {
+      "error": "unknown format: 3",
+      "error_type": "wave.Error",
+      "outcome": "refuses"
+     },
+     "python-3.14": {
+      "error": "unknown format: 3",
+      "error_type": "wave.Error",
+      "outcome": "refuses"
+     },
+     "python-3.15": {
+      "compared": [
+       "bit_depth",
+       "channels",
+       "duration_ms",
+       "sample_rate"
+      ],
+      "outcome": "reads",
+      "props": {
+       "bit_depth": 32,
+       "channels": 2,
+       "duration_ms": 3000,
+       "sample_rate": 96000
+      }
+     }
+    }
+   },
+   "edge_outcome": null,
+   "expect": {
+    "bit_depth": 32,
+    "channels": 2,
+    "duration_ms": 3000,
+    "sample_rate": 96000
+   },
+   "kind": "ordinary",
+   "no_reader": [],
+   "path": "wav/sine-440hz-3s-96k-32bit-float.wav",
+   "role": "ordinary",
+   "sha256": "3b83425b85a9b84a12cbb8a1927c4eab2de13da19284aec43953bdd3adbfefb1",
+   "url": "https://loremfile.dev/wav/sine-440hz-3s-96k-32bit-float.wav"
+  },
+  {
    "bytes": 529294,
    "cells": {
     "java/javax.sound.sampled": {
@@ -1359,5 +1886,11 @@
   "ruby-3.4",
   "ruby-4.0"
  ],
- "skipped": []
+ "skipped": [
+  {
+   "bytes": 100000000,
+   "path": "wav/100mb.wav",
+   "reason": "over the size limit"
+  }
+ ]
 }

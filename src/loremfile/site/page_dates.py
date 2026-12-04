@@ -55,22 +55,11 @@ def render(record: Record) -> bytes:
     return (json.dumps(data, indent=2) + "\n").encode()
 
 
-def update(
-    previous: Record,
-    hashes: dict[str, str],
-    today: dt.date,
-    *,
-    legacy_hashes: dict[str, str] | None = None,
-) -> Record:
-    """A page keeps its date while its undated hash is unchanged, and otherwise moves to
-    `today`, never backwards. A page no longer built drops out. A matching legacy hash
-    proves unchanged content during the one-time asset-URL scheme migration."""
+def update(previous: Record, hashes: dict[str, str], today: dt.date) -> Record:
     record: Record = {}
     for key, digest in sorted(hashes.items()):
         old = previous.get(key)
-        if old is not None and (
-            old.sha256 == digest or (legacy_hashes or {}).get(key) == old.sha256
-        ):
+        if old is not None and old.sha256 == digest:
             record[key] = Entry(old.date, digest)
         else:
             record[key] = Entry(today if old is None else max(today, old.date), digest)

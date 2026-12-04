@@ -634,12 +634,18 @@ def test_a_file_added_to_the_manifest_after_a_run_is_not_required_of_that_runs_r
     """Results describe the catalogue of their run; the next run brings a new file in."""
     results = tmp_path / "results"
     shutil.copytree(ROOT / "compat" / "results", results)
-    run_version = json.loads((results / "_run.json").read_text())["catalog_version"]
-    ran = merge.version_key(run_version)
-    after = [e["path"] for e in MANIFEST["fixtures"] if merge.version_key(e["added_in"]) > ran]
-    assert "wav/silence-5s.wav" in after, "control: the audio batch is newer than the committed run"
+    run = json.loads((results / "_run.json").read_text())
+    run["catalog_version"] = "1.15.1"
+    (results / "_run.json").write_text(json.dumps(run))
+    ran = merge.version_key("1.15.1")
+    after = {e["path"] for e in MANIFEST["fixtures"] if merge.version_key(e["added_in"]) > ran}
+    assert "wav/silence-5s.wav" in after, "control: the audio batch is newer than a 1.15.1 run"
+    for fmt in CONFIG["scope"]["formats"]:
+        document = json.loads((results / f"{fmt}.json").read_text())
+        document["files"] = [r for r in document["files"] if r["path"] not in after]
+        document["skipped"] = [s for s in document["skipped"] if s["path"] not in after]
+        (results / f"{fmt}.json").write_text(json.dumps(document))
     assert check.problems(results, CONFIG, MANIFEST) == [], "newer files are not required"
-    # The control: a file the run's own catalogue held is required, whatever the newer ones.
     wav = json.loads((results / "wav.json").read_text())
     wav["files"] = [r for r in wav["files"] if r["path"] != "wav/10mb.wav"]
     (results / "wav.json").write_text(json.dumps(wav))

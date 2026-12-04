@@ -4,7 +4,7 @@ Thanks for helping. This project has one rule that outranks everything else:
 
 > **A published URL is not rewritten.** The bytes, `sha256`, byte count and MIME type at a
 > path are frozen the moment they are deployed. A fix is a **new path**; the old entry
-> gets `supersededBy`. CI and the R2 bucket lock rules both enforce this — a pull request
+> gets `supersededBy`. CI and the R2 bucket lock rules both enforce this: a pull request
 > that modifies an existing `manifest.json` entry cannot merge.
 
 ## Licensing of contributions
@@ -16,7 +16,7 @@ CLA to sign (`docs/13-legal-and-policy.md` §10).
 ## Requesting a fixture
 
 Open a [fixture request](../../issues/new?template=fixture-request.yml). Good requests say
-what you are testing, not just what file you want — "a 10 MB PDF and a 10 MB + 1 byte PDF
+what you are testing, not just what file you want. For example, "a 10 MB PDF and a 10 MB + 1 byte PDF
 so I can test my upload limit" tells us the boundary matters, and we will add both.
 
 ## The naming grammar
@@ -25,8 +25,8 @@ so I can test my upload limit" tells us the boundary matters, and we will add bo
 https://loremfile.dev/{format}/{name}
 ```
 
-- `format` is `^[a-z0-9]+$` — the first path segment, e.g. `pdf`, `mp4`, `bin`, `edge`.
-- `name` is `^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+)+$` — lowercase kebab-case, then one or
+- `format` is `^[a-z0-9]+$`, the first path segment, e.g. `pdf`, `mp4`, `bin`, `edge`.
+- `name` is `^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+)+$`, lowercase kebab-case, then one or
   more extensions: `a4-3pages.pdf`, `3-text-files.tar.gz`, `people-1000.parquet`.
 - No uppercase, no spaces, no underscores.
 - Descriptors are ordered tokens: `[variant]-[dimension|duration|count|size]-[qualifiers]`,
@@ -52,7 +52,7 @@ the rest is caught in review.
 ## Making a change
 
 Everything below runs **inside the pinned toolchain image**. Only its output is
-authoritative — a host `ffmpeg` or Pillow produces different bytes and the lock check will
+authoritative: a host `ffmpeg` or Pillow produces different bytes and the lock check will
 tell you so.
 
 ```bash
@@ -71,7 +71,7 @@ and commit what it writes. CI regenerates your fixture from the catalog and comp
 your committed entry differs, the job summary prints the exact entries to commit.
 
 Adding a **new format** also needs a bucket-lock rule: run `loremfile infra locks --write`
-and say so in the pull request description — the owner applies it once before the deploy.
+and say so in the pull request description; the owner applies it once before the deploy.
 
 ### Every generator ships complete
 
@@ -83,12 +83,12 @@ A generator family is not mergeable on its own. The same pull request must conta
 4. a **determinism test** that runs the generator twice and asserts identical bytes,
 5. the catalog entries, with `description`, `tags`, `expect` and `size_class`,
 6. the regenerated `manifest.json` and `sha256sums.txt`,
-7. a `CHANGELOG.md` bullet a user would understand, under `[Unreleased]` (`docs/09` §7: files added or removed, contract changes, notable site features — nothing else).
+7. a `CHANGELOG.md` bullet a user would understand, under `[Unreleased]` (`docs/09` §7: files added or removed, contract changes, notable site features, and nothing else).
 
 ### Adding a dependency
 
 Add it to `tools/requirements.in`, regenerate `tools/requirements.lock`
-(`pip-compile --generate-hashes`) **and** bump `tools/TOOLCHAIN_DIGEST` — all in the same
+(`pip-compile --generate-hashes`) **and** bump `tools/TOOLCHAIN_DIGEST`, all in the same
 pull request. `tools/check_lock.sh` fails the build otherwise.
 
 ## Code style

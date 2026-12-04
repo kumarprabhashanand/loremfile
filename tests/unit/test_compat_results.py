@@ -51,6 +51,98 @@ def test_the_files_were_read_at_all() -> None:
     assert document("wav")["no_reader"] == ["go", "node", "ruby"]
 
 
+NEW_WAV = (
+    "wav/silence-5s.wav",
+    "wav/sine-440hz-3s-8k-8bit-mono.wav",
+    "wav/sine-440hz-3s-96k-32bit-float.wav",
+)
+
+
+def cells_of(row: dict[str, Any]) -> dict[tuple[str, str], dict[str, Any]]:
+    return {
+        (reader, key): cell for reader, per in row["cells"].items() for key, cell in per.items()
+    }
+
+
+def hidden_by_added_in(run_version: str) -> list[str]:
+    files, skipped = scope.corpus(MANIFEST, CONFIG)
+    known = merge.version_key(run_version)
+    return [f["path"] for f in [*files, *skipped] if merge.version_key(f["added_in"]) > known]
+
+
+def test_the_wav_files_added_in_1_16_0_have_rows_and_every_cell_ran() -> None:
+    rows = {row["path"]: row for row in document("wav")["files"]}
+    assert set(NEW_WAV) <= set(rows)
+    for path in NEW_WAV:
+        outcomes = {cell["outcome"] for cell in cells_of(rows[path]).values()}
+        assert len(cells_of(rows[path])) == 11, path
+        assert "not-run" not in outcomes, path
+
+
+def test_the_wav_skip_list_is_the_one_file_over_the_limit() -> None:
+    skipped = document("wav")["skipped"]
+    assert [s["path"] for s in skipped] == ["wav/100mb.wav"]
+    assert skipped[0]["bytes"] > CONFIG["scope"]["max_bytes"] == 16_000_000
+    over = {
+        e["path"]
+        for e in MANIFEST["fixtures"]
+        if e["format"] == "wav" and e["bytes"] > CONFIG["scope"]["max_bytes"]
+    }
+    assert over == {"wav/100mb.wav"}
+
+
+def test_the_added_in_filter_hides_no_file_from_the_committed_run() -> None:
+    run = json.loads((RESULTS / "_run.json").read_text(encoding="utf-8"))
+    assert hidden_by_added_in(run["catalog_version"]) == []
+    hidden = set(hidden_by_added_in("1.15.1"))
+    assert set(NEW_WAV) <= hidden, "control: an older run would hide them"
+
+
+def test_no_manifest_file_in_a_compat_format_is_missing_from_its_results() -> None:
+    files, skipped = scope.corpus(MANIFEST, CONFIG)
+    wanted_paths = {f["path"] for f in [*files, *skipped]}
+    assert {"wav/silence-5s.wav", "wav/100mb.wav", "csv/people-10.csv"} <= wanted_paths
+    for fmt in FORMATS:
+        doc = document(fmt)
+        present = {row["path"] for row in doc["files"]} | {s["path"] for s in doc["skipped"]}
+        wanted = {f["path"] for f in [*files, *skipped] if fmt in f["targets"]}
+        assert wanted <= present, (fmt, sorted(wanted - present))
+
+
+def test_the_8_bit_8_khz_wav_reads_everywhere() -> None:
+    row = next(r for r in document("wav")["files"] if r["path"] == NEW_WAV[1])
+    assert row["expect"] == {
+        "bit_depth": 8,
+        "channels": 1,
+        "duration_ms": 3000,
+        "sample_rate": 8000,
+    }
+    assert {cell["outcome"] for cell in cells_of(row).values()} == {"reads"}
+
+
+def test_the_96_khz_float_wav_is_refused_by_python_before_3_15_and_misread_by_java_8() -> None:
+    row = next(r for r in document("wav")["files"] if r["path"] == NEW_WAV[2])
+    cells = cells_of(row)
+    for version in ("3.11", "3.12", "3.13", "3.14"):
+        assert cells[("python/wave", f"python-{version}")]["outcome"] == "refuses", version
+    assert cells[("python/wave", "python-3.15")]["outcome"] == "reads"
+    java_8 = cells[("java/javax.sound.sampled", "java-8")]
+    assert java_8["outcome"] == "differs"
+    assert java_8["props"]["duration_ms"] == 24000 and row["expect"]["duration_ms"] == 3000
+    for version in ("11", "17", "21", "25", "27"):
+        assert cells[("java/javax.sound.sampled", f"java-{version}")]["outcome"] == "reads"
+
+
+def test_the_same_java_8_defect_shows_at_44_khz() -> None:
+    row = next(
+        r
+        for r in document("wav")["files"]
+        if r["path"] == "wav/sine-440hz-3s-44k-32bit-float-stereo.wav"
+    )
+    cell = cells_of(row)[("java/javax.sound.sampled", "java-8")]
+    assert cell["outcome"] == "differs" and cell["props"]["duration_ms"] == 24000
+
+
 def test_the_vocabulary_is_closed_and_no_cell_is_outside_it() -> None:
     seen = set()
     for fmt in FORMATS:

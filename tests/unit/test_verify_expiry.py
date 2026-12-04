@@ -5,6 +5,8 @@ from __future__ import annotations
 import datetime as dt
 import io
 import json
+import urllib.error
+import urllib.request
 
 import pytest
 from click.testing import CliRunner
@@ -109,3 +111,85 @@ def test_daily_and_full_check_expiry_and_smoke_and_only_do_not(
 def test_the_statuses_are_the_documented_vocabulary() -> None:
     """docs/06 §10 names them; the health issue and runbook §7.1 key off the strings."""
     assert {Status.RDAP_EXPIRY.value, Status.TLS_EXPIRY.value} == {"rdap_expiry", "tls_expiry"}
+    assert Status.DOMAIN_WATCH.value == "domain_watch"
+
+
+class Answer:
+    def __init__(self, status: int) -> None:
+        self.status = status
+        self.headers: dict[str, str] = {}
+
+    def __enter__(self) -> Answer:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        return None
+
+    def read(self) -> bytes:
+        return b"{}"
+
+
+def registry(monkeypatch: pytest.MonkeyPatch, status: int | Exception) -> list[tuple[str, str]]:
+    asked: list[tuple[str, str]] = []
+
+    def urlopen(request: urllib.request.Request, **_kwargs: object) -> Answer:
+        asked.append((request.full_url, request.get_header("Accept")))
+        if isinstance(status, Exception):
+            raise status
+        if status >= 400:
+            raise urllib.error.HTTPError(request.full_url, status, "x", {}, None)
+        return Answer(status)
+
+    monkeypatch.setattr(verify_live.urllib.request, "urlopen", urlopen)
+    return asked
+
+
+def test_a_registry_answer_of_404_is_quiet_and_200_raises_the_finding(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    asked = registry(monkeypatch, 404)
+    quiet = verify_live.watch_finding()
+    assert (quiet.path, quiet.status, quiet.detail) == (
+        "domain:loremfile.com",
+        Status.OK,
+        "the registry answered 404",
+    )
+    assert asked == [
+        ("https://rdap.verisign.com/com/v1/domain/loremfile.com", "application/rdap+json")
+    ]
+
+    registry(monkeypatch, 200)
+    raised = verify_live.watch_finding()
+    assert (raised.path, raised.status, raised.detail) == (
+        "domain:loremfile.com",
+        Status.DOMAIN_WATCH,
+        "the registry answered 200",
+    )
+    assert verify_live.LiveReport([raised]).failures() == [raised], "it fails the health check"
+    assert verify_live.LiveReport([quiet]).failures() == [], "control: 404 does not"
+
+
+@pytest.mark.parametrize(
+    "answer", [503, 429, urllib.error.URLError("unreachable"), TimeoutError("slow")]
+)
+def test_a_registry_that_cannot_answer_is_unreadable_never_a_pass(
+    monkeypatch: pytest.MonkeyPatch, answer: int | Exception
+) -> None:
+    registry(monkeypatch, answer)
+    finding = verify_live.watch_finding()
+    assert finding.status is Status.UNREADABLE
+    assert finding.status is not Status.OK
+
+
+def test_the_watch_runs_with_the_daily_and_full_expiry_checks(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    for name in ("registration_expiry", "certificate_expiry", "security_txt_expiry"):
+        monkeypatch.setattr(verify_live, name, lambda: at(400))
+    registry(monkeypatch, 404)
+    found = verify_live.expiry_findings(NOW)
+    assert [f.path for f in found][-1] == "domain:loremfile.com"
+    assert all(f.status is Status.OK for f in found), "control: nothing else fails"
+    registry(monkeypatch, 200)
+    failing = [f for f in verify_live.expiry_findings(NOW) if f.status is not Status.OK]
+    assert [(f.path, f.status) for f in failing] == [("domain:loremfile.com", Status.DOMAIN_WATCH)]
