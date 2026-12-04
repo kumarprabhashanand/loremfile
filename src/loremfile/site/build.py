@@ -310,6 +310,7 @@ class Page:
     context: dict[str, Any] = field(default_factory=dict)
     jsonld: list[dict[str, Any]] = field(default_factory=list)
     robots: str | None = None
+    googlebot: str | None = None
     #: (media type, absolute URL) pairs for `<link rel="alternate">` in the head.
     alternates: list[tuple[str, str]] = field(default_factory=list)
     #: The page as Markdown, published at `/{key}/index.md` (docs/04 §5b), or None.
@@ -384,6 +385,7 @@ DEMAND_FORMATS = frozenset(
     {"mp3", "mp4", "parquet", "docx", "pptx", "mkv", "png", "jpg", "pdf", "csv", "zip", "wav"}
     | {"avi", "sqlite", "tiff", "eml"}
 )
+SEARCH_FOCUS = DEMAND_FORMATS | {"opus", "md", "hls", "m4a"}
 #: Where the name people type is not the format's label: "jpg", which they type where the
 #: label is JPEG, and "sqlite database" (measured query demand, 2026-11-08). Every demand
 #: title contains the format's key, which test_labels.py holds.
@@ -955,6 +957,7 @@ def format_pages(
             description=description,
             template="format.html",
             crumbs=[("Home", "/"), ("Formats", "/formats")],
+            googlebot=None if fmt in SEARCH_FOCUS else "noindex",
             context={
                 "format": fmt,
                 "label": label(fmt),

@@ -1,14 +1,14 @@
-`png/transparent-256x256.png` is RGBA with an alpha ramp, so a pipeline that drops alpha or
-composites onto black shows it wrong. `png/animated-apng-10frames-128x128.png` has 10 frames,
-and a decoder that does not know APNG shows only the first, which is itself a valid PNG.
+`png/640x480.png` is a plain RGB test card with its own size printed on it, so a resize or colour
+bug shows up in the output image itself. `png/100x100.png` and `png/1920x1080.png` are the same
+card at other sizes.
 
-`png/grayscale-512x512.png` is a single greyscale channel (mode L), for code that assumes
-three. `png/1x1.png` is one pixel in 69 bytes, the smallest valid PNG for upload and
-placeholder paths.
+The rest each test one thing that often goes wrong. `png/transparent-256x256.png` has a soft
+transparency ramp, so a pipeline that drops transparency or puts the image on black shows it
+wrong. `png/grayscale-512x512.png` has a single grey channel, for code that assumes colour.
+`png/1x1.png` is a single pixel, the smallest valid PNG, for uploads and placeholders.
+`png/1mb.png` is random noise that PNG cannot compress, for upload limits that need a real image of
+a known size.
 
-`png/100x100.png`, `png/640x480.png` and `png/1920x1080.png` are RGB test cards at 1,387, 4,208
-and 11,110 bytes, for resizers and thumbnailers. Each of `png/100x100.png`,
-`png/640x480.png` and `png/1920x1080.png` prints its own dimensions and mode on the card, so a
-resize or colour-mode bug shows in the output image itself. `png/1mb.png` is 1,000,147 bytes
-of seeded noise at 1024x325, which PNG compression cannot shrink, for upload limits that need
-a real image of a known size.
+`png/animated-apng-10frames-128x128.png` is an animated PNG. A decoder that does not know APNG
+shows only the first frame, which is itself a valid PNG, and in our tests Java's built-in image
+reader does exactly that in every version.

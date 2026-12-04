@@ -1,13 +1,15 @@
-`csv/people-10-utf8-bom.csv` starts with a UTF-8 byte-order mark, which a reader that does not
-strip it attaches to the first column name. `csv/people-10-semicolon.csv` uses `;` as its
-delimiter, as European locales export, where `csv/people-10.csv` uses `,`.
+`csv/people-10.csv` is the plain one: a header and ten rows of made-up people, separated by
+commas. Every CSV reader should get this right.
 
-`csv/people-10-crlf.csv` ends every record in CR LF, so a reader that splits on LF alone leaves
-a carriage return on the last column. `csv/people-10-quoted-newlines.csv` has a newline inside
-a quoted field, so its 10 rows take 20 lines and a reader that splits on lines gets the row
-count wrong. `csv/people-10-quoted-commas.csv` has a comma inside a quoted field, which breaks
-splitting on commas.
+The others each change one thing that trips up hand-written parsers.
+`csv/people-10-utf8-bom.csv` starts with an invisible byte-order mark, which a reader that does
+not strip it glues to the first column name. `csv/people-10-semicolon.csv` uses semicolons, the
+way many European spreadsheets export. `csv/people-10-crlf.csv` ends its lines Windows style, so a
+reader that splits on a plain newline leaves a stray character on the last column.
+`csv/people-10-quoted-newlines.csv` has line breaks inside quoted fields, so a reader that splits
+by lines gets the row count wrong. `csv/people-10-quoted-commas.csv` has commas inside quoted
+fields, which breaks splitting on commas.
 
-`csv/people-1000.csv` and `csv/people-100k.csv` hold 1,000 and 100,000 rows of the same 14
-columns in 249,645 and 25,395,296 bytes. `csv/1mb.csv` and `csv/10mb.csv` are 965,447 and
-9,749,583 bytes, prefixes of the same rows, for upload limits.
+`csv/people-1000.csv` and `csv/people-100k.csv` are bigger versions of the same data, and
+`csv/1mb.csv` and `csv/10mb.csv` are cut to size for upload limits. In our tests, the standard
+libraries of Go, Python and Ruby read every file we tested here the same way.

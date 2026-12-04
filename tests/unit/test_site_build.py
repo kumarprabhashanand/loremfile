@@ -1104,3 +1104,18 @@ def test_no_text_file_offers_a_placeholder_as_a_url(site: Path, keys: dict[str, 
     assert PLACEHOLDER_URL.findall("lists: https://loremfile.dev/{format}/index.json") == [
         "https://loremfile.dev/{format}"
     ], "control: the pattern finds one"
+
+
+def test_only_format_pages_outside_the_search_focus_ask_googlebot_not_to_index(
+    site: Path,
+) -> None:
+    tag = '<meta name="googlebot" content="noindex">'
+    assert len(build.SEARCH_FOCUS) == 20
+    for fmt in sorted(build.SEARCH_FOCUS):
+        assert tag not in text(site, fmt), fmt
+    for fmt in ("ogg", "flac", "webm", "json"):
+        page = text(site, fmt)
+        assert tag in page, fmt
+        assert '<meta name="robots"' not in page, fmt
+    for key in ("index.html", "formats", "docs/getting-started", "compat"):
+        assert tag not in text(site, key), key

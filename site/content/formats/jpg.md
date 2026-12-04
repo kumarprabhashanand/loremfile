@@ -1,13 +1,15 @@
-`jpg/exif-orientation-6-640x480.jpg` and `jpg/exif-orientation-8-640x480.jpg` store their
-pixels at 480x640 and carry EXIF orientations 6 and 8: a viewer that honours the tag shows them
-upright at 640x480, and one that ignores it shows them sideways.
+`jpg/640x480.jpg` is a small RGB test card, a normal JPEG every decoder should open.
+`jpg/100x100.jpg` is the same card, smaller.
 
-`jpg/cmyk-640x640.jpg` is CMYK, which a pipeline that assumes RGB converts wrongly or refuses.
-`jpg/progressive-1920x1080.jpg` is progressive, decoded in passes, where `jpg/1920x1080.jpg` is
-baseline at the same size: 30,994 bytes against 56,817, and a decoder that supports only
-baseline fails on the first.
+`jpg/exif-orientation-6-640x480.jpg` and `jpg/exif-orientation-8-640x480.jpg` are stored sideways
+with a tag that says how to turn them. A viewer that reads the tag shows them upright, and one
+that ignores it shows them on their side, a very common photo bug.
 
-`jpg/4000x3000.jpg` is 4000x3000 in 279,204 bytes, for decoders and thumbnailers that must
-downscale a large frame. `jpg/100x100.jpg` and `jpg/640x480.jpg` are small RGB test cards,
-4,615 and 14,992 bytes. `jpg/1mb.jpg` and `jpg/10mb.jpg` are 991,379 and 10,006,097 bytes of
-seeded noise, for upload limits that need a real image of a known size.
+`jpg/cmyk-640x640.jpg` uses CMYK colour instead of RGB. A pipeline that assumes RGB gets the
+colours wrong or refuses it, and in our tests Go's standard library refuses it, and so does the
+oldest Java we test. `jpg/progressive-1920x1080.jpg` loads in passes, where `jpg/1920x1080.jpg` is
+the usual baseline kind, so a decoder that only supports baseline fails on the first.
+
+`jpg/4000x3000.jpg` is a large, photo-sized image for thumbnailers that must scale down.
+`jpg/1mb.jpg` and `jpg/10mb.jpg` are random noise that JPEG cannot shrink much, for upload
+limits.

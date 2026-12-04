@@ -1,16 +1,12 @@
-`pdf/scanned-1page.pdf` is one page of image with 0 characters of text, so extraction returns
-an empty string and a pipeline that expects text from every PDF needs OCR for it.
-`pdf/form-fields-1page.pdf` has 6 form fields, 3 of them filled, for form extraction and
-filling. `pdf/a4-encrypted-1page.pdf` is encrypted, PDF 1.5, and opens with the password
-loremfile, published so the test can pass.
+`pdf/a4-1page.pdf` is a plain one-page PDF of text, the one to try first. `pdf/a4-3pages.pdf` and
+`pdf/a4-10pages.pdf` are the same kind with more pages, for page counting.
 
-`pdf/a4-landscape-1page.pdf` measures 841.89 by 595.28 points and `pdf/letter-1page.pdf` 612 by
-792: a renderer that assumes A4 portrait crops both. `pdf/blank-1page.pdf` is a valid page with
-nothing on it, and `pdf/minimal.pdf` is the smallest valid PDF here at 586 bytes, for parsers
-that must not crash on the minimum.
+Then the ones that catch real bugs. `pdf/scanned-1page.pdf` is a picture of a page with no text
+in it, so text extraction returns nothing and you need OCR. `pdf/form-fields-1page.pdf` has
+fillable form fields, some already filled in, for form tools. `pdf/a4-encrypted-1page.pdf` is
+password protected, and the password is loremfile, published so your test can open it.
 
-`pdf/a4-with-table-1page.pdf` holds a table and `pdf/a4-with-images-2pages.pdf` 2 pages that
-embed images, for extractors that must keep structure and pull pictures out.
-`pdf/a4-1page.pdf`, `pdf/a4-3pages.pdf` and `pdf/a4-10pages.pdf` are 1, 3 and 10 pages of text,
-for page counting. `pdf/1mb.pdf` and `pdf/10mb.pdf` are 976,137 and 9,924,917 bytes over 4 and
-42 pages, for upload limits.
+`pdf/a4-landscape-1page.pdf` is landscape and `pdf/letter-1page.pdf` is US Letter, so a renderer
+that assumes A4 portrait crops both. `pdf/blank-1page.pdf` is a valid empty page, and
+`pdf/minimal.pdf` is the smallest valid PDF here, for parsers that should not crash on the bare
+minimum. `pdf/1mb.pdf` and `pdf/10mb.pdf` are real documents, sized for upload limits.
