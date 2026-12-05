@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from loremfile import config
-from loremfile.site import routes
+from loremfile.site import build, routes
 
 ROOT = Path(__file__).resolve().parents[2]
 DAY = "public, max-age=86400"
@@ -179,6 +179,12 @@ def test_a_suffix_with_no_documented_type_is_refused() -> None:
         ("https://creativecommons.org/publicdomain/zero/1.0/", True),
         ("http://creativecommons.org/", False),
         ("https://example.com/", False),
+        (build.CURSOR_LINK, True),
+        (build.VSCODE_LINK, True),
+        ("cursor://anysphere.cursor-deeplink/mcp/other", False),
+        ("cursor://example.com/mcp/install", False),
+        ("https://vscode.dev/", False),
+        ("http://vscode.dev/redirect/mcp/install", False),
     ],
 )
 def test_the_link_allow_list(url: str, allowed: bool) -> None:

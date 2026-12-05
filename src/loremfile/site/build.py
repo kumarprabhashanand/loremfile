@@ -6,6 +6,7 @@ check rebuilds the deployed site and compares every key with production (docs/09
 
 from __future__ import annotations
 
+import base64
 import datetime as dt
 import hashlib
 import json
@@ -17,6 +18,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 from xml.sax.saxutils import escape as xml_escape
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -42,6 +44,27 @@ POPULAR = (
 )
 #: The home page's example URL: the PDF format's alias, the one name worth remembering.
 EXAMPLE = "pdf/sample.pdf"
+
+REMOTE_MCP = "https://mcp.loremfile.dev/mcp"
+CLAUDE_CODE_COMMAND = f"claude mcp add --transport http loremfile {REMOTE_MCP}"
+CODEX_COMMAND = f"codex mcp add loremfile --url {REMOTE_MCP}"
+LOCAL_MCP_COMMANDS = ("npx -y loremfile mcp", "uvx loremfile mcp")
+CURSOR_CONFIG = json.dumps({"url": REMOTE_MCP}, separators=(",", ":"))
+VSCODE_CONFIG = json.dumps({"type": "http", "url": REMOTE_MCP}, separators=(",", ":"))
+CURSOR_JSON = json.dumps({"mcpServers": {"loremfile": {"url": REMOTE_MCP}}}, separators=(",", ":"))
+VSCODE_JSON = json.dumps(
+    {"servers": {"loremfile": {"type": "http", "url": REMOTE_MCP}}}, separators=(",", ":")
+)
+CURSOR_LINK = "cursor://anysphere.cursor-deeplink/mcp/install?name=loremfile&config=" + quote(
+    base64.b64encode(CURSOR_CONFIG.encode()).decode(), safe=""
+)
+VSCODE_LINK = "https://vscode.dev/redirect/mcp/install?name=loremfile&config=" + quote(
+    VSCODE_CONFIG, safe=""
+)
+AGENT_SETUP_KEY = "agent-setup.md"
+SETUP_LINE = f"Read {config.BASE_URL}{AGENT_SETUP_KEY} and set up loremfile for me."
+CHECK_PROMPT = "Find a small sample PDF and give me its URL and SHA-256."
+
 #: docs/05 §5, in order.
 FAMILIES = (
     ("documents", "Documents"),
@@ -1049,6 +1072,22 @@ def home_parts(text: str) -> tuple[str, str, str]:
     return before, middle, below
 
 
+def connect_block(level: int) -> dict[str, Any]:
+    return {
+        "level": level,
+        "remote": REMOTE_MCP,
+        "claude_code": CLAUDE_CODE_COMMAND,
+        "codex": CODEX_COMMAND,
+        "cursor_link": CURSOR_LINK,
+        "cursor_json": CURSOR_JSON,
+        "vscode_link": VSCODE_LINK,
+        "vscode_json": VSCODE_JSON,
+        "setup_line": SETUP_LINE,
+        "check": CHECK_PROMPT,
+        "local": LOCAL_MCP_COMMANDS,
+    }
+
+
 def home_page(
     root: Path,
     manifest: Manifest,
@@ -1088,6 +1127,7 @@ def home_page(
             ],
             "count": len(manifest.current),
             "tasks": tasks,
+            "connect": connect_block(3),
         },
         jsonld=[
             {
@@ -1179,9 +1219,10 @@ def doc_pages(root: Path) -> list[Page]:
             )
         else:
             body = markdown.render(section(root / "docs" / "10-security.md", source))
-        page = Page(
-            key, title, description, "doc.html", crumbs=crumbs, context={"body": trusted(body)}
-        )
+        context: dict[str, Any] = {"body": trusted(body)}
+        if key == "docs/mcp":
+            context["connect"] = connect_block(2)
+        page = Page(key, title, description, "doc.html", crumbs=crumbs, context=context)
         page.jsonld = article(page)
         pages.append(page)
     index = Page(
@@ -1536,8 +1577,6 @@ def llms(
         "no rate-limit keys.",
         "",
         "## How to use",
-        # Patterns, never absolute URLs with braces: a crawler that reads this text fetches
-        # `/{format}/{name}` literally and gets a 404 (2026-10-23).
         f"- Every fixture: {{format}}/{{name}} under the site root, for example "
         f"{base}pdf/a4-1page.pdf (the manifest lists every path)",
         f"- A URL you can guess: {{format}}/sample.{{format}} is the file each format page starts "
@@ -1557,7 +1596,8 @@ def llms(
         f"{base}compat",
         "- MCP server for agents: `npx -y loremfile mcp` or `uvx loremfile mcp`, three read-only "
         f"tools (list_fixtures, describe_fixture, verify_file): {base}docs/mcp",
-        "- Remote MCP server, best effort, two of those tools: https://mcp.loremfile.dev/mcp",
+        f"- Remote MCP server, best effort, two of those tools: {REMOTE_MCP}",
+        f"- Connect a coding agent to the MCP server: {base}{AGENT_SETUP_KEY}",
         "",
         "## Formats",
     ]
@@ -1585,6 +1625,56 @@ def llms(
                 cells = (e["description"], key_props(e.get("props") or {}))
                 description, props = (cell.replace("|", "\\|") for cell in cells)
                 lines.append(f"| {e['path']} | {e['bytes']} | {description} | {props} |")
+    return ("\n".join(lines) + "\n").encode()
+
+
+def agent_setup() -> bytes:
+    npx, uvx = LOCAL_MCP_COMMANDS
+    lines = [
+        "# Set up loremfile",
+        "",
+        "loremfile.dev has free CC0 sample files at stable URLs, each with a published SHA-256, "
+        "and a read-only MCP server that finds them.",
+        "",
+        "## Run the command for the agent you are",
+        "",
+        "Claude Code:",
+        "",
+        "```sh",
+        CLAUDE_CODE_COMMAND,
+        "```",
+        "",
+        "Codex:",
+        "",
+        "```sh",
+        CODEX_COMMAND,
+        "```",
+        "",
+        "## Cursor, VS Code and other clients",
+        "",
+        "Cursor, in `~/.cursor/mcp.json`:",
+        "",
+        "```json",
+        CURSOR_JSON,
+        "```",
+        "",
+        "VS Code, in `.vscode/mcp.json`:",
+        "",
+        "```json",
+        VSCODE_JSON,
+        "```",
+        "",
+        f"Any other client: add a remote MCP server named loremfile with the URL {REMOTE_MCP}. "
+        "It speaks Streamable HTTP and needs no sign-in.",
+        "",
+        "## If the remote server does not answer",
+        "",
+        f"The remote server is best effort. Run the local server instead: `{npx}` or `{uvx}`.",
+        "",
+        "## Check that it works",
+        "",
+        f"When it is connected, answer this with its tools: {CHECK_PROMPT}",
+    ]
     return ("\n".join(lines) + "\n").encode()
 
 
@@ -1798,6 +1888,7 @@ def build(
             "llms.txt": llms(manifest, catalogs, guides(pages), full=False),
             "llms-full.txt": llms(manifest, catalogs, guides(pages), full=True),
             "sitemap.xml": sitemap(pages, dates),
+            AGENT_SETUP_KEY: agent_setup(),
             "robots.txt": ROBOTS_TXT.encode(),
             ".well-known/security.txt": security_txt(committed),
             routes.INDEXNOW_KEY_FILE: config.INDEXNOW_KEY.encode("utf-8"),

@@ -1,0 +1,47 @@
+{% set h = connect.level + 1 %}
+{% macro check(prompt) %}
+<p>Then ask it: <code>{{ prompt }}</code> <button type="button" class="copy" data-copy="{{ prompt }}" data-label="the check prompt" hidden>Copy</button></p>
+{% endmacro %}
+<div class="connect">
+<h{{ connect.level }} id="connect-heading">Connect your agent</h{{ connect.level }}>
+<div class="connect-panel" id="connect-claude-code">
+<h{{ h }} class="connect-name">Claude Code</h{{ h }}>
+<pre><code>{{ connect.claude_code }}</code></pre>
+<p><button type="button" class="copy" data-copy="{{ connect.claude_code }}" data-label="the Claude Code command" hidden>Copy command</button></p>
+{{ check(connect.check) }}
+</div>
+<div class="connect-panel" id="connect-codex">
+<h{{ h }} class="connect-name">Codex</h{{ h }}>
+<pre><code>{{ connect.codex }}</code></pre>
+<p><button type="button" class="copy" data-copy="{{ connect.codex }}" data-label="the Codex command" hidden>Copy command</button></p>
+{{ check(connect.check) }}
+</div>
+<div class="connect-panel" id="connect-cursor">
+<h{{ h }} class="connect-name">Cursor</h{{ h }}>
+<p><a class="install" href="{{ connect.cursor_link }}">Add to Cursor</a></p>
+<p>Or add it to <code>~/.cursor/mcp.json</code> yourself:</p>
+<pre><code>{{ connect.cursor_json }}</code></pre>
+{{ check(connect.check) }}
+</div>
+<div class="connect-panel" id="connect-vscode">
+<h{{ h }} class="connect-name">VS Code</h{{ h }}>
+<p><a class="install" href="{{ connect.vscode_link }}">Add to VS Code</a></p>
+<p>Or add it to <code>.vscode/mcp.json</code> yourself:</p>
+<pre><code>{{ connect.vscode_json }}</code></pre>
+{{ check(connect.check) }}
+</div>
+<div class="connect-panel" id="connect-claude-app">
+<h{{ h }} class="connect-name">Claude app</h{{ h }}>
+<p>Open Customize, then Connectors. Click + Add, choose Add custom connector, paste <code>{{ connect.remote }}</code>, click Continue, then Add.</p>
+<p><button type="button" class="copy" data-copy="{{ connect.remote }}" data-label="the server URL" hidden>Copy URL</button></p>
+{{ check(connect.check) }}
+</div>
+<div class="connect-panel" id="connect-other">
+<h{{ h }} class="connect-name">Any other agent</h{{ h }}>
+<p>Paste this line into it:</p>
+<pre><code>{{ connect.setup_line }}</code></pre>
+<p><button type="button" class="copy" data-copy="{{ connect.setup_line }}" data-label="the setup line" hidden>Copy line</button></p>
+{{ check(connect.check) }}
+</div>
+<p>The remote server is best effort. Where a test must not depend on it, run the local server: <code>{{ connect.local[0] }}</code> or <code>{{ connect.local[1] }}</code>.</p>
+</div>

@@ -208,7 +208,6 @@ IN_THE_SKILL = {
     ".well-known/api-catalog": "https://loremfile.dev/.well-known/api-catalog",
     "JSON-LD hashes": "`contentSize` and `sha256`",
 }
-#: Surface -> why the skill does not mention it.
 LEFT_OUT = {
     "formats.json": "manifest.json's `formats` names the same formats; one entry point is enough",
     "search-index.json": "the home page's search box reads it; its shape is not a contract",
@@ -220,6 +219,7 @@ LEFT_OUT = {
     ".well-known/agent-skills/find-and-verify-fixtures/SKILL.md": "the skill itself",
     "schema/manifest-v1.json": "the manifest's schema, linked from the api-catalog the skill names",
     routes.INDEXNOW_KEY_FILE: "proves ownership of the site to IndexNow; nothing to use",
+    "agent-setup.md": "setup steps for the MCP server, which the skill already names",
 }
 
 

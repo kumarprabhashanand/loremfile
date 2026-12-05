@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- The home page and `/docs/mcp` show how to connect Claude Code, Codex, Cursor, VS Code, the
+  Claude app or any other agent to the MCP server, and `/agent-setup.md` has the same steps as
+  text.
+
 ## [1.17.1] - 2026-12-02
 
 - `edge/zero-byte.csv` is labelled `varies`, not `must-fail`: an empty CSV has no record to

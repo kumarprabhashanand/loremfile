@@ -127,6 +127,23 @@ button.copy {
   color: var(--fg); background: var(--panel); border: 1px solid var(--muted); border-radius: 4px;
 }
 
+.connect {
+  max-width: 48rem; margin: 1rem 0 1.5rem; padding: 0.25rem 1rem 0.5rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+}
+.connect > h2, .connect > h3 { margin-top: 0.75rem; }
+.connect pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.connect-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.5rem 0 0.75rem; }
+.connect-tabs [role="tab"] {
+  padding: 0.3rem 0.7rem; font: 0.9rem var(--sans); cursor: pointer;
+  color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 4px;
+}
+.connect-tabs [aria-selected="true"] { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+a.install {
+  display: inline-block; padding: 0.3rem 0.8rem; font-weight: 600; text-decoration: none;
+  border: 1px solid var(--accent); border-radius: 4px;
+}
+
 .index li, .related li, .removed li { margin: 0.4rem 0; }
 
 /* What is wrong with a broken file, under its description on /edge. */
