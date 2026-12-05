@@ -90,9 +90,18 @@ ALLOWED_HOSTS: Final = frozenset(
     }
 )
 
+INSTALL_LINKS: Final = frozenset(
+    {
+        ("cursor", "anysphere.cursor-deeplink", "/mcp/install"),
+        ("https", "vscode.dev", "/redirect/mcp/install"),
+    }
+)
+
 
 def allowed_external(url: str) -> bool:
     parts = urlsplit(url)
+    if (parts.scheme, parts.netloc, parts.path) in INSTALL_LINKS:
+        return True
     if parts.scheme != "https":
         return False
     if parts.netloc == "github.com":

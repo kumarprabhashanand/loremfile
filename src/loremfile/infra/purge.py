@@ -35,7 +35,6 @@ SITE_PREFIXES = (
     f"{SITE_HOST}/compat",
 )
 
-#: Discovery files and the root, purged by exact URL.
 SITE_FILES = (
     "",
     "index.html",
@@ -54,15 +53,13 @@ SITE_FILES = (
     MCP_INDEX_KEY,
     "llms.txt",
     "llms-full.txt",
+    "agent-setup.md",
     "sitemap.xml",
     "robots.txt",
     ".well-known/security.txt",
     ".well-known/api-catalog",
     "favicon.ico",
     "apple-touch-icon.png",
-    # Never edited, so purging it is insurance and not routine: #153 edited it in place on
-    # 2026-11-13, the edge kept the old copy, and verify-live read the difference as a hash
-    # mismatch. One operation in a batch of 100 is cheap (docs/09 §6).
     "schema/manifest-v1.json",
 )
 

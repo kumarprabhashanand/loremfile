@@ -577,6 +577,12 @@ def _append(snippet: str) -> Callable[[str], str]:
         ("formats", _append("<h1>again</h1>"), "2 <h1> elements"),
         ("formats", _append('<a href="https://example.com/">x</a>'), "outside the allow-list"),
         ("formats", _append('<a href="http://loremfile.dev/pdf">x</a>'), "neither https"),
+        (
+            "formats",
+            _append('<a href="cursor://anysphere.cursor-deeplink/x">x</a>'),
+            "neither https",
+        ),
+        ("formats", _append('<a href="https://vscode.dev/x">x</a>'), "outside the allow-list"),
         ("formats", _append('<a href="/pdf/nothing.pdf">x</a>'), "resolves to no key"),
         ("formats", _append("</span>"), "does not parse"),
         (
@@ -613,6 +619,8 @@ def _append(snippet: str) -> Callable[[str], str]:
         "second h1",
         "external link",
         "insecure link",
+        "editor link off the install path",
+        "vscode.dev link off the install path",
         "dangling link",
         "invalid html",
         "legal page without robots meta",

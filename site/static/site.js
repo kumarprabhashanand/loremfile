@@ -7,12 +7,58 @@
       button.hidden = false;
       button.addEventListener("click", function () {
         navigator.clipboard.writeText(button.dataset.copy).then(
-          function () { if (status) { status.textContent = "Copied " + button.dataset.copy; } },
+          function () { if (status) { status.textContent = "Copied " + (button.dataset.label || button.dataset.copy); } },
           function () { if (status) { status.textContent = "Copy failed; select the link instead"; } }
         );
       });
     });
   }
+
+  document.querySelectorAll(".connect").forEach(function (block) {
+    var panels = Array.prototype.slice.call(block.querySelectorAll(".connect-panel"));
+    if (panels.length < 2) { return; }
+    var list = document.createElement("div");
+    list.className = "connect-tabs";
+    list.setAttribute("role", "tablist");
+    list.setAttribute("aria-labelledby", "connect-heading");
+    var tabs = panels.map(function (panel) {
+      var name = panel.querySelector(".connect-name");
+      var tab = document.createElement("button");
+      tab.type = "button";
+      tab.id = panel.id + "-tab";
+      tab.textContent = name.textContent;
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-controls", panel.id);
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", tab.id);
+      name.hidden = true;
+      list.appendChild(tab);
+      return tab;
+    });
+    function select(chosen, focus) {
+      tabs.forEach(function (tab, i) {
+        tab.setAttribute("aria-selected", i === chosen ? "true" : "false");
+        tab.tabIndex = i === chosen ? 0 : -1;
+        panels[i].hidden = i !== chosen;
+      });
+      if (focus) { tabs[chosen].focus(); }
+    }
+    var STEP = { ArrowRight: 1, ArrowLeft: -1 };
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () { select(i, false); });
+      tab.addEventListener("keydown", function (event) {
+        var next = event.key === "Home" ? 0
+          : event.key === "End" ? tabs.length - 1
+          : STEP[event.key] ? (i + STEP[event.key] + tabs.length) % tabs.length
+          : -1;
+        if (next < 0) { return; }
+        event.preventDefault();
+        select(next, true);
+      });
+    });
+    block.insertBefore(list, panels[0]);
+    select(0, false);
+  });
 
   var box = document.querySelector(".search-box");
   var input = document.getElementById("q");

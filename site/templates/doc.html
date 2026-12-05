@@ -7,5 +7,8 @@
 {% endfor %}
 </ul>
 {% endif %}
+{% if connect is defined %}
+{% include "_connect.html" %}
+{% endif %}
 <div class="prose">{{ body }}</div>
 {% endblock %}

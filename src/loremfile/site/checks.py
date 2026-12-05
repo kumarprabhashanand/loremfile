@@ -82,13 +82,11 @@ def page_problems(key: str, text: str) -> list[str]:
 
 
 def url_problem(key: str, url: str, keys: set[str], fixtures: set[str]) -> str | None:
-    if url.startswith(("#", "mailto:")):
+    if url.startswith(("#", "mailto:")) or routes.allowed_external(url):
         return None
     parts = urlsplit(url)
     if parts.scheme == "https" and parts.netloc != SITE_HOST:
-        return (
-            None if routes.allowed_external(url) else f"{key}: link outside the allow-list: {url}"
-        )
+        return f"{key}: link outside the allow-list: {url}"
     if parts.scheme not in {"", "https"} or (not parts.scheme and not url.startswith("/")):
         return f"{key}: link that is neither https nor site-relative: {url}"
     target = routes.key_for(parts.path or "/")

@@ -71,6 +71,7 @@ with urllib.request.urlopen("https://loremfile.dev/csv/people-1000.csv") as resp
 
 <section aria-labelledby="agents-heading">
   <h2 id="agents-heading">For agents</h2>
+{% include "_connect.html" %}
   <p>Read <a href="/llms.txt">llms.txt</a> for a short summary, <a href="/llms-full.txt">llms-full.txt</a> for every file, or <a href="/manifest.json">manifest.json</a> for sizes, hashes and measured properties. Each format also has its own list at <code>/{format}/index.json</code>.</p>
 </section>
 

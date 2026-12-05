@@ -45,6 +45,15 @@ Claude Code:
 claude mcp add --transport http loremfile https://mcp.loremfile.dev/mcp
 ```
 
+In Codex:
+
+```sh
+codex mcp add loremfile --url https://mcp.loremfile.dev/mcp
+```
+
+In the Claude app, on claude.ai or the desktop, open Customize, then Connectors. Click
+**+ Add**, choose **Add custom connector**, paste the URL, click **Continue**, then **Add**.
+
 It has `list_fixtures` and `describe_fixture`. `verify_file` reads a file on your machine, so
 only the local server has it.
 
