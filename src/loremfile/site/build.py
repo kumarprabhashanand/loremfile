@@ -174,6 +174,11 @@ User-agent: Haiku-SearchBot
 User-agent: Liner-User
 User-agent: MiniMaxAgent
 User-agent: RiverBot
+User-agent: FreeSerpAIBot
+User-agent: GeneralRetrievalBot
+User-agent: HatchFeed
+User-agent: Sofya-User
+User-agent: SofyaBot
 User-agent: Google-Extended
 User-agent: Applebot-Extended
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
