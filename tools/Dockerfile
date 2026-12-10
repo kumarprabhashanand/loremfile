@@ -34,19 +34,6 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONHASHSEED=0 \
     SOURCE_DATE_EPOCH=1577836800
 
-# Every package is pinned to the exact version in tools/apt-versions.txt.
-#
-# git and gh are here because every workflow job runs inside this image:
-# actions/checkout needs git for a real clone, `build --new` reads
-# origin/main:manifest.json, check_lock.sh diffs against the merge-base, and
-# gh_issue.py and release.py shell out to gh.
-#
-# gh comes from its GitHub release tarball, pinned by version and by SHA-256 for each
-# architecture. GitHub's apt repository keeps only recent versions, so a pinned `gh=` stopped
-# resolving (toolchain run on #66, 2026-09-15). tools/smoke.sh checks the installed version.
-#
-# When a pinned apt version disappears from the mirrors after a Debian point release,
-# see the note at the top of tools/apt-versions.txt.
 ARG GH_VERSION=2.100.0
 RUN set -eux; \
     apt-get update; \
@@ -58,6 +45,7 @@ RUN set -eux; \
         qpdf=11.3.0-1+deb12u1 \
         libavif-bin=0.11.1-1+deb12u1 \
         libheif-examples=1.15.1-1+deb12u1 \
+        libheif1=1.15.1-1+deb12u1 \
         zstd=1.5.4+dfsg2-5 \
         xz-utils=5.4.1-1+deb12u1 \
         bzip2=1.0.8-5+b1 \

@@ -308,7 +308,7 @@ FROM python:3.14-slim-bookworm@sha256:c8137f4c…  # pinned by index digest; Dep
 ENV DEBIAN_FRONTEND=noninteractive TZ=UTC LANG=C.UTF-8 LC_ALL=C.UTF-8 PYTHONHASHSEED=0 SOURCE_DATE_EPOCH=1577836800
 RUN apt-get update && apt-get install -y --no-install-recommends \
       git=<ver> ca-certificates=<ver> curl=<ver> \
-      ffmpeg=<ver> qpdf=<ver> libavif-bin=<ver> libheif-examples=<ver> zstd=<ver> xz-utils=<ver> bzip2=<ver> sqlite3=<ver> fonts-dejavu-core=<ver> \
+      ffmpeg=<ver> qpdf=<ver> libavif-bin=<ver> libheif-examples=<ver> libheif1=<ver> zstd=<ver> xz-utils=<ver> bzip2=<ver> sqlite3=<ver> fonts-dejavu-core=<ver> \
     && rm -rf /var/lib/apt/lists/*
 # Every apt package is pinned to the exact version recorded in tools/apt-versions.txt (first build: install unpinned, run `dpkg -l`, then pin). Recorded in M1.2: that file is the single source of truth; the real Dockerfile carries the literal versions.
 # Pinned versions disappear from the Debian mirrors after point releases; when that happens, point the sources at snapshot.debian.org for the recorded date.
