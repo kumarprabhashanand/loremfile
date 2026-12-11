@@ -34,10 +34,15 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONHASHSEED=0 \
     SOURCE_DATE_EPOCH=1577836800
 
+ARG DEBIAN_SNAPSHOT=20261110T000000Z
 ARG GH_VERSION=2.100.0
 RUN set -eux; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends \
+    { \
+        printf 'Types: deb\nURIs: http://snapshot.debian.org/archive/debian/%s\nSuites: bookworm bookworm-updates\nComponents: main\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\nCheck-Valid-Until: no\n\n' "${DEBIAN_SNAPSHOT}"; \
+        printf 'Types: deb\nURIs: http://snapshot.debian.org/archive/debian-security/%s\nSuites: bookworm-security\nComponents: main\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\nCheck-Valid-Until: no\n' "${DEBIAN_SNAPSHOT}"; \
+    } > /etc/apt/sources.list.d/debian.sources; \
+    apt-get -o Acquire::Retries=5 update; \
+    apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
         ca-certificates=20250419~deb12u1 \
         curl=7.88.1-10+deb12u15 \
         git=1:2.39.5-0+deb12u3 \

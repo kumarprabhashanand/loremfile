@@ -5,13 +5,18 @@
 # (python 3.12.14, Debian 12.15 "bookworm"). Method: install unpinned, then
 # `dpkg-query -W -f='${Package}=${Version}\n'`.
 #
-# Debian drops superseded versions from the mirrors after a point release. When a
-# build starts failing with "Version '<ver>' for '<pkg>' was not found", either bump
-# the version here and in the Dockerfile (a reviewed PR that also bumps
-# tools/TOOLCHAIN_DIGEST), or point the sources at
-# https://snapshot.debian.org/archive/debian/20260907T000000Z/ for the date above.
+# Sources: since 2026-12-11 tools/Dockerfile installs from snapshot.debian.org, not
+# deb.debian.org: both `debian` and `debian-security`, at the timestamp in its
+# DEBIAN_SNAPSHOT argument (20261110T000000Z). A snapshot never changes, so these pins and
+# every package they pull in resolve to the same versions on every build, whatever the
+# live mirrors have published since.
 #
-# Debian bookworm (deb.debian.org)
+# Move the timestamp only on purpose, when a package here must change or a new one is
+# needed that the snapshot does not hold: set a later DEBIAN_SNAPSHOT, re-pin here and in
+# the Dockerfile, bump tools/TOOLCHAIN_DIGEST in the same pull request, and run the
+# determinism audit on the branch (docs/09 section 3.4).
+#
+# Debian bookworm (snapshot.debian.org)
 git=1:2.39.5-0+deb12u3
 ca-certificates=20250419~deb12u1
 curl=7.88.1-10+deb12u15

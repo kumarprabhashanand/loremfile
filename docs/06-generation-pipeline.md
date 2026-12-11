@@ -311,7 +311,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       ffmpeg=<ver> qpdf=<ver> libavif-bin=<ver> libheif-examples=<ver> libheif1=<ver> zstd=<ver> xz-utils=<ver> bzip2=<ver> sqlite3=<ver> fonts-dejavu-core=<ver> \
     && rm -rf /var/lib/apt/lists/*
 # Every apt package is pinned to the exact version recorded in tools/apt-versions.txt (first build: install unpinned, run `dpkg -l`, then pin). Recorded in M1.2: that file is the single source of truth; the real Dockerfile carries the literal versions.
-# Pinned versions disappear from the Debian mirrors after point releases; when that happens, point the sources at snapshot.debian.org for the recorded date.
+# apt reads snapshot.debian.org, `debian` and `debian-security`, at the timestamp in `ARG DEBIAN_SNAPSHOT` (written over the base image's sources before `apt-get update`), so every build resolves the same versions; the header of tools/apt-versions.txt says when to move it.
 # git and gh are required because every workflow job runs inside this image: actions/checkout needs git for a real clone,
 # `build --new` reads origin/main:manifest.json, check_lock.sh diffs against the merge-base, gh_issue.py and release.py call gh.
 # gh comes from its GitHub release tarball, pinned by version and SHA-256 per architecture: GitHub's apt repository keeps only recent versions.
