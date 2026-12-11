@@ -9,6 +9,7 @@ because a control showed pip-compile reproducing a hand-edited pin exactly.
 from __future__ import annotations
 
 import importlib.util
+import re
 import subprocess
 from pathlib import Path
 
@@ -125,3 +126,53 @@ def test_the_workflow_passes_the_hash_and_compares_it() -> None:
     propose = workflow["jobs"]["propose-digest-bump"]["steps"][-1]["run"]
     assert "dev.loremfile.toolchain-inputs" in propose
     assert '"$was" = "$INPUTS_SHA"' in propose, "the label decides, not the digest"
+
+
+SNAPSHOT_ARCHIVES = [
+    "http://snapshot.debian.org/archive/debian",
+    "http://snapshot.debian.org/archive/debian-security",
+]
+
+
+def snapshot_problems(dockerfile: str, header: str) -> list[str]:
+    stamps = re.findall(r"^ARG DEBIAN_SNAPSHOT=(\d{8}T\d{6}Z)$", dockerfile, re.M)
+    if len(stamps) != 1:
+        return [f"DEBIAN_SNAPSHOT is set {len(stamps)} times"]
+    problems = []
+    if re.findall(r"URIs: (\S+?)/%s", dockerfile) != SNAPSHOT_ARCHIVES:
+        problems.append("apt does not read exactly the two snapshot archives")
+    if "deb.debian.org" in dockerfile:
+        problems.append("the Dockerfile names deb.debian.org")
+    if f"DEBIAN_SNAPSHOT argument ({stamps[0]})" not in header:
+        problems.append("tools/apt-versions.txt names another snapshot")
+    return problems
+
+
+def toolchain_sources() -> tuple[str, str]:
+    return (
+        (ROOT / "tools" / "Dockerfile").read_text(encoding="utf-8"),
+        (ROOT / "tools" / "apt-versions.txt").read_text(encoding="utf-8"),
+    )
+
+
+def test_apt_reads_the_snapshot_that_apt_versions_names() -> None:
+    assert snapshot_problems(*toolchain_sources()) == []
+
+
+def mutations(dockerfile: str) -> dict[str, str]:
+    [stamp] = re.findall(r"^ARG DEBIAN_SNAPSHOT=(\S+)$", dockerfile, re.M)
+    return {
+        "moved": dockerfile.replace(f"DEBIAN_SNAPSHOT={stamp}", "DEBIAN_SNAPSHOT=20000101T000000Z"),
+        "live": dockerfile.replace(
+            "snapshot.debian.org/archive/debian-security/", "deb.debian.org/debian-security/"
+        ),
+        "missing": dockerfile.replace(f"ARG DEBIAN_SNAPSHOT={stamp}\n", ""),
+    }
+
+
+@pytest.mark.parametrize("kind", ["moved", "live", "missing"])
+def test_control_a_moved_live_or_missing_snapshot_is_reported(kind: str) -> None:
+    dockerfile, header = toolchain_sources()
+    mutated = mutations(dockerfile)[kind]
+    assert mutated != dockerfile
+    assert snapshot_problems(mutated, header)

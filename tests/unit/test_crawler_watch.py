@@ -139,6 +139,19 @@ def test_the_four_162_reported_and_riverbot_are_blocked_and_no_longer_reported()
     assert {agent.name for agent in stripped} == {*REPORTED_162, "RiverBot"}
 
 
+REPORTED_184 = ("FreeSerpAIBot", "GeneralRetrievalBot", "HatchFeed", "Sofya-User", "SofyaBot")
+
+
+def test_the_five_184_reported_are_blocked_and_no_longer_reported() -> None:
+    blocked, seen = crawlers.blocked_tokens(ROOT), crawlers.seen_names(ROOT)
+    lowered = {name.lower() for name in REPORTED_184}
+    assert crawlers.unreviewed(known(*REPORTED_184), blocked, seen) == []
+    assert lowered <= blocked
+    assert not lowered & seen
+    without_clauses = crawlers.unreviewed(known(*REPORTED_184), blocked - lowered, seen)
+    assert [agent.name for agent in without_clauses] == sorted(REPORTED_184, key=str.lower)
+
+
 def test_the_policy_token_record_carries_its_date_issue_reasons_and_what_reopens_it() -> None:
     deferred = json.loads((ROOT / crawlers.SEEN_FILE).read_text(encoding="utf-8"))["deferred"]
     entry = deferred["__usage_ai-training"]

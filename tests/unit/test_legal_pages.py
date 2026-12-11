@@ -75,6 +75,11 @@ AI_TOKENS = {
     "Liner-User",
     "MiniMaxAgent",
     "RiverBot",
+    "FreeSerpAIBot",
+    "GeneralRetrievalBot",
+    "HatchFeed",
+    "Sofya-User",
+    "SofyaBot",
     "Google-Extended",
     "Applebot-Extended",
 }
@@ -372,7 +377,8 @@ def test_no_waf_token_is_contained_in_the_agent_our_own_checks_send() -> None:
     agent turns every deploy's check into a 403. The tokens are read from the committed
     expression, so one added later is held against the agents too."""
     waf = re.findall(r'http\.user_agent contains "([^"]+)"', ai_agent_rule()["expression"])
-    assert {"Instinct", "Muse", "Codex", "ExaSearchBot", "RiverBot"} <= set(waf) and len(waf) >= 50
+    assert {"Instinct", "Muse", "Codex", "ExaSearchBot", "RiverBot", "SofyaBot"} <= set(waf)
+    assert len(waf) >= 55
     assert all(agent.startswith("loremfile-") for agent in OWN_AGENTS.values())
     assert held_by(waf, OWN_AGENTS.values()) == {}
 
