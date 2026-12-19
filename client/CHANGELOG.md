@@ -4,6 +4,16 @@ All notable changes to the `loremfile` client. The files it downloads have their
 versions, published at <https://loremfile.dev/changelog>: a catalog version says what is
 on the service, this one says what the client does.
 
+## [0.3.4] - 2026-12-19
+
+- `get` hashes a file that is already in `--dest` before it skips it. A file that differs is
+  reported as `changed` and `get` exits 1; `--force` replaces it.
+- A redirect is followed only to the same scheme, host and port, and checked before it is
+  followed.
+- The manifest is read up to 16 MiB, and a download stops as soon as it passes the size the
+  manifest gives.
+- The check that a file lands inside `--dest` compares resolved paths.
+
 ## [0.3.3] - 2026-12-02
 
 - The MCP server's instructions describe what the tools return.
