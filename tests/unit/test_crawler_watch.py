@@ -152,6 +152,19 @@ def test_the_five_184_reported_are_blocked_and_no_longer_reported() -> None:
     assert [agent.name for agent in without_clauses] == sorted(REPORTED_184, key=str.lower)
 
 
+REPORTED_184_LATER = ("SunriseTranscriptionReach",)
+
+
+def test_the_name_184_reported_later_is_blocked_and_no_longer_reported() -> None:
+    blocked, seen = crawlers.blocked_tokens(ROOT), crawlers.seen_names(ROOT)
+    lowered = {name.lower() for name in REPORTED_184_LATER}
+    assert crawlers.unreviewed(known(*REPORTED_184_LATER), blocked, seen) == []
+    assert lowered <= blocked
+    assert not lowered & seen
+    without_clauses = crawlers.unreviewed(known(*REPORTED_184_LATER), blocked - lowered, seen)
+    assert [agent.name for agent in without_clauses] == list(REPORTED_184_LATER)
+
+
 def test_the_policy_token_record_carries_its_date_issue_reasons_and_what_reopens_it() -> None:
     deferred = json.loads((ROOT / crawlers.SEEN_FILE).read_text(encoding="utf-8"))["deferred"]
     entry = deferred["__usage_ai-training"]

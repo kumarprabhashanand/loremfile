@@ -179,6 +179,7 @@ User-agent: GeneralRetrievalBot
 User-agent: HatchFeed
 User-agent: Sofya-User
 User-agent: SofyaBot
+User-agent: SunriseTranscriptionReach
 User-agent: Google-Extended
 User-agent: Applebot-Extended
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
@@ -1411,13 +1412,12 @@ def status_page() -> Page:
     return Page(
         "status",
         "Status",
-        "How loremfile.dev checks itself every day, with no server for a live page: what each "
-        "check covers, where the results are written and where a failure shows.",
+        "How loremfile.dev checks itself every day: what each check covers, where the results "
+        "are written and where a failure shows.",
         "status.html",
         crumbs=[("Home", "/")],
         context={
             "issues": f"{config.SOURCE_URL}/issues?q=is%3Aissue+is%3Aopen+label%3Ahealth",
-            # The strings the checks send, read from config so the page cannot drift (docs/08 §5.7).
             "verify_agent": config.VERIFY_USER_AGENT,
             "probe_agent": config.PROBE_USER_AGENT,
             "compat_agent": config.COMPAT_USER_AGENT,

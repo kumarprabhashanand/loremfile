@@ -80,6 +80,7 @@ AI_TOKENS = {
     "HatchFeed",
     "Sofya-User",
     "SofyaBot",
+    "SunriseTranscriptionReach",
     "Google-Extended",
     "Applebot-Extended",
 }
@@ -373,12 +374,10 @@ OWN_AGENTS = {
 
 
 def test_no_waf_token_is_contained_in_the_agent_our_own_checks_send() -> None:
-    """`verify-live` and `probe` fetch both legal pages. A token that is a substring of their
-    agent turns every deploy's check into a 403. The tokens are read from the committed
-    expression, so one added later is held against the agents too."""
     waf = re.findall(r'http\.user_agent contains "([^"]+)"', ai_agent_rule()["expression"])
     assert {"Instinct", "Muse", "Codex", "ExaSearchBot", "RiverBot", "SofyaBot"} <= set(waf)
-    assert len(waf) >= 55
+    assert "SunriseTranscriptionReach" in waf
+    assert len(waf) >= 56
     assert all(agent.startswith("loremfile-") for agent in OWN_AGENTS.values())
     assert held_by(waf, OWN_AGENTS.values()) == {}
 
