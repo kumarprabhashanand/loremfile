@@ -9,6 +9,7 @@ anywhere else.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import http.server
 import json
@@ -70,36 +71,53 @@ MANIFEST: dict[str, Any] = {
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
-    #: Set by a test to serve bytes that do not match the manifest.
-    corrupt: set[str] = set()  # noqa: RUF012 - a plain class attribute the tests swap
+    corrupt: set[str] = set()  # noqa: RUF012
+    longer: set[str] = set()  # noqa: RUF012
+    redirect: dict[str, str] = {}  # noqa: RUF012
+    manifest_size: int | None = None
 
-    def do_GET(self) -> None:  # BaseHTTPRequestHandler's spelling, not ours
+    def do_GET(self) -> None:
         path = self.path.lstrip("/")
+        if path in self.redirect:
+            self.send_response(302)
+            self.send_header("Location", self.redirect[path])
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        path = path.removeprefix("moved/")
         if path == "manifest.json":
             body = json.dumps(MANIFEST).encode()
+            body += b" " * max(0, (self.manifest_size or 0) - len(body))
         elif path in BODIES or path in ALIASES:
             body = b"tampered with" if path in self.corrupt else BODIES[ALIASES.get(path, path)]
+            if path in self.longer:
+                body += bytes(LONGER_BY)
         else:
             self.send_error(404)
             return
         self.send_response(200)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        with contextlib.suppress(BrokenPipeError, ConnectionResetError):
+            self.wfile.write(body)
 
     def log_message(self, *_args: Any) -> None:
         pass
 
 
+LONGER_BY = 5 * api.CHUNK_BYTES
+
+
 @pytest.fixture
 def server(monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
     Handler.corrupt = set()
+    Handler.longer = set()
+    Handler.redirect = {}
+    Handler.manifest_size = None
     httpd = http.server.HTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{httpd.server_address[1]}/"
     monkeypatch.setenv("LOREMFILE_BASE_URL", base)
-    # Downloads pause between files out of politeness to the real host; nothing here is
-    # the real host, and a test suite that sleeps is a test suite nobody runs.
     monkeypatch.setattr(api, "pace", lambda: None)
     yield base
     httpd.shutdown()

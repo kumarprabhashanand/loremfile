@@ -96,16 +96,18 @@ def js_constants(source: str) -> dict[str, Any]:
 
 
 def action_rules(text: str) -> dict[str, Any]:
-    """The Action's pause between files and its 429 backoff, from its shell."""
     first = re.search(r"\bpause=(\d+)\b", text)
     attempts = re.search(r"for _ in ((?:\d+ ?)+); do", text)
     between = re.search(r"^\s*sleep (\d+(?:\.\d+)?)$", text, re.M)
+    manifest = re.search(r'get "\$base/manifest\.json" "\$work/manifest\.json" (\d+)$', text, re.M)
     assert first and attempts and between, "the Action's download loop moved; read it again"
+    assert manifest, "the Action's manifest request moved; read it again"
     assert "pause=$((pause * 2))" in text, "the Action no longer doubles its pause"
     waits = len(attempts.group(1).split()) - 1
     return {
         "pause_s": float(between.group(1)),
         "backoff_s": [int(first.group(1)) * 2**step for step in range(waits)],
+        "manifest_bytes": int(manifest.group(1)),
     }
 
 
@@ -126,12 +128,10 @@ def ms(seconds: float) -> int:
 def differences(
     py: dict[str, dict[str, Any]], js: dict[str, dict[str, Any]], js_mcp: str, action: str
 ) -> list[str]:
-    """Each rule whose Python and JavaScript (or shell) copies disagree, by name."""
     pairs: list[tuple[str, Any, Any]] = [
         ("BASE_URL", py["api"]["BASE_URL"], js["api"]["BASE_URL"]),
         ("OVERRIDE", py["api"]["OVERRIDE"], js["api"]["OVERRIDE"]),
         ("LOOPBACK", list(py["api"]["LOOPBACK"]), js["api"]["LOOPBACK"]),
-        # urlsplit reports an IPv6 host bare and Node's URL in brackets: one host, two spellings.
         (
             "LOOPBACK_HOSTS",
             set(py["api"]["LOOPBACK_HOSTS"]),
@@ -141,6 +141,7 @@ def differences(
         ("BACKOFF", [ms(s) for s in py["api"]["BACKOFF_SECONDS"]], js["api"]["BACKOFF_MS"]),
         ("TIMEOUT", ms(py["api"]["TIMEOUT_SECONDS"]), js["api"]["TIMEOUT_MS"]),
         ("USER_AGENT", py["api"]["USER_AGENT"], js["api"]["USER_AGENT"]),
+        ("MAX_MANIFEST_BYTES", py["api"]["MAX_MANIFEST_BYTES"], js["api"]["MAX_MANIFEST_BYTES"]),
         ("DEFAULT_DEST", py["cli"]["DEFAULT_DEST"], js["cli"]["DEFAULT_DEST"]),
         *[
             (code, py["cli"][code], js["cli"][code])
@@ -179,15 +180,18 @@ def differences(
     pairs += [
         ("action PAUSE", ms(py["api"]["PAUSE_SECONDS"]), ms(rules["pause_s"])),
         ("action BACKOFF", list(py["api"]["BACKOFF_SECONDS"]), rules["backoff_s"]),
+        ("action MAX_MANIFEST_BYTES", py["api"]["MAX_MANIFEST_BYTES"], rules["manifest_bytes"]),
     ]
     return [f"{name}: Python {a!r}, other {b!r}" for name, a, b in pairs if a != b]
 
 
 def test_both_clients_and_the_action_hold_the_same_rules() -> None:
     py, js, js_mcp, action = sources()
-    # Empty-set control: every rule below has to have been read from both sides.
-    assert {"PAUSE_SECONDS", "BACKOFF_SECONDS", "LOOPBACK_HOSTS"} <= set(py["api"])
-    assert {"PAUSE_MS", "BACKOFF_MS", "LOOPBACK_HOSTS"} <= set(js["api"])
+    assert {"PAUSE_SECONDS", "BACKOFF_SECONDS", "LOOPBACK_HOSTS", "MAX_MANIFEST_BYTES"} <= set(
+        py["api"]
+    )
+    assert {"PAUSE_MS", "BACKOFF_MS", "LOOPBACK_HOSTS", "MAX_MANIFEST_BYTES"} <= set(js["api"])
+    assert py["api"]["MAX_MANIFEST_BYTES"] == 16 * 1024 * 1024
     assert set(js["mcp"]["CODES"]) >= {"PARSE", "UNSUPPORTED_VERSION"}
     assert "ttlMs: " in js_mcp
     assert differences(py, js, js_mcp, action) == []
@@ -211,4 +215,13 @@ def test_a_rule_changed_on_one_side_is_named() -> None:
         "MODERN",
         "FIXTURE_INSTRUCTIONS",
         "action PAUSE",
+    ]
+    js["api"]["MAX_MANIFEST_BYTES"] = 1_000_000
+    smaller = action.replace('"$work/manifest.json" 16777216', '"$work/manifest.json" 1000000')
+    assert [line.split(":")[0] for line in differences(py, js, js_mcp, smaller)] == [
+        "PAUSE",
+        "MAX_MANIFEST_BYTES",
+        "MODERN",
+        "FIXTURE_INSTRUCTIONS",
+        "action MAX_MANIFEST_BYTES",
     ]

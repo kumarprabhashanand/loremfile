@@ -178,14 +178,52 @@ test("a catalog version that has moved on is refused", async () => {
   assert.equal((await pinned("9.9.9")).code, OK);
 });
 
-test("an existing file is kept unless --force", async () => {
+test("a file already here that matches is hashed and skipped", async () => {
+  assert.equal((await run(["get", "pdf/small.pdf", "--dest", dest])).code, OK);
+  const { code, out } = await run(["get", "pdf/small.pdf", "--dest", dest, "--json"]);
+  assert.equal(code, OK);
+  assert.deepEqual(JSON.parse(out).items, [
+    { path: "pdf/small.pdf", status: "skipped", detail: "already here, sha256 matches" },
+  ]);
+});
+
+test("a file already here that differs is changed, kept, and fails unless --force", async () => {
   const file = join(dest, "pdf", "small.pdf");
   assert.equal((await run(["get", "pdf/small.pdf", "--dest", dest])).code, OK);
   await writeFile(file, "mine");
-  assert.equal((await run(["get", "pdf/small.pdf", "--dest", dest])).code, OK);
+  const argv = ["get", "pdf/small.pdf", "txt/notes.txt", "--dest", dest, "--json"];
+  const { code, out } = await run(argv);
+  assert.equal(code, FAILED);
+  assert.deepEqual(JSON.parse(out).items, [
+    {
+      path: "pdf/small.pdf",
+      status: "changed",
+      detail: "differs from the manifest; --force replaces it",
+    },
+    { path: "txt/notes.txt", status: "written", detail: "12 bytes" },
+  ]);
   assert.equal(await readFile(file, "utf8"), "mine", "it overwrote without --force");
   assert.equal((await run(["get", "pdf/small.pdf", "--dest", dest, "--force"])).code, OK);
   assert.deepEqual(await readFile(file), BODIES["pdf/small.pdf"]);
+});
+
+test("a manifest past 16 MiB is unreachable, and one of 16 MiB is read", async () => {
+  assert.equal(api.MAX_MANIFEST_BYTES, 16 * 1024 * 1024);
+  server.state.manifestSize = api.MAX_MANIFEST_BYTES + 1;
+  const over = await run(["list", "--json"]);
+  assert.equal(over.code, UNREACHABLE);
+  assert.match(over.err, /manifest\.json is larger than 16,777,216 bytes/);
+  server.state.manifestSize = api.MAX_MANIFEST_BYTES;
+  assert.equal((await run(["list", "--json"])).code, OK, "control: exactly the limit is read");
+});
+
+test("a download past its manifest bytes stops and leaves nothing", async () => {
+  server.state.longer.add("pdf/small.pdf");
+  const { code, err } = await run(["get", "pdf/small.pdf", "--dest", dest]);
+  assert.equal(code, FAILED);
+  const size = BODIES["pdf/small.pdf"].length;
+  assert.match(err, new RegExp(`pdf/small\\.pdf: more than the ${size} bytes the manifest gives`));
+  assert.deepEqual(await readdir(join(dest, "pdf")), []);
 });
 
 test("a dry run fetches nothing", async () => {

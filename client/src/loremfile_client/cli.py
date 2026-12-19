@@ -114,7 +114,7 @@ def run_get(args: argparse.Namespace) -> int:
         if index + 1 < len(entries):
             api.pace()
     emit(args, {"files": len(results), "dest": str(args.dest)}, results)
-    return OK
+    return OK if all(result.ok for result in results) else FAILED
 
 
 def run_list(args: argparse.Namespace) -> int:

@@ -204,7 +204,7 @@ async function runGet(args, io) {
     }
   }
   emit(args, { files: results.length, dest: args.dest }, results, io);
-  return OK;
+  return results.every((result) => result.ok) ? OK : FAILED;
 }
 
 async function runList(args, io) {

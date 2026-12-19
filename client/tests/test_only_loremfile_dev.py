@@ -11,11 +11,17 @@ GitHub Action.
 from __future__ import annotations
 
 import ast
+import http.server
 import re
+import threading
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from loremfile_client import api, cli
+
+from conftest import BODIES, Handler
 
 PACKAGE = Path(api.__file__).parent
 
@@ -59,6 +65,53 @@ def test_the_override_accepts_loopback(monkeypatch: pytest.MonkeyPatch, value: s
     """The control: the refusals above are refusals, not a function that rejects everything."""
     monkeypatch.setenv(api.OVERRIDE, value)
     assert api.base_url().startswith(value.rstrip("/"))
+
+
+class Elsewhere(http.server.BaseHTTPRequestHandler):
+    requests: list[str] = []  # noqa: RUF012
+
+    def do_GET(self) -> None:
+        Elsewhere.requests.append(self.path)
+        self.send_response(200)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def log_message(self, *_args: Any) -> None:
+        pass
+
+
+@pytest.fixture
+def elsewhere() -> Iterator[str]:
+    Elsewhere.requests = []
+    httpd = http.server.HTTPServer(("127.0.0.1", 0), Elsewhere)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{httpd.server_address[1]}"
+    httpd.shutdown()
+    httpd.server_close()
+
+
+def test_a_redirect_to_another_origin_is_refused_before_any_request_reaches_it(
+    server: str, elsewhere: str, tmp_path: Path
+) -> None:
+    dest = tmp_path / "fixtures"
+    Handler.redirect = {"pdf/small.pdf": f"{elsewhere}/pdf/small.pdf"}
+    assert cli.main(["get", "pdf/small.pdf", "--dest", str(dest)]) == cli.REFUSED
+    assert Elsewhere.requests == []
+    assert sorted((dest / "pdf").iterdir()) == []
+
+
+def test_a_redirect_to_another_scheme_on_the_same_host_and_port_is_refused(server: str) -> None:
+    port = server.rstrip("/").rsplit(":", 1)[1]
+    Handler.redirect = {"pdf/small.pdf": f"https://127.0.0.1:{port}/moved/pdf/small.pdf"}
+    with pytest.raises(api.Refused, match=r"redirected off loremfile\.dev"):
+        api.fetch("pdf/small.pdf")
+
+
+def test_control_a_redirect_on_the_same_origin_is_followed(server: str, tmp_path: Path) -> None:
+    dest = tmp_path / "fixtures"
+    Handler.redirect = {"pdf/small.pdf": "/moved/pdf/small.pdf"}
+    assert cli.main(["get", "pdf/small.pdf", "--dest", str(dest)]) == cli.OK
+    assert (dest / "pdf" / "small.pdf").read_bytes() == BODIES["pdf/small.pdf"]
 
 
 def test_no_command_line_flag_reaches_the_host() -> None:

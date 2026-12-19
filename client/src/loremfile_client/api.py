@@ -23,10 +23,10 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Iterator
+from collections.abc import Generator
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import Any, cast
+from typing import IO, Any, cast
 
 #: The only host this client talks to.
 BASE_URL = "https://loremfile.dev/"
@@ -45,6 +45,8 @@ USER_AGENT = "loremfile-client"
 
 #: Read and hashed a megabyte at a time, so a 100 MB fixture costs a megabyte of memory.
 CHUNK_BYTES = 1024 * 1024
+
+MAX_MANIFEST_BYTES = 16_777_216
 
 
 class Refused(Exception):
@@ -89,18 +91,41 @@ def _is_loopback(value: str) -> bool:
     )
 
 
-def _open(path: str) -> http.client.HTTPResponse:
-    """An open response, retrying only a 429 — our own rate limit asking for patience.
+def _origin(url: str) -> tuple[str, str, int]:
+    parts = urllib.parse.urlsplit(url)
+    scheme = parts.scheme.lower()
+    try:
+        port = parts.port
+    except ValueError:
+        port = -1
+    return scheme, parts.hostname or "", port or {"http": 80, "https": 443}.get(scheme, -1)
 
-    The retry is here, around opening, because that is where a 429 arrives. A stream
-    that fails halfway is not retried: the caller would have to decide what to do with
-    the bytes it already has, and this client's answer to a half-file is to delete it.
-    """
+
+class _SameOrigin(urllib.request.HTTPRedirectHandler):
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: http.client.HTTPMessage,
+        newurl: str,
+    ) -> urllib.request.Request | None:
+        if _origin(newurl) != _origin(req.full_url):
+            fp.close()
+            raise Refused(f"{req.full_url} redirected off loremfile.dev, which is never followed")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_SameOrigin)
+
+
+def _open(path: str) -> http.client.HTTPResponse:
     url = base_url() + path.lstrip("/")
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310
     for pause in (*BACKOFF_SECONDS, None):
         try:
-            response = urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS)  # noqa: S310
+            response = _OPENER.open(request, timeout=TIMEOUT_SECONDS)
         except urllib.error.HTTPError as exc:
             if exc.code == 429 and pause is not None:  # noqa: PLR2004 - the HTTP status
                 time.sleep(pause)
@@ -108,29 +133,19 @@ def _open(path: str) -> http.client.HTTPResponse:
             raise Unreachable(f"{url} answered {exc.code}") from exc
         except urllib.error.URLError as exc:
             raise Unreachable(f"{url} could not be read: {exc.reason}") from exc
-        if response.geturl().split("/")[2] != url.split("/")[2]:
-            response.close()
-            raise Refused(f"{url} redirected off loremfile.dev, which is never followed")
-        # urlopen is typed as returning Any for non-HTTP schemes; this client only ever
-        # opens http(s), which `base_url` is the single gate for. A cast rather than an
-        # assert: `python -O` strips asserts, and shipped code should not depend on a
-        # statement that may not be there.
         return cast("http.client.HTTPResponse", response)
     raise Unreachable(f"{url} is still answering 429")
 
 
 def fetch(path: str) -> bytes:
-    """The whole body at once. For the manifest, which is JSON and has to be parsed."""
     with _open(path) as response:
-        return bytes(response.read())
+        body = bytes(response.read(MAX_MANIFEST_BYTES + 1))
+    if len(body) > MAX_MANIFEST_BYTES:
+        raise Unreachable(f"{path} is larger than {MAX_MANIFEST_BYTES:,} bytes")
+    return body
 
 
-def stream(path: str) -> Iterator[bytes]:
-    """The body in chunks, for fixtures — which run to 100 MB.
-
-    Reading one of those into memory to hash it would be 100 MB of a CI container's
-    often 512 MB, for no benefit: sha256 is happy to be fed a chunk at a time.
-    """
+def stream(path: str) -> Generator[bytes, None, None]:
     with _open(path) as response:
         while chunk := response.read(CHUNK_BYTES):
             yield bytes(chunk)
@@ -196,17 +211,11 @@ def select(
 
 
 def target(dest: Path, path: str) -> Path:
-    """Where a fixture lands, refusing anything that would escape `dest`.
-
-    The paths come from our own manifest, so this is not the day's most likely failure —
-    but a client that writes where a downloaded document tells it to is the shape of
-    problem this project publishes a fixture about (`edge/zip-directory-traversal-name.zip`).
-    """
     relative = PurePosixPath(path)
     if relative.is_absolute() or ".." in relative.parts:
         raise Refused(f"refusing {path!r}: not the shape of a fixture path")
     resolved = (dest / Path(*relative.parts)).resolve()
-    if not str(resolved).startswith(str(dest.resolve())):
+    if not resolved.is_relative_to(dest.resolve()):
         raise Refused(f"refusing {path!r}: it would be written outside {dest}")
     return resolved
 
@@ -231,32 +240,28 @@ class Result:
 
 
 def download(entry: dict[str, Any], dest: Path, *, force: bool = False) -> Result:
-    """Fetch one fixture, hashing as it arrives, and put it at its path only if it matches.
-
-    The bytes go to a temporary file **in the destination directory**, not to memory and
-    not to the system temporary directory: the first would cost 100 MB of RAM for the
-    largest fixtures, and the second could be on another filesystem, where the final move
-    would be a copy rather than a rename. `Path.replace` within one directory is atomic,
-    so a reader of that directory sees either no file or the whole verified one.
-
-    The guarantee is unchanged: nothing unverified is ever at the published path. What is
-    new is that nothing unverified survives anywhere — the temporary file is removed on a
-    mismatch, on an interrupted download, and on any other failure.
-    """
     destination = target(dest, entry["path"])
     if destination.exists() and not force:
-        return Result(entry["path"], "skipped", "already here; --force overwrites")
+        if destination.is_file() and _sha256_of(destination) == entry["sha256"]:
+            return Result(entry["path"], "skipped", "already here, sha256 matches")
+        return Result(entry["path"], "changed", "differs from the manifest; --force replaces it")
     destination.parent.mkdir(parents=True, exist_ok=True)
 
+    limit = int(entry["bytes"])
     digest = hashlib.sha256()
     written = 0
     handle = tempfile.NamedTemporaryFile(  # noqa: SIM115 - closed by the `with` below
         dir=destination.parent, prefix=f".{destination.name}.", suffix=".part", delete=False
     )
     partial = Path(handle.name)
+    chunks = stream(entry["path"])
     try:
         with handle:
-            for chunk in stream(entry["path"]):
+            for chunk in chunks:
+                if written + len(chunk) > limit:
+                    raise Mismatch(
+                        f"{entry['path']}: more than the {limit:,} bytes the manifest gives"
+                    )
                 digest.update(chunk)
                 written += handle.write(chunk)
         if digest.hexdigest() != entry["sha256"]:
@@ -266,7 +271,7 @@ def download(entry: dict[str, Any], dest: Path, *, force: bool = False) -> Resul
             )
         partial.replace(destination)
     finally:
-        # A no-op once the rename has happened, and the whole point otherwise.
+        chunks.close()
         partial.unlink(missing_ok=True)
     return Result(entry["path"], "written", f"{written:,} bytes")
 
