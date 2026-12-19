@@ -40,6 +40,18 @@ def test_a_file_arrives_verified_at_a_path(server: str, tmp_path: Path) -> None:
     assert local.read_bytes() == SMALL
 
 
+def test_every_call_for_a_path_returns_one_shared_file_and_the_readme_says_so(
+    server: str, tmp_path: Path
+) -> None:
+    files = Files(tmp_path / "cache")
+    assert files("pdf/small.pdf") == files("pdf/small.pdf")
+    readme = " ".join((Path(__file__).parents[1] / "README.md").read_text(encoding="utf-8").split())
+    assert (
+        "The returned path is shared by every test in the session, so copy the file before "
+        "changing it." in readme
+    )
+
+
 def test_a_filled_cache_needs_no_network(
     server: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

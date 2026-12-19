@@ -183,13 +183,6 @@ def test_the_paging_bounds_the_schema_advertises_are_the_ones_enforced() -> None
 def assert_manifest_annotations(
     tools: list[dict[str, Any]], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Follow the default api.manifest loader to its transport without sending a request.
-
-    Deliberately strict: every tool ``tools/list`` advertises must attempt the manifest
-    fetch. A tool that genuinely needs no network fails here, and that is the point.
-    Declaring one closed-world is then a decision taken on purpose, in this guard, and
-    not a default.
-    """
     requests = []
 
     def block(request, **_kwargs):
@@ -198,10 +191,9 @@ def assert_manifest_annotations(
 
     with monkeypatch.context() as patch:
         patch.delenv(api.OVERRIDE, raising=False)
-        patch.setattr(api.urllib.request, "urlopen", block)
+        patch.setattr(api._OPENER, "open", block)
         for tool in tools:
             requests.clear()
-            # A fresh server defeats the cache. Dispatch loads before validating args.
             reply = mcp.Server().handle(
                 {
                     "jsonrpc": "2.0",

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- The GitHub Action holds every path it selects to its path guard, moves a file into place only
+  once its hash matches, caps the manifest at 16 MiB and each file at its manifest size, and
+  accepts only `true` or `false` for `verify`.
 - The home page and `/docs/mcp` show how to connect Claude Code, Codex, Cursor, VS Code, the
   Claude app or any other agent to the MCP server, and `/agent-setup.md` has the same steps as
   text.

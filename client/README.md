@@ -48,7 +48,8 @@ The first call downloads the file into `.pytest_cache` and checks its SHA-256 ag
 manifest; a file that does not match is never returned. Published files never change at
 their path, so after that the file and its manifest entry are reused and the suite needs no
 network for them. In CI, cache `.pytest_cache/d/loremfile` between runs to keep it that way;
-`pytest --cache-clear` starts over.
+`pytest --cache-clear` starts over. The returned path is shared by every test in the session,
+so copy the file before changing it.
 
 It is not for every suite. If your tests may not touch the network, or the file you need is
 a 4 KB PDF, commit the file: that is simpler and needs nothing from us. The fixture takes a

@@ -131,13 +131,81 @@ def test_a_catalog_version_that_has_moved_on_is_refused(server: str, dest: Path)
     assert run("get", "pdf/small.pdf", "--dest", str(dest), "--catalog-version", "9.9.9") == cli.OK
 
 
-def test_an_existing_file_is_kept_unless_force(server: str, dest: Path) -> None:
+def test_a_file_already_here_that_matches_is_hashed_and_skipped(
+    server: str, dest: Path, capsys: pytest.CaptureFixture
+) -> None:
+    assert run("get", "pdf/small.pdf", "--dest", str(dest)) == cli.OK
+    capsys.readouterr()
+    assert run("get", "pdf/small.pdf", "--dest", str(dest), "--json") == cli.OK
+    assert json.loads(capsys.readouterr().out)["items"] == [
+        {"path": "pdf/small.pdf", "status": "skipped", "detail": "already here, sha256 matches"}
+    ]
+
+
+def test_a_file_already_here_that_differs_is_changed_kept_and_fails_unless_force(
+    server: str, dest: Path, capsys: pytest.CaptureFixture
+) -> None:
     assert run("get", "pdf/small.pdf", "--dest", str(dest)) == cli.OK
     (dest / "pdf" / "small.pdf").write_bytes(b"mine")
-    assert run("get", "pdf/small.pdf", "--dest", str(dest)) == cli.OK
-    assert (dest / "pdf" / "small.pdf").read_bytes() == b"mine", "it overwrote without --force"
+    capsys.readouterr()
+    assert run("get", "pdf/small.pdf", "txt/notes.txt", "--dest", str(dest), "--json") == cli.FAILED
+    assert json.loads(capsys.readouterr().out)["items"] == [
+        {
+            "path": "pdf/small.pdf",
+            "status": "changed",
+            "detail": "differs from the manifest; --force replaces it",
+        },
+        {"path": "txt/notes.txt", "status": "written", "detail": "12 bytes"},
+    ]
+    assert (dest / "pdf" / "small.pdf").read_bytes() == b"mine"
     assert run("get", "pdf/small.pdf", "--dest", str(dest), "--force") == cli.OK
     assert (dest / "pdf" / "small.pdf").read_bytes() == BODIES["pdf/small.pdf"]
+
+
+def test_a_manifest_past_16_mib_is_unreachable_and_one_of_16_mib_is_read(
+    server: str, capsys: pytest.CaptureFixture
+) -> None:
+    assert api.MAX_MANIFEST_BYTES == 16 * 1024 * 1024
+    Handler.manifest_size = api.MAX_MANIFEST_BYTES + 1
+    assert run("list", "--json") == cli.UNREACHABLE
+    assert "manifest.json is larger than 16,777,216 bytes" in capsys.readouterr().err
+    Handler.manifest_size = api.MAX_MANIFEST_BYTES
+    assert run("list", "--json") == cli.OK, "control: exactly the limit is read"
+
+
+def test_a_download_past_its_manifest_bytes_stops_at_once_and_leaves_nothing(
+    server: str, dest: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    Handler.longer = {"pdf/small.pdf"}
+    pulled: list[int] = []
+    streaming = api.stream
+
+    def counting(path: str):
+        for chunk in streaming(path):
+            pulled.append(len(chunk))
+            yield chunk
+
+    monkeypatch.setattr(api, "stream", counting)
+    assert run("get", "pdf/small.pdf", "--dest", str(dest)) == cli.FAILED
+    size = len(BODIES["pdf/small.pdf"])
+    said = capsys.readouterr().err
+    assert f"pdf/small.pdf: more than the {size} bytes the manifest gives" in said
+    assert pulled == [api.CHUNK_BYTES], "it read on past the first chunk over the limit"
+    assert sorted((dest / "pdf").iterdir()) == []
+
+
+def test_a_directory_that_leads_outside_the_destination_is_refused(tmp_path: Path) -> None:
+    dest = tmp_path / "fixtures"
+    beside = tmp_path / "fixtures-beside"
+    dest.mkdir()
+    beside.mkdir()
+    try:
+        (dest / "pdf").symlink_to(beside, target_is_directory=True)
+    except OSError:
+        pytest.skip("this platform does not create a symlink here")
+    with pytest.raises(api.Refused, match="it would be written outside"):
+        api.target(dest, "pdf/small.pdf")
+    assert api.target(dest, "txt/notes.txt") == (dest / "txt" / "notes.txt").resolve()
 
 
 def test_a_dry_run_fetches_nothing(server: str, dest: Path, capsys: pytest.CaptureFixture) -> None:

@@ -37,8 +37,18 @@ The files land in `loremfile-fixtures/`. Each one is checked against its hash in
 
 To get every file of a format, add `formats: pdf` beside `paths` or in place of it.
 
-The action runs on Linux and macOS runners. It downloads one file at a time and backs off if it
-is rate limited.
+`action-v1` moves to each new release of the action. To stay on one release, pin its tag or a
+full commit SHA:
+
+```yaml
+- uses: kumarprabhashanand/loremfile/action@action-v1.1.0
+  with:
+    paths: pdf/minimal.pdf
+```
+
+The action runs on Linux and macOS runners. It needs `curl`, `jq` and `sha256sum` or `shasum`,
+and it does not run on Windows runners. It downloads one file at a time and backs off if it is
+rate limited.
 
 ## How do I use it from the command line?
 
@@ -85,6 +95,9 @@ def test_reads_a_real_mp4(loremfile):
 
 The first call downloads the file into `.pytest_cache` and checks its SHA-256. A file that does
 not match is never returned.
+
+Every test in the session gets the same path for the same file. Copy the file before you change
+it.
 
 Published files never change at their path. So after the first call, the suite needs no network
 for that file. In CI, cache `.pytest_cache/d/loremfile` between runs.

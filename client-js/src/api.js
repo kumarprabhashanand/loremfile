@@ -35,6 +35,7 @@ export const USER_AGENT = "loremfile-client";
 
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 const MAX_REDIRECTS = 10;
+export const MAX_MANIFEST_BYTES = 16_777_216;
 
 /** The request was wrong: an unknown path, a bad override, a version that has moved. */
 export class Refused extends Error {}
@@ -176,10 +177,14 @@ async function* stream(relative) {
   }
 }
 
-/** The whole body at once. For the manifest, which is JSON and has to be parsed. */
 async function fetchWhole(relative) {
   const parts = [];
+  let total = 0;
   for await (const chunk of stream(relative)) {
+    total += chunk.length;
+    if (total > MAX_MANIFEST_BYTES) {
+      throw new Unreachable(`${relative} is larger than ${grouped(MAX_MANIFEST_BYTES)} bytes`);
+    }
     parts.push(chunk);
   }
   return Buffer.concat(parts);
@@ -325,20 +330,13 @@ async function exists(file) {
   }
 }
 
-/**
- * Fetch one fixture, hashing as it arrives, and put it at its path only if it matches.
- *
- * The bytes go to a temporary file in the destination directory, not to memory and not to
- * the system temporary directory: the first would cost 100 MB for the largest fixtures, and
- * the second could be another filesystem, where the final move is a copy rather than a
- * rename. A rename within one directory is atomic, so a reader of that directory sees either
- * no file or the whole verified one — and the temporary file is removed on a mismatch, on an
- * interrupted download, and on any other failure.
- */
 export async function download(entry, dest, { force = false } = {}) {
   const destination = target(dest, entry.path);
   if (!force && (await exists(destination))) {
-    return new Result(entry.path, "skipped", "already here; --force overwrites");
+    if ((await fileInfo(destination)) !== null && (await hashFile(destination)) === entry.sha256) {
+      return new Result(entry.path, "skipped", "already here, sha256 matches");
+    }
+    return new Result(entry.path, "changed", "differs from the manifest; --force replaces it");
   }
   const directory = path.dirname(destination);
   await mkdir(directory, { recursive: true });
@@ -348,11 +346,17 @@ export async function download(entry, dest, { force = false } = {}) {
     `.${path.basename(destination)}.${randomBytes(6).toString("hex")}.part`,
   );
   const digest = createHash("sha256");
+  const limit = Number(entry.bytes);
   let written = 0;
   const handle = await open(partial, "wx");
   try {
     try {
       for await (const chunk of stream(entry.path)) {
+        if (written + chunk.length > limit) {
+          throw new Mismatch(
+            `${entry.path}: more than the ${grouped(limit)} bytes the manifest gives`,
+          );
+        }
         digest.update(chunk);
         written += await writeAll(handle, chunk);
       }
@@ -367,7 +371,6 @@ export async function download(entry, dest, { force = false } = {}) {
     }
     await rename(partial, destination);
   } finally {
-    // A no-op once the rename has happened, and the whole point otherwise.
     await rm(partial, { force: true });
   }
   return new Result(entry.path, "written", `${grouped(written)} bytes`);

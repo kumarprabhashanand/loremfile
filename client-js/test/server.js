@@ -69,12 +69,16 @@ function tampered(body) {
   return copy;
 }
 
+export const LONGER_BY = 5 * 1024 * 1024;
+
 export async function startServer() {
   const state = {
     corrupt: new Set(),
-    tooMany: new Map(), // path -> 429s still to send
-    redirect: new Map(), // path -> Location
-    holds: new Map(), // path -> { reached, release, cut }
+    longer: new Set(),
+    manifestSize: null,
+    tooMany: new Map(),
+    redirect: new Map(),
+    holds: new Map(),
     requests: [],
     inFlight: 0,
     maxInFlight: 0,
@@ -83,8 +87,6 @@ export async function startServer() {
   const server = http.createServer(async (request, response) => {
     state.inFlight += 1;
     state.maxInFlight = Math.max(state.maxInFlight, state.inFlight);
-    // On "finish", when the last byte is handed over — before the client can have read it and
-    // asked again — or on "close" for a response that never finishes. Once either way.
     let open = true;
     const done = () => {
       if (open) {
@@ -110,6 +112,10 @@ export async function startServer() {
     let body;
     if (path === "manifest.json") {
       body = Buffer.from(JSON.stringify(MANIFEST));
+      const padding = (state.manifestSize ?? 0) - body.length;
+      if (padding > 0) {
+        body = Buffer.concat([body, Buffer.alloc(padding, " ")]);
+      }
     } else {
       const served = path.replace(/^moved\//, "");
       const source = Object.hasOwn(ALIASES, served) ? ALIASES[served] : served;
@@ -118,6 +124,9 @@ export async function startServer() {
         return;
       }
       body = state.corrupt.has(served) ? tampered(BODIES[source]) : BODIES[source];
+      if (state.longer.has(served)) {
+        body = Buffer.concat([body, Buffer.alloc(LONGER_BY)]);
+      }
     }
     response.writeHead(200, { "Content-Length": String(body.length) });
     const hold = state.holds.get(path);

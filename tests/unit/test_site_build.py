@@ -423,6 +423,34 @@ def test_the_mcp_page_has_both_configs_the_tools_and_the_registry(site: Path) ->
     assert 'id="is-there-a-remote-server"' in page
 
 
+def test_the_mcp_page_pins_the_versions_the_packages_carry() -> None:
+    page = (ROOT / "site" / "content" / "pages" / "mcp.md").read_text(encoding="utf-8")
+    npm = json.loads((ROOT / "client-js" / "package.json").read_text(encoding="utf-8"))["version"]
+    pyproject = (ROOT / "client" / "pyproject.toml").read_text(encoding="utf-8")
+    pypi = re.search(r'^version = "([^"]+)"$', pyproject, re.M)
+    assert pypi, "control: the client's version was found"
+    assert f"`npx -y loremfile@{npm} mcp`" in page
+    assert f"`uvx loremfile=={pypi.group(1)} mcp`" in page
+    assert f'`"loremfile@{npm}"` or `"loremfile=={pypi.group(1)}"`' in page
+
+
+def test_the_pytest_docs_say_the_path_is_shared_and_to_copy_it_first() -> None:
+    page = (ROOT / "site" / "content" / "pages" / "getting-started.md").read_text(encoding="utf-8")
+    assert (
+        "Every test in the session gets the same path for the same file. Copy the file before you "
+        "change it." in " ".join(page.split())
+    )
+
+
+def test_the_status_page_says_there_is_no_live_page_and_gives_no_reason(site: Path) -> None:
+    page = text(site, "status")
+    assert "<p>There is no live status page. Instead, the project checks production" in page
+    assert "no server" not in page
+    described = build.status_page().description
+    assert described.startswith("How loremfile.dev checks itself every day: what each check")
+    assert "server" not in described
+
+
 def test_both_llms_files_point_agents_at_the_mcp_server(site: Path) -> None:
     for key in ("llms.txt", "llms-full.txt"):
         body = text(site, key)

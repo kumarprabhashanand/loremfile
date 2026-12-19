@@ -23,6 +23,9 @@ install:
 { "mcpServers": { "loremfile": { "command": "uvx", "args": ["loremfile", "mcp"] } } }
 ```
 
+To pin a release, run `npx -y loremfile@0.2.4 mcp` or `uvx loremfile==0.3.4 mcp`. In the
+configs above, that is `"loremfile@0.2.4"` or `"loremfile==0.3.4"` in place of `"loremfile"`.
+
 Both are the same server, tool for tool. The two packages ship one tool definition file. It
 speaks protocol `2026-07-28` and `2025-11-25`, so clients of either era work.
 

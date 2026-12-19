@@ -61,12 +61,18 @@ loremfile.dev has moved on from the version you name.
 
 The action is shell only and talks to nothing but loremfile.dev. It downloads one file at a
 time with a pause between them and backs off on a 429, because the published rate limit
-applies to it like any other client. **Linux and macOS runners only**: it needs `sha256sum`
-or `shasum`, and Windows is not supported rather than half-supported.
+applies to it like any other client. **Linux and macOS runners only**: it needs `curl`, `jq`
+and `sha256sum` or `shasum`, and it does not run on Windows runners.
 
 `action-v1` is a major tag that moves as the action changes; it is deliberately not a `v*`
-release tag, because those name a catalog version and are frozen once pushed. Pinning a
-commit SHA works too and is the strictest option.
+release tag, because those name a catalog version and are frozen once pushed. To stay on one
+release, pin its tag or a full commit SHA:
+
+```yaml
+- uses: kumarprabhashanand/loremfile/action@action-v1.1.0
+  with:
+    paths: pdf/minimal.pdf
+```
 
 ### Command-line clients
 
