@@ -4,7 +4,8 @@ description: >-
   published manifest. Files are fetched one at a time with a short pause between them, and a
   429 is retried with backoff: loremfile.dev publishes a rate limit of 30 requests a second
   per IP, and this action is a client of it like any other. Shell only: no Node, no Python,
-  and no network access to anything but loremfile.dev.
+  and no network access to anything but loremfile.dev. Needs curl, jq and sha256sum or shasum,
+  so it runs on Linux and macOS runners and not on Windows.
 author: loremfile.dev
 
 inputs:
@@ -21,7 +22,7 @@ inputs:
     required: false
     default: loremfile-fixtures
   verify:
-    description: Check every file against its SHA-256 in the manifest. Leave this on.
+    description: Check every file against its SHA-256 in the manifest, true or false. Leave this on.
     required: false
     default: "true"
   catalog-version:
@@ -51,15 +52,20 @@ runs:
       run: |
         set -euo pipefail
 
-        # `LOREMFILE_BASE_URL` exists for this repository's own tests and accepts a loopback
-        # address only, so it cannot be used to point the action at somebody else's host.
         base="https://loremfile.dev"
         if [ -n "${LOREMFILE_BASE_URL:-}" ]; then
-          case "$LOREMFILE_BASE_URL" in
-            http://127.0.0.1:*|http://localhost:*) base="$LOREMFILE_BASE_URL" ;;
-            *) echo "::error::LOREMFILE_BASE_URL accepts a loopback address only"; exit 1 ;;
-          esac
+          loopback='^http://(127\.0\.0\.1|localhost):[0-9]+/?$'
+          if [[ "$LOREMFILE_BASE_URL" =~ $loopback ]]; then
+            base="${LOREMFILE_BASE_URL%/}"
+          else
+            echo "::error::LOREMFILE_BASE_URL accepts a loopback address only"; exit 1
+          fi
         fi
+
+        case "$VERIFY" in
+          true|false) ;;
+          *) echo "::error::verify accepts true or false, not '$VERIFY'"; exit 1 ;;
+        esac
 
         for tool in curl jq; do
           command -v "$tool" >/dev/null 2>&1 || { echo "::error::$tool is required"; exit 1; }
@@ -73,13 +79,14 @@ runs:
           exit 1
         fi
 
-        # The shape guard `deploy.yml` uses on its own path input: no absolute paths, no
-        # traversal, nothing but the characters a fixture path can hold.
-        for path in $PATHS; do
-          case "$path" in
+        guard() {
+          case "$1" in
             *[!A-Za-z0-9._/-]*|*..*|/*)
-              echo "::error::refusing '$path': not the shape of a fixture path"; exit 1 ;;
+              echo "::error::refusing '$1': not the shape of a fixture path"; exit 1 ;;
           esac
+        }
+        for path in $PATHS; do
+          guard "$path"
         done
         for format in $FORMATS; do
           case "$format" in
@@ -90,13 +97,22 @@ runs:
           echo "::error::name at least one path or format"; exit 1
         fi
 
-        # One request, retrying only a 429 — our own rate limit asking for patience.
         get() {
-          url="$1"; out="$2"; pause=2
+          local url="$1" out="$2" limit="$3" pause=2 status code
           for _ in 1 2 3 4; do
-            code="$(curl -sS -o "$out" -w '%{http_code}' --connect-timeout 20 --max-time 900 "$url" || echo 000)"
+            status=0
+            code="$(curl -sS -o "$out" -w '%{http_code}' --max-filesize "$((limit > 0 ? limit : 1))" --connect-timeout 20 --max-time 900 "$url")" || status=$?
+            if [ "$status" -eq 63 ]; then
+              echo "::error::$url is larger than $limit bytes"; return 1
+            elif [ "$status" -ne 0 ]; then
+              echo "::error::$url could not be read (curl exit $status)"; return 1
+            fi
             case "$code" in
-              200) return 0 ;;
+              200)
+                if [ "$(wc -c < "$out" | tr -d ' ')" -gt "$limit" ]; then
+                  echo "::error::$url is larger than $limit bytes"; return 1
+                fi
+                return 0 ;;
               429) echo "$url answered 429; waiting ${pause}s"; sleep "$pause"; pause=$((pause * 2)) ;;
               *) echo "::error::$url answered $code"; return 1 ;;
             esac
@@ -105,8 +121,9 @@ runs:
         }
 
         work="$(mktemp -d)"
-        trap 'rm -rf "$work"' EXIT
-        get "$base/manifest.json" "$work/manifest.json"
+        part=""
+        trap 'rm -rf "$work"; if [ -n "$part" ]; then rm -f "$part"; fi' EXIT
+        get "$base/manifest.json" "$work/manifest.json" 16777216
 
         version="$(jq -r '.catalog_version // ""' "$work/manifest.json")"
         if [ -n "$CATALOG_VERSION" ] && [ "$CATALOG_VERSION" != "$version" ]; then
@@ -121,7 +138,7 @@ runs:
             | select((.status // "active") == "active")
             | . as $e
             | select(($paths | index($e.path)) != null or ($formats | index($e.format)) != null)
-            | [$e.path, $e.sha256] | @tsv ]
+            | [$e.path, $e.sha256, ($e.bytes | tostring)] | @tsv ]
           | sort | .[]' "$work/manifest.json" > "$work/selected.tsv"
 
         for path in $PATHS; do
@@ -135,20 +152,28 @@ runs:
         if [ ! -s "$work/selected.tsv" ]; then
           echo "::error::nothing to download"; exit 1
         fi
+        while IFS="$(printf '\t')" read -r path want size; do
+          guard "$path"
+          case "$size" in
+            ''|*[!0-9]*) echo "::error::$path: the manifest gives no byte count"; exit 1 ;;
+          esac
+        done < "$work/selected.tsv"
 
         mkdir -p "$DEST"
         count=0
-        while IFS="$(printf '\t')" read -r path want; do
-          [ -n "$path" ] || continue
+        while IFS="$(printf '\t')" read -r path want size; do
           out="$DEST/$path"
           mkdir -p "$(dirname "$out")"
-          get "$base/$path" "$out"
-          if [ "$VERIFY" != "false" ]; then
-            got="$(digest "$out")"
+          part="$(mktemp "$(dirname "$out")/.$(basename "$out").XXXXXX")"
+          get "$base/$path" "$part" "$size" || exit 1
+          if [ "$VERIFY" = "true" ]; then
+            got="$(digest "$part")"
             if [ "$got" != "$want" ]; then
               echo "::error::$path: downloaded sha256 $got, the manifest says $want"; exit 1
             fi
           fi
+          mv -f "$part" "$out"
+          part=""
           count=$((count + 1))
           echo "  $path"
           sleep 0.5
@@ -156,4 +181,8 @@ runs:
 
         echo "dir=$DEST" >> "$GITHUB_OUTPUT"
         echo "count=$count" >> "$GITHUB_OUTPUT"
-        echo "$count file(s) in $DEST, each checked against the manifest"
+        if [ "$VERIFY" = "true" ]; then
+          echo "$count file(s) in $DEST, each checked against the manifest"
+        else
+          echo "$count file(s) in $DEST, not checked against the manifest"
+        fi
