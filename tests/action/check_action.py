@@ -5,6 +5,7 @@ import http.server
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -113,6 +114,7 @@ class Run:
     files: dict[str, bytes]
     dest_exists: bool
     github_output: str
+    modes: dict[str, int]
 
     @property
     def last(self) -> str:
@@ -133,6 +135,7 @@ class Action:
         formats: str = "",
         verify: str = "true",
         held: dict[str, bytes] | None = None,
+        modes: bool = False,
     ) -> Run:
         with tempfile.TemporaryDirectory() as scratch:
             work = Path(scratch) / "work"
@@ -175,6 +178,11 @@ class Action:
                 files=files,
                 dest_exists=(root / "out").exists(),
                 github_output=(work / "output").read_text(encoding="utf-8"),
+                modes={
+                    str(path.relative_to(root)): stat.S_IMODE(path.stat().st_mode)
+                    for path in sorted(root.rglob("*"))
+                    if modes and path.is_file()
+                },
             )
 
 
@@ -295,6 +303,21 @@ def verify_takes_true_or_false_and_nothing_else(action: Action) -> None:
             expect(run.code != 0, f"verify {value!r} was accepted", run)
             expect(f"verify accepts true or false, not '{value}'" in run.output, "why", run)
         expect(site.requests == [], f"requests before refusing: {site.requests}")
+
+
+@case
+def a_written_file_has_the_mode_the_umask_gives_a_new_file(action: Action) -> None:
+    files = {"manifest.json": manifest(entry("pdf/a.pdf", A)), "pdf/a.pdf": A}
+    for umask in (0o022, 0o077):
+        previous = os.umask(umask)
+        try:
+            with serving(files) as site:
+                run = action.run(site.base, paths="pdf/a.pdf", modes=True)
+        finally:
+            os.umask(previous)
+        expect(run.code == 0, f"a good run under umask {umask:03o} failed", run)
+        mode = run.modes.get("out/pdf/a.pdf")
+        expect(mode == 0o666 & ~umask, f"umask {umask:03o}: mode {mode!r}", run)
 
 
 @case

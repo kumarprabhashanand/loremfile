@@ -108,6 +108,8 @@ def test_only_verified_bytes_are_moved_into_place() -> None:
     assert part in SCRIPT, "a temporary name in the destination directory"
     assert SCRIPT.index(part) < SCRIPT.index('got="$(digest "$part")"')
     assert SCRIPT.index('got="$(digest "$part")"') < SCRIPT.index('mv -f "$part" "$out"')
+    chmod = 'chmod "$(printf \'%o\' $((0666 & ~0$(umask))))" "$part"\n  mv -f "$part" "$out"'
+    assert chmod in SCRIPT, "the file gets the mode the umask gives a new file"
     assert """trap 'rm -rf "$work"; if [ -n "$part" ]; then rm -f "$part"; fi' EXIT""" in SCRIPT
     assert '-o "$out"' in SCRIPT and SCRIPT.count('-o "$out"') == 1, "only inside get"
     assert 'local url="$1" out="$2" limit="$3" pause=2 status code' in SCRIPT
@@ -229,6 +231,7 @@ CHECKS = {
     "verify_takes_true_or_false_and_nothing_else",
     "the_last_line_says_the_files_were_checked_only_when_they_were",
     "the_base_url_is_a_loopback_address_with_a_port_and_nothing_else",
+    "a_written_file_has_the_mode_the_umask_gives_a_new_file",
 }
 
 

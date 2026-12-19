@@ -172,6 +172,7 @@ runs:
               echo "::error::$path: downloaded sha256 $got, the manifest says $want"; exit 1
             fi
           fi
+          chmod "$(printf '%o' $((0666 & ~0$(umask))))" "$part"
           mv -f "$part" "$out"
           part=""
           count=$((count + 1))
