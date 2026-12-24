@@ -1,7 +1,7 @@
 `jpg/640x480.jpg` is a small RGB test card, a normal JPEG every decoder should open.
 `jpg/100x100.jpg` is the same card, smaller.
 
-`jpg/exif-orientation-6-640x480.jpg` and `jpg/exif-orientation-8-640x480.jpg` are stored sideways
+`jpg/exif-orientation-6-640x480-v2.jpg` and `jpg/exif-orientation-8-640x480.jpg` are stored sideways
 with a tag that says how to turn them. A viewer that reads the tag shows them upright, and one
 that ignores it shows them on their side, a very common photo bug.
 

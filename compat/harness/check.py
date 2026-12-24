@@ -25,13 +25,7 @@ def problems(results: Path, config: dict[str, Any], manifest: dict[str, Any]) ->
         for key in ("agent", "catalog_version", "date", "harness", "run_id", "runtimes")
         if key not in run
     ]
-    files, skipped = scope.corpus(manifest, config)
-    # A run describes the catalogue it was given. A file added to the manifest since (its
-    # `added_in` is newer than the run's `catalog_version`) is not missing from it: the next
-    # run, which fetches it from production once it is deployed, brings it in.
-    known = version_key(run["catalog_version"])
-    files = [f for f in files if version_key(f["added_in"]) <= known]
-    skipped = [f for f in skipped if version_key(f["added_in"]) <= known]
+    files, skipped = scope.corpus(as_of(manifest, run["catalog_version"]), config)
     for fmt in config["scope"]["formats"]:
         path = results / f"{fmt}.json"
         if not path.is_file():
@@ -40,6 +34,20 @@ def problems(results: Path, config: dict[str, Any], manifest: dict[str, Any]) ->
         document = json.loads(path.read_text(encoding="utf-8"))
         found += format_problems(fmt, document, files, skipped, config, manifest)
     return found
+
+
+def as_of(manifest: dict[str, Any], catalog_version: str) -> dict[str, Any]:
+    known = version_key(catalog_version)
+    fixtures = manifest["fixtures"]
+    newer = {e["path"] for e in fixtures if version_key(e.get("added_in", "1.0.0")) > known}
+    return {
+        **manifest,
+        "fixtures": [
+            {**e, "deprecated": False} if e.get("supersededBy") in newer else e
+            for e in fixtures
+            if e["path"] not in newer
+        ],
+    }
 
 
 def format_problems(
@@ -70,11 +78,9 @@ def format_problems(
         )
     by_path = {e["path"]: e for e in manifest["fixtures"]}
     versions = runtime_versions(config)
-    for path, row in rows.items():
-        entry = by_path.get(path)
-        if entry is None:
-            found.append(f"{fmt}.json: {path} is not in the manifest")
-        elif (row["sha256"], row["bytes"]) != (entry["sha256"], entry["bytes"]):
+    for path in sorted(wanted & rows.keys()):
+        row, entry = rows[path], by_path[path]
+        if (row["sha256"], row["bytes"]) != (entry["sha256"], entry["bytes"]):
             found.append(f"{fmt}.json: {path} does not match the manifest's bytes")
         file = next(f for f in files if f["path"] == path)
         applies = {r["id"] for r in scope.readers_for(file, config) if fmt in r["formats"]}

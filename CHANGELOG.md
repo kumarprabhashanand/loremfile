@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-24
+
+- `jpg/exif-orientation-6-640x480-v2.jpg` replaces `jpg/exif-orientation-6-640x480.jpg`, which has
+  displayed upside down in viewers that honour its EXIF tag since it was published. The old URL
+  keeps serving the same bytes, and its entry now carries `supersededBy` and `deprecated`.
 - The GitHub Action holds every path it selects to its path guard, moves a file into place only
   once its hash matches, caps the manifest at 16 MiB and each file at its manifest size, and
   accepts only `true` or `false` for `verify`.

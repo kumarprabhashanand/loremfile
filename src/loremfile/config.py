@@ -35,7 +35,7 @@ LICENSE_URL: Final = "https://creativecommons.org/publicdomain/zero/1.0/"
 SOURCE_URL: Final = f"https://github.com/{OWNER}/loremfile"
 SCHEMA_VERSION: Final = 1
 
-CATALOG_VERSION: Final = "1.17.1"
+CATALOG_VERSION: Final = "1.18.0"
 SCHEMA_URL: Final = f"{BASE_URL}schema/manifest-v{SCHEMA_VERSION}.json"
 
 #: IndexNow's key (docs/04 §12). **Public by design, never a secret.** IndexNow checks a

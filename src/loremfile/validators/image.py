@@ -17,10 +17,11 @@ from pathlib import Path
 from typing import Any
 
 from lxml import etree
-from PIL import Image, ImageFile, ImageOps
+from PIL import Image, ImageChops, ImageFile, ImageOps
 from PIL.TiffImagePlugin import TiffImageFile
 
 from loremfile.catalog import Fixture
+from loremfile.generators.image import test_card
 from loremfile.util.ffmpeg import FfmpegError, tool
 from loremfile.validators import ValidationError, register
 from loremfile.validators.text import text_props
@@ -55,6 +56,8 @@ WEBP_HEADER = 12
 WEBP_CHUNK_HEADER = 8
 ANMF_FRAME_HEADER = 16
 LOSSLESS_QUALITY = 100
+UPRIGHT_BLOCK = 16
+MAX_BLOCK_DIFFERENCE = 100
 
 
 def _gps_props(exif: Image.Exif) -> dict[str, Any]:
@@ -249,6 +252,22 @@ def _check_declared_encoding(fmt: str, data: bytes, fixture: Fixture) -> None:
             )
 
 
+def _check_displays_upright(data: bytes, fixture: Fixture, measured: int | None) -> None:
+    wanted = (fixture.expect or {}).get("exif_orientation")
+    if wanted is None or measured != wanted or fixture.superseded_by is not None:
+        return
+    with Image.open(io.BytesIO(data)) as image:
+        displayed = ImageOps.exif_transpose(image).convert("RGB")
+    card = test_card(*displayed.size, label=f"UP orientation={wanted}")
+    blocks = ImageChops.difference(displayed, card).reduce(UPRIGHT_BLOCK)
+    worst = max(blocks.tobytes())
+    if worst >= MAX_BLOCK_DIFFERENCE:
+        raise ValidationError(
+            f"does not display upright when EXIF orientation {wanted} is honoured: "
+            f"a {UPRIGHT_BLOCK}-pixel block differs from the upright card by {worst} of 255"
+        )
+
+
 def _register_raster(fmt: str) -> None:
     @register(fmt)
     def _validate(data: bytes, fixture: Fixture, _mime: str) -> dict[str, Any]:
@@ -256,6 +275,8 @@ def _register_raster(fmt: str) -> None:
         if fmt == "tiff":
             props.update(_tiff_props(data))
         _check_declared_encoding(fmt, data, fixture)
+        if fmt == "jpg":
+            _check_displays_upright(data, fixture, props.get("exif_orientation"))
         if fixture.generator == "image.exif_rotated":
             with Image.open(io.BytesIO(data)) as image:
                 displayed = ImageOps.exif_transpose(image)

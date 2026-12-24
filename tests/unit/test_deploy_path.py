@@ -325,6 +325,7 @@ AFTER_LAUNCH = (
     "wav/silence-5s.wav",
     "wav/100mb.wav",
     "flac/24bit-96k-10s.flac",
+    "jpg/exif-orientation-6-640x480-v2.jpg",
 )
 
 

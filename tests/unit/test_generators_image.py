@@ -13,10 +13,10 @@ import tempfile
 from pathlib import Path
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageChops, ImageOps
 
 from loremfile.build import load_generators
-from loremfile.catalog import Catalog, Fixture
+from loremfile.catalog import Catalog, Fixture, Status
 from loremfile.generators import image as im
 from loremfile.generators.base import REGISTRY, GeneratorContext
 from loremfile.util.determinism import deterministic
@@ -143,6 +143,87 @@ def test_exif_orientation_tag_is_present_and_pixels_are_rotated() -> None:
     assert props["height"] == 640
 
 
+OLD_ORIENTATION_6 = "jpg/exif-orientation-6-640x480.jpg"
+NEW_ORIENTATION_6 = "jpg/exif-orientation-6-640x480-v2.jpg"
+UPRIGHT = {
+    "jpg/exif-orientation-1-640x480.jpg": 1,
+    "jpg/exif-orientation-3-640x480.jpg": 3,
+    NEW_ORIENTATION_6: 6,
+    "jpg/exif-orientation-8-640x480.jpg": 8,
+}
+NOT_UPRIGHT = "does not display upright"
+
+
+def orientation_card(orientation: int) -> Image.Image:
+    return im.test_card(640, 480, label=f"UP orientation={orientation}")
+
+
+def same_picture(left: Image.Image, right: Image.Image) -> bool:
+    blocks = ImageChops.difference(left, right).reduce(16)
+    return max(high for _, high in blocks.getextrema()) < 100
+
+
+def upright_failures(entry: Fixture, payload: bytes) -> list[str]:
+    failures = validate(payload, entry, CATALOG.mime_for(entry)).failures
+    return [failure for failure in failures if NOT_UPRIGHT in failure]
+
+
+def test_the_upright_check_covers_every_active_jpeg_that_expects_an_orientation() -> None:
+    covered = {
+        f.path: f.expect["exif_orientation"]
+        for f in CATALOG.format_by_name["jpg"].fixtures
+        if f.status is Status.ACTIVE
+        and f.superseded_by is None
+        and "exif_orientation" in (f.expect or {})
+    }
+    assert covered == UPRIGHT
+
+
+@pytest.mark.parametrize("path", UPRIGHT)
+def test_an_orientation_fixture_displays_upright_when_the_tag_is_honoured(path: str) -> None:
+    assert check(path)["exif_orientation"] == UPRIGHT[path]
+    with Image.open(io.BytesIO(build(path))) as stored:
+        displayed = ImageOps.exif_transpose(stored)
+    assert displayed.size == (640, 480)
+    assert same_picture(displayed, orientation_card(UPRIGHT[path]))
+
+
+@pytest.mark.parametrize("path", UPRIGHT)
+@pytest.mark.parametrize("turn", Image.Transpose)
+def test_pixels_turned_or_mirrored_any_other_way_under_the_same_tag_are_refused(
+    path: str, turn: Image.Transpose
+) -> None:
+    with Image.open(io.BytesIO(build(path))) as stored:
+        wrong = io.BytesIO()
+        stored.transpose(turn).save(wrong, "JPEG", quality=90, exif=stored.getexif())
+    assert upright_failures(fixture(path), wrong.getvalue())
+
+
+def test_the_old_orientation_6_recipe_is_refused_unless_its_row_is_superseded() -> None:
+    payload = build(OLD_ORIENTATION_6)
+    old = fixture(OLD_ORIENTATION_6)
+    assert old.superseded_by == NEW_ORIENTATION_6
+    assert validate(payload, old, CATALOG.mime_for(old)).ok
+    assert upright_failures(old.model_copy(update={"superseded_by": None}), payload)
+    assert upright_failures(fixture(NEW_ORIENTATION_6), payload)
+
+
+def test_the_two_orientation_6_files_show_what_their_descriptions_say() -> None:
+    card = orientation_card(6)
+    with Image.open(io.BytesIO(build(NEW_ORIENTATION_6))) as stored:
+        assert same_picture(stored, card.transpose(Image.Transpose.ROTATE_90))
+    with Image.open(io.BytesIO(build(OLD_ORIENTATION_6))) as stored:
+        assert same_picture(stored, card.transpose(Image.Transpose.ROTATE_270))
+        honoured = ImageOps.exif_transpose(stored)
+    assert same_picture(honoured, card.transpose(Image.Transpose.ROTATE_180))
+    assert not same_picture(honoured, card)
+
+
+def test_exif_rotated_refuses_an_orientation_it_does_not_turn() -> None:
+    with pytest.raises(ValueError, match="unsupported EXIF orientation 3"):
+        im.exif_rotated(ctx("jpg/x.jpg"), width=64, height=48, orientation=3)
+
+
 def test_ico_carries_all_three_resolutions() -> None:
     assert check("ico/favicon-16-32-48.ico")["sizes"] == [16, 32, 48]
 
@@ -244,6 +325,7 @@ def test_svg_with_a_non_svg_root_is_rejected() -> None:
         "jpg/progressive-1920x1080.jpg",
         "jpg/cmyk-640x480.jpg",
         "jpg/exif-orientation-6-640x480.jpg",
+        "jpg/exif-orientation-6-640x480-v2.jpg",
         "gif/1x1.gif",
         "gif/animated-10frames-256x256.gif",
         "webp/lossy-640x480.webp",
