@@ -328,7 +328,8 @@ def test_a_superseded_file_never_contributes_a_label() -> None:
     assert "old CMYK" not in page_labels(labelled, served)
     assert len(page_labels(labelled, served)) == len(recommended("jpg")) == 15
     unsuperseded = [
-        {k: v for k, v in e.items() if k not in ("supersededBy", "deprecated")} for e in served
+        {k: v for k, v in e.items() if e["path"] != old or k not in ("supersededBy", "deprecated")}
+        for e in served
     ]
     assert "old CMYK" in page_labels(labelled, unsuperseded), "control"
     assert page_labels(info, unsuperseded) == [], "unlabelled and recommended: no labelled title"

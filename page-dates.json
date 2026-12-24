@@ -40,8 +40,8 @@
     "sha256": "d43c4ed47cce12bfecc9fc13f5aacf7f5355bd6a98d7ae01612beaff938b9ec7"
   },
   "changelog": {
-    "date": "2026-12-19",
-    "sha256": "2507c5d1e957bfbdfbe3e49b2a38d99bd768815287345a88d8d811f87b2233c1"
+    "date": "2026-12-24",
+    "sha256": "89395c1c41ded093320735617cb5fba1265ea9f5d4446dfe7f2a7fc036d0d169"
   },
   "compat": {
     "date": "2026-12-02",
@@ -224,8 +224,8 @@
     "sha256": "5bca9d132e86d4d7e3392a807917daed5b43b1cb8b9b47c7f080c1cc00f8c59f"
   },
   "jpg": {
-    "date": "2026-12-04",
-    "sha256": "6e36e1fa80dd2a2bfcc59a05118586d867d411ee4adf2c42da52e3cde5e75677"
+    "date": "2026-12-24",
+    "sha256": "094bd5f5e2a9ddd2a69209949f2ae9528a2cfeb4bc677f808f15a4335ae58979"
   },
   "js": {
     "date": "2026-12-04",

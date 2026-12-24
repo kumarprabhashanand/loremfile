@@ -202,7 +202,7 @@ def test_the_counts_leave_aliases_out(site: Path) -> None:
     manifest = Manifest.load()
     files = len(manifest.current)
     assert files == len([e for e in MANIFEST if not is_alias(e) and not e.get("supersededBy")])
-    assert len(manifest.active) == len(MANIFEST) == files + 76 + 1, "76 aliases, 1 superseded"
+    assert len(manifest.active) == len(MANIFEST) == files + 76 + 2, "76 aliases, 2 superseded"
     home = (site / "index.html").read_text(encoding="utf-8")
     assert f"Search {files} files by path or description" in home
     counts = [int(n) for n in re.findall(r'<span class="count">(\d+)</span>', home)]

@@ -1,15 +1,15 @@
 {
   "$schema": "https://loremfile.dev/schema/manifest-v1.json",
   "schema_version": 1,
-  "catalog_version": "1.17.1",
-  "generated_at": "2026-12-02T20:20:39Z",
+  "catalog_version": "1.18.0",
+  "generated_at": "2026-12-24T07:14:56Z",
   "base_url": "https://loremfile.dev/",
   "license": "CC0-1.0",
   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
   "source": "https://github.com/kumarprabhashanand/loremfile",
-  "toolchain_image": "ghcr.io/kumarprabhashanand/loremfile-toolchain@sha256:acc17d4e0b774e49f86c401ceb62da19420036ff075262e231eb9e64fcf378ae",
-  "count": 421,
-  "total_bytes": 876900430,
+  "toolchain_image": "ghcr.io/kumarprabhashanand/loremfile-toolchain@sha256:ce424af73b2fd395f1652d77596b38cf86dff766cb71b15996e657da8eea564f",
+  "count": 422,
+  "total_bytes": 876916470,
   "formats": [
     "7z",
     "aac",
@@ -6112,6 +6112,44 @@
       "supersededBy": null
     },
     {
+      "path": "jpg/exif-orientation-6-640x480-v2.jpg",
+      "url": "https://loremfile.dev/jpg/exif-orientation-6-640x480-v2.jpg",
+      "format": "jpg",
+      "ext": "jpg",
+      "mime": "image/jpeg",
+      "bytes": 16040,
+      "sha256": "36ee320f0b132412f6f3c6eaf659780350953d4bed12522a4e93a923fcdf56e8",
+      "size_class": "free",
+      "phase": 2,
+      "description": "EXIF orientation 6: stored pixels are 480x640 and rotated counterclockwise. Honouring the tag displays the UP label upright at 640x480; ignoring it shows the image sideways. Replaces jpg/exif-orientation-6-640x480.jpg, whose pixels are turned the wrong way.",
+      "tags": [
+        "image"
+      ],
+      "edge_case": false,
+      "props": {
+        "width": 480,
+        "height": 640,
+        "mode": "RGB",
+        "frames": 1,
+        "animated": false,
+        "format": "jpeg",
+        "progressive": false,
+        "exif_orientation": 6,
+        "display_width": 640,
+        "display_height": 480
+      },
+      "generator": "image.exif_rotated",
+      "generator_params": {
+        "width": 640,
+        "height": 480,
+        "orientation": 6
+      },
+      "added_in": "1.18.0",
+      "status": "active",
+      "deprecated": false,
+      "supersededBy": null
+    },
+    {
       "path": "jpg/exif-orientation-6-640x480.jpg",
       "url": "https://loremfile.dev/jpg/exif-orientation-6-640x480.jpg",
       "format": "jpg",
@@ -6121,7 +6159,7 @@
       "sha256": "bba067a21d2463486b5f51d34951d7bcaea760762ad20179ca832d86c3e48bec",
       "size_class": "free",
       "phase": 1,
-      "description": "Pixels stored rotated with EXIF orientation 6. The label reads upright only when the viewer honours the tag, so a viewer that ignores EXIF shows it sideways.",
+      "description": "EXIF orientation 6 on pixels stored turned the wrong way, so a viewer that honours the tag shows the card upside down and one that ignores it shows it on its side. jpg/exif-orientation-6-640x480-v2.jpg replaces it, and this URL keeps serving the same bytes.",
       "tags": [
         "image"
       ],
@@ -6144,8 +6182,8 @@
       },
       "added_in": "1.0.0",
       "status": "active",
-      "deprecated": false,
-      "supersededBy": null
+      "deprecated": true,
+      "supersededBy": "jpg/exif-orientation-6-640x480-v2.jpg"
     },
     {
       "path": "jpg/exif-orientation-8-640x480.jpg",

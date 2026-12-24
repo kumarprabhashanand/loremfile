@@ -334,12 +334,14 @@ def exif_orientation(_ctx: GeneratorContext, *, width: int, height: int, orienta
 
 
 @generator()
-def exif_rotated(_ctx: GeneratorContext, *, width: int, height: int) -> bytes:
-    """Orientation 8: pixels rotated clockwise, displayed counterclockwise by EXIF."""
-    image = test_card(width, height, "RGB", label="UP orientation=8")
-    stored = image.transpose(Image.Transpose.ROTATE_270)
+def exif_rotated(_ctx: GeneratorContext, *, width: int, height: int, orientation: int = 8) -> bytes:
+    turns = {6: Image.Transpose.ROTATE_90, 8: Image.Transpose.ROTATE_270}
+    if orientation not in turns:
+        raise ValueError(f"unsupported EXIF orientation {orientation}")
+    image = test_card(width, height, "RGB", label=f"UP orientation={orientation}")
+    stored = image.transpose(turns[orientation])
     exif = Image.Exif()
-    exif[0x0112] = 8
+    exif[0x0112] = orientation
     exif[0x010E] = "loremfile.dev EXIF orientation fixture"
     exif[0x0132] = "2020:01:01 00:00:00"
     return _save(stored, "JPEG", quality=90, exif=exif.tobytes(), subsampling="4:2:0")

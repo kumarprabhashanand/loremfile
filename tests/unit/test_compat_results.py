@@ -26,6 +26,7 @@ CONFIG = scope.load_config()
 MANIFEST = scope.load_manifest()
 RESULTS = ROOT / "compat" / "results"
 FORMATS = CONFIG["scope"]["formats"]
+AWAITING_A_RUN = {"jpg/exif-orientation-6-640x480-v2.jpg": "jpg/exif-orientation-6-640x480.jpg"}
 
 
 def document(fmt: str) -> dict[str, Any]:
@@ -35,6 +36,30 @@ def document(fmt: str) -> dict[str, Any]:
 
 def test_the_results_hold_up_against_the_manifest_and_the_reader_list() -> None:
     assert check.problems(RESULTS, CONFIG, MANIFEST) == []
+
+
+def test_a_file_superseded_after_a_run_stays_in_that_runs_scope_and_no_longer(
+    tmp_path: Path,
+) -> None:
+    run = json.loads((RESULTS / "_run.json").read_text(encoding="utf-8"))
+
+    def in_scope(version: str) -> set[str]:
+        files, skipped = scope.corpus(check.as_of(MANIFEST, version), CONFIG)
+        return {f["path"] for f in [*files, *skipped]}
+
+    then, now = in_scope(run["catalog_version"]), in_scope(MANIFEST["catalog_version"])
+    assert now - then == set(AWAITING_A_RUN)
+    assert then - now == set(AWAITING_A_RUN.values())
+    assert "jpg/cmyk-640x480.jpg" not in then
+
+    copy = tmp_path / "results"
+    shutil.copytree(RESULTS, copy)
+    run["catalog_version"] = MANIFEST["catalog_version"]
+    (copy / "_run.json").write_text(json.dumps(run), encoding="utf-8")
+    assert check.problems(copy, CONFIG, MANIFEST) == [
+        *[f"jpg.json: no row for in-scope {new}" for new in AWAITING_A_RUN],
+        *[f"jpg.json: row for {old}, which is not in scope" for old in AWAITING_A_RUN.values()],
+    ]
 
 
 def test_the_files_were_read_at_all() -> None:
@@ -93,7 +118,7 @@ def test_the_wav_skip_list_is_the_one_file_over_the_limit() -> None:
 
 def test_the_added_in_filter_hides_no_file_from_the_committed_run() -> None:
     run = json.loads((RESULTS / "_run.json").read_text(encoding="utf-8"))
-    assert hidden_by_added_in(run["catalog_version"]) == []
+    assert hidden_by_added_in(run["catalog_version"]) == list(AWAITING_A_RUN)
     hidden = set(hidden_by_added_in("1.15.1"))
     assert set(NEW_WAV) <= hidden, "control: an older run would hide them"
 
@@ -106,7 +131,8 @@ def test_no_manifest_file_in_a_compat_format_is_missing_from_its_results() -> No
         doc = document(fmt)
         present = {row["path"] for row in doc["files"]} | {s["path"] for s in doc["skipped"]}
         wanted = {f["path"] for f in [*files, *skipped] if fmt in f["targets"]}
-        assert wanted <= present, (fmt, sorted(wanted - present))
+        awaiting = {path for path in AWAITING_A_RUN if path.startswith(f"{fmt}/")}
+        assert wanted - present == awaiting, (fmt, sorted(wanted - present))
 
 
 def test_the_8_bit_8_khz_wav_reads_everywhere() -> None:

@@ -1,5 +1,5 @@
 {
-  "catalog_version": "1.17.1",
+  "catalog_version": "1.18.0",
   "formats": [
     {
       "format": "7z",
@@ -243,8 +243,8 @@
     },
     {
       "format": "jpg",
-      "count": 16,
-      "total_bytes": 11534283,
+      "count": 17,
+      "total_bytes": 11550323,
       "url": "https://loremfile.dev/jpg",
       "index": "https://loremfile.dev/jpg/index.json",
       "mime_default": "image/jpeg"

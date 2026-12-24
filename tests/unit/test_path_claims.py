@@ -85,12 +85,10 @@ def published() -> list[dict[str, Any]]:
     return [e for e in document["fixtures"] if e.get("status", "active") == "active"]
 
 
-#: Names that read differently from the props, each for a reason that is not an error, and
-#: each with the measurement that bears its own reading out.
 PINNED: dict[str, tuple[str, Any]] = {
-    "jpg/exif-orientation-6-640x480.jpg": (
+    "jpg/exif-orientation-6-640x480-v2.jpg": (
         "names the displayed size; the props record the stored, rotated pixels",
-        lambda p: p["exif_orientation"] == 6 and (p["height"], p["width"]) == (640, 480),
+        lambda p: (p["display_width"], p["display_height"]) == (640, 480),
     ),
     "jpg/exif-orientation-8-640x480.jpg": (
         "names the displayed size; the props record the stored, rotated pixels",
