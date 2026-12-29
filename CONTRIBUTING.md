@@ -37,7 +37,7 @@ https://loremfile.dev/{format}/{name}
   `hls/{variant}/seg-[0-9]{3}.ts`.
 
 The full grammar is `docs/03-http-contract.md` §1; the catalog of every fixture and its
-parameters is `docs/05-fixture-catalog.md`.
+parameters is `catalog/*.yaml`.
 
 ## What we will not accept
 
@@ -83,7 +83,7 @@ A generator family is not mergeable on its own. The same pull request must conta
 4. a **determinism test** that runs the generator twice and asserts identical bytes,
 5. the catalog entries, with `description`, `tags`, `expect` and `size_class`,
 6. the regenerated `manifest.json` and `sha256sums.txt`,
-7. a `CHANGELOG.md` bullet a user would understand, under `[Unreleased]` (`docs/09` §7: files added or removed, contract changes, notable site features, and nothing else).
+7. a `CHANGELOG.md` bullet a user would understand, under `[Unreleased]` (files added or removed, contract changes, notable site features, and nothing else).
 
 ### Adding a dependency
 
@@ -100,4 +100,4 @@ state the exact output properties they produce.
 ## Where to start
 
 Issues labelled **`good first fixture`** are small, self-contained and have their
-parameters already decided in `docs/05-fixture-catalog.md`.
+parameters already decided.

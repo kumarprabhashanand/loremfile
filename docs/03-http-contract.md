@@ -8,11 +8,11 @@ This is the public interface. Changes to anything marked **stable** require a ne
 https://loremfile.dev/{format}/{name}
 ```
 
-- `format`: `^[a-z0-9]+$`, one of the formats in `05-fixture-catalog.md` (e.g. `pdf`, `mp4`, `bin`, `edge`, `hls`).
+- `format`: `^[a-z0-9]+$`, one of the formats (e.g. `pdf`, `mp4`, `bin`, `edge`, `hls`).
 - `name`: `^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9]+)+$`, a lowercase kebab-case descriptor followed by one or more extensions. Examples: `a4-3pages.pdf`, `3-text-files.tar.gz`, `people-1000.parquet`.
 - HLS is the one nested case and has its own grammar: `hls/{variant}/(index|master)\.m3u8` and `hls/{variant}/seg-[0-9]{3}\.ts` where `variant` matches the descriptor grammar (`720p-10s`, `multi-bitrate`). The catalog validator applies this exception; `filename` in `Content-Disposition` and `ext` in the manifest are derived from the last path segment.
-- `index.json` and `index.md` are reserved in every format directory. The edge serves `/{x}/index.json` and `/{x}/index.md` from the site's own files (`08` §5.2), so a fixture with either name could never be downloaded at its URL. The catalog validator refuses any name the edge would route to a different key, at authoring time, while the name can still change.
-- No uppercase, no spaces, no underscores, no query parameters needed. Query strings are ignored by the origin and excluded from the edge cache key, so `?v=1` is harmless (ADR-013).
+- `index.json` and `index.md` are reserved in every format directory. The edge serves `/{x}/index.json` and `/{x}/index.md` from the site's own files, so a fixture with either name could never be downloaded at its URL. The catalog validator refuses any name the edge would route to a different key, at authoring time, while the name can still change.
+- No uppercase, no spaces, no underscores, no query parameters needed. Query strings are ignored by the origin and excluded from the edge cache key, so `?v=1` is harmless.
 - Names stay put. A fixture is not renamed, and is removed only for a legal takedown (`13-legal-and-policy.md` §7); the manifest then keeps a tombstone.
 
 ### Descriptor grammar
@@ -51,7 +51,7 @@ Descriptors are ordered tokens separated by `-`:
 | 206 | Valid `Range` satisfied |
 | 304 | Conditional request matched |
 | 301 | `www.` host → apex; (Phase 3 only) `/random/*` |
-| 404 | Unknown key. Body is R2's public-access error page (`text/html`, "Is this your bucket?", read at `/contact` on 2026-11-08) and is **not** part of the contract. R2 sends no `Cache-Control` on 404, and **404s are cached**, as M2.4 probe runs 7-9 verified: a non-zero `Age` on the first sample of every run. `edge_ttl.mode: respect_origin` (`08` §5.4) means *use the origin's header if present, otherwise Cloudflare's default caching behaviour*, and the default for 404/410 is 3 minutes. **This row said exactly that, was "corrected" to *not cached*, and the original was closer to right**; the correction rested on `MISS/MISS` readings of `cf-cache-status`, which is not evidence, because a MISS means only that *this* edge node had not seen it. What is verified is that they are cached; the **duration** is not: `Age 3s` is the age at sampling, not a TTL, and the 3-minute figure is Cloudflare's documented default rather than something measured here. Caching them by status code instead was considered and rejected (**ADR-026**, whose conclusion does not rest on this). Whether R2 bills a 404 as a Class B read is separately unmeasured and needs `loremfile usage` (M4.3). |
+| 404 | Unknown key. Body is R2's public-access error page (`text/html`, "Is this your bucket?", read at `/contact` on 2026-11-08) and is **not** part of the contract. R2 sends no `Cache-Control` on 404, and **404s are cached**, as probe runs verified: a non-zero `Age` on the first sample of every run. `edge_ttl.mode: respect_origin` means *use the origin's header if present, otherwise Cloudflare's default caching behaviour*, and the default for 404/410 is 3 minutes. **This row said exactly that, was "corrected" to *not cached*, and the original was closer to right**; the correction rested on `MISS/MISS` readings of `cf-cache-status`, which is not evidence, because a MISS means only that *this* edge node had not seen it. What is verified is that they are cached; the **duration** is not: `Age 3s` is the age at sampling, not a TTL, and the 3-minute figure is Cloudflare's documented default rather than something measured here. Caching them by status code instead was considered and rejected. Whether R2 bills a 404 as a Class B read is separately unmeasured and needs `loremfile usage`. |
 | 416 | Unsatisfiable range |
 | 429 | Rate limited (300 requests / 10 s per IP). Retry after 10 s. |
 | 403 | WAF managed rule matched (only for exploit-shaped requests) |
@@ -76,7 +76,7 @@ Descriptors are ordered tokens separated by `-`:
 | `Timing-Allow-Origin` | `*` | Rule H1 |
 | `X-Robots-Tag` | `noindex` | Rule `files_noindex` (raw files stay out of search results; pages are indexed instead). It reaches every path containing a dot **except four display assets** (`favicon.ico`, `apple-touch-icon.png`, `/assets/og.png`, `/assets/mark.svg`), which exist to be shown by search engines and social platforms and so carry **no** `X-Robots-Tag` (2026-09-21; they keep `nosniff`, CORP and TAO from H1). `manifest.json`, `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt` and `security.txt` still carry `noindex`, and that is accepted; see `04` §7 before changing it. |
 | `cf-cache-status` | `HIT`/`MISS`/… informational | Cloudflare |
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`, on every HTTPS response, pages included. `.dev` is HSTS-preloaded by its TLD, so this is defence in depth, not what enforces HTTPS | Zone setting `security_header` (`08` §3) |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains`, on every HTTPS response, pages included. `.dev` is HSTS-preloaded by its TLD, so this is defence in depth, not what enforces HTTPS | Zone setting `security_header` |
 
 ### 4.2 Additionally on active-content fixtures (`.html`, `.htm`, `.xhtml`, `.svg`, `.xml`) (stable)
 
@@ -90,11 +90,11 @@ The sandbox CSP is deliberately **not** applied to PDFs or media: browsers' buil
 
 `Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Link: </llms.txt>; rel="describedby", </.well-known/api-catalog>; rel="api-catalog"` (`04` §11; also on `/.well-known/api-catalog` itself, whose `HEAD` must carry it under RFC 9727 §2).
 
-**Additionally on `/legal/imprint` and `/legal/privacy`, and on their trailing-slash forms**: `X-Robots-Tag: noindex, nofollow, nosnippet` (header rule `legal_pages_noindex`, `08` §5.3), and the same directive as `<meta name="robots">` in the HTML (ADR-016 amendment, ADR-028). No other site page carries an `X-Robots-Tag`.
+**Additionally on `/legal/imprint` and `/legal/privacy`, and on their trailing-slash forms**: `X-Robots-Tag: noindex, nofollow, nosnippet` (header rule `legal_pages_noindex`), and the same directive as `<meta name="robots">` in the HTML. No other site page carries an `X-Robots-Tag`.
 
 ## 5. CORS (stable)
 
-Bucket CORS policy (S3 syntax). It is applied **once by the owner** with an admin token (`08` §2 step 7 and §7) because bucket configuration needs the R2 admin permission that neither CI token has; `infra audit` verifies the live behaviour:
+Bucket CORS policy (S3 syntax). It is applied **once by the owner** with an admin token because bucket configuration needs the R2 admin permission that neither CI token has; `infra audit` verifies the live behaviour:
 
 ```json
 [
@@ -114,19 +114,19 @@ Consequences: `fetch()` from any origin works; `<video>`, `<audio>`, `<img cross
 
 - Fixtures are immutable: clients and intermediaries may cache for a year. Bust nothing; the URL is the version.
 - Site and discovery files: 5-minute TTL. Deploys purge them explicitly.
-- **Query strings**: the cache rule excludes the query string from the cache key (`08` §5.4), so `?v=1` and `?v=2` share one cache entry and cost no extra R2 read. Query strings do not change behaviour.
-- **`Origin` header**: Cloudflare's default cache key also includes the request's `Origin` header, so a fixture fetched from three different web origins occupies three cache entries and costs three R2 reads on first use. This is normal CORS behaviour and is accounted for in the cost model (`19` §2).
+- **Query strings**: the cache rule excludes the query string from the cache key, so `?v=1` and `?v=2` share one cache entry and cost no extra R2 read. Query strings do not change behaviour.
+- **`Origin` header**: Cloudflare's default cache key also includes the request's `Origin` header, so a fixture fetched from three different web origins occupies three cache entries and costs three R2 reads on first use. This is normal CORS behaviour and is accounted for in the cost model.
 - `Vary`: not used.
 - Compression: fixtures are served byte-exact (`no-transform`). Site HTML/CSS/JS may be gzip/brotli-encoded by the edge; their `Content-Length` may then differ from the stored size.
 
 ## 7. Immutability policy (stable)
 
-1. A **fixture** path, once published to R2, is not rewritten or reused. The rule is about fixtures and nothing else: `probe --down` deletes everything under `_probe/`, `upload --site` overwrites the site keys on every deploy, and `_locktest/probe` exists precisely to be written once and then refused. None of those is a fixture, none is covered by this promise, and the bucket lock rules draw the same line at the storage layer: every format prefix is locked, `_probe/` and the site keys are not. Entry into `manifest.json` on `main` is not the boundary either: the promise ADR-005 makes is to embedded URLs and to hashed fixtures in other people's tests, and both require the bytes to have been *served*. An entry that never reached the bucket has no consumer and breaks no promise, so it may be removed outright rather than tombstoned; a tombstone means "was published, now removed" and would be a lie on the format page. **This is not a relaxation**: R2 bucket locks already implement exactly this boundary at the storage layer (ADR-023), and the wording above claimed something stricter than the system has ever enforced. Amended in M3.6, when five entries described bytes that had never been published and could not be regenerated.
+1. A **fixture** path, once published to R2, is not rewritten or reused. The rule is about fixtures and nothing else: `probe --down` deletes everything under `_probe/`, `upload --site` overwrites the site keys on every deploy, and `_locktest/probe` exists precisely to be written once and then refused. None of those is a fixture, none is covered by this promise, and the bucket lock rules draw the same line at the storage layer: every format prefix is locked, `_probe/` and the site keys are not. Entry into `manifest.json` on `main` is not the boundary either: the promise is to embedded URLs and to hashed fixtures in other people's tests, and both require the bytes to have been *served*. An entry that never reached the bucket has no consumer and breaks no promise, so it may be removed outright rather than tombstoned; a tombstone means "was published, now removed" and would be a lie on the format page. **This is not a relaxation**: R2 bucket locks already implement exactly this boundary at the storage layer, and the wording above claimed something stricter than the system has ever enforced. Amended when five entries described bytes that had never been published and could not be regenerated.
 2. Its bytes, `sha256`, `bytes`, `mime` are frozen from publication onward. CI enforces the manifest half (lock check); R2 bucket locks enforce the storage half.
 3. To fix a defective fixture, add a new fixture (e.g. `a4-3pages-v2.pdf`), set `supersededBy` on the old entry, mark it `deprecated: true`, keep serving it. In the catalog that is `superseded_by: <new path>` on the old row: `manifest update` writes both fields from it, and the site lists the replacement and names the old path in a Superseded section of its format page. First used in 1.8.0, when `jpg/cmyk-640x640.jpg` replaced `jpg/cmyk-640x480.jpg`, whose name misstated its size.
 4. Only a legal takedown may remove an object; the manifest entry then becomes `{"status": "removed", "reason": "…", "removed_at": …}` and the site marks it.
 5. The `manifest.json` document itself, `sha256sums.txt`, the site and `index.json` files are mutable.
-6. A `/{format}/sample.{format}` alias is a fixture like any other: a new path with the bytes of an existing one, frozen from publication, never repointed (`05` §8). If the file a format page starts with later changes, the alias keeps its bytes and the page follows the catalog.
+6. A `/{format}/sample.{format}` alias is a fixture like any other: a new path with the bytes of an existing one, frozen from publication, never repointed. If the file a format page starts with later changes, the alias keeps its bytes and the page follows the catalog.
 
 ## 8. Client guidance (published on the site)
 

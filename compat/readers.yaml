@@ -881,9 +881,9 @@
   ],
   "no_reader": {
     "python": {
-      "jpg": "The standard library has no image decoder. tkinter.PhotoImage is outside the scope rule (docs/07 section 8).",
-      "png": "The standard library has no image decoder. tkinter.PhotoImage is outside the scope rule (docs/07 section 8).",
-      "gif": "The standard library has no image decoder. tkinter.PhotoImage is outside the scope rule (docs/07 section 8).",
+      "jpg": "The standard library has no image decoder. tkinter.PhotoImage is outside the scope rule.",
+      "png": "The standard library has no image decoder. tkinter.PhotoImage is outside the scope rule.",
+      "gif": "The standard library has no image decoder. tkinter.PhotoImage is outside the scope rule.",
       "pem": "The standard library has no certificate parser: ssl loads certificates for TLS and offers none that returns a subject, an issuer, a serial and names.",
       "der": "The standard library has no certificate parser: ssl loads certificates for TLS and offers none that returns a subject, an issuer, a serial and names."
     },
