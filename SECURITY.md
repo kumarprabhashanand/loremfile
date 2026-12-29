@@ -29,6 +29,3 @@ tell us and we will discuss it.
 Fixed issues are described in `CHANGELOG.md`. If a fix changes a published file it will
 be a **new path** — bytes at an existing path never change (see the immutability rule in
 `README.md` and `docs/03-http-contract.md`).
-
-The threat model and the full set of controls are in
-[`docs/10-security.md`](docs/10-security.md).

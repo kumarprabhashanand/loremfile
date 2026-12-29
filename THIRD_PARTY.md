@@ -16,13 +16,13 @@ otherwise).
 | qpdf | Apache-2.0 | PDF linearisation and validation | No |
 | libavif-bin, zstd, xz-utils, bzip2, sqlite3 | BSD-2/3-Clause, Public domain (SQLite) | AVIF, archive and SQLite fixtures | No |
 | libheif-examples, libheif1, libde265-0 (x265 itself comes with ffmpeg) | LGPL-3.0-or-later (libheif, libde265), MIT (`heif-enc`, `heif-convert`), GPL-2.0-or-later (x265), read from each package's copyright file in the image on 2026-10-07 | Encoding the HEIC fixture, and decoding it back to validate it | No |
-| fonts-dejavu-core | Bitstream Vera Fonts Copyright / Arev Fonts Copyright | Rasterising label text into a few images and PDFs. Glyph *outlines* are never embedded as font data in a published fixture; the font itself is not redistributed. The `font/` fixtures are a generated box-glyph font (ADR-018), not DejaVu | No |
+| fonts-dejavu-core | Bitstream Vera Fonts Copyright / Arev Fonts Copyright | Rasterising label text into a few images and PDFs. Glyph *outlines* are never embedded as font data in a published fixture; the font itself is not redistributed. The `font/` fixtures are a generated box-glyph font, not DejaVu | No |
 | git, gh, ca-certificates, curl | GPL-2.0, MIT, MPL-2.0, curl licence | CI plumbing inside the image | No |
 
 ## Python libraries
 
 Direct dependencies from `tools/requirements.in`, with the versions resolved into
-`tools/requirements.lock` in M1.2. **Licences below were read from each installed
+`tools/requirements.lock`. **Licences below were read from each installed
 package's own metadata inside the built image on 2026-09-07**, not copied from memory.
 The lock pins 89 packages in total (these plus their transitive dependencies), each with
 hashes; regenerate the table with `tools/licences.py` after any dependency change.
@@ -68,7 +68,7 @@ hashes; regenerate the table with `tools/licences.py` after any dependency chang
 | `pip-tools` | 7.6.1 | BSD-3-Clause | Regenerating the lock |
 
 Three transitive dependencies are worth naming because they are unfamiliar and were
-checked against PyPI in M1.2 rather than assumed: `ast-serialize` and `librt` are mypy's
+checked against PyPI rather than assumed: `ast-serialize` and `librt` are mypy's
 own components (github.com/mypyc, same maintainers as mypy), and `backports-zstd` is a
 backport of `compression.zstd` pulled in by `py7zr`.
 
