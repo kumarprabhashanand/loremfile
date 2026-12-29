@@ -191,7 +191,7 @@ def content_type(key: str) -> str:
         return API_CATALOG_TYPE
     suffix = key.rsplit(".", 1)[-1]
     if suffix not in CONTENT_TYPES:
-        raise ValueError(f"{key}: no content type for .{suffix} (docs/09 §5)")
+        raise ValueError(f"{key}: no content type for .{suffix}")
     return CONTENT_TYPES[suffix]
 
 

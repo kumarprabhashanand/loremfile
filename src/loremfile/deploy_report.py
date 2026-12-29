@@ -65,7 +65,7 @@ WRITES = {step_id for step_id, _, writes in STEPS if writes}
 #: An unexplained 500 is worth being able to look up after the run's log has gone.
 LOG_NOTE = (
     "Actions keeps this run's log for 90 days. If the cause is not understood, copy the "
-    "failing step's output into this issue before then (docs/11 §7.7)."
+    "failing step's output into this issue before then."
 )
 ERROR_PREFIX = "error: "
 MAX_ERRORS = 20

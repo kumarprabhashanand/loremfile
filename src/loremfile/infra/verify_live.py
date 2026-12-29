@@ -817,7 +817,7 @@ def check_page_headers(path: str, response: Response, *, legal: bool) -> list[Fi
             Finding(path, Status.HEADER_VALUE, f"x-robots-tag: {robots!r} != {wanted!r}")
         )
     if legal and LEGAL_META not in response.body:
-        findings.append(Finding(path, Status.HEADER_MISSING, "robots meta tag (ADR-028)"))
+        findings.append(Finding(path, Status.HEADER_MISSING, "robots meta tag"))
     return findings or [Finding(path, Status.OK)]
 
 
@@ -842,13 +842,11 @@ def header_branch_findings(hashes: dict[str, str], responses: dict[str, Response
         alias = f"/{key}/"
         response = fetch(alias, method="GET")
         if response.status != 200:  # noqa: PLR2004
-            findings.append(Finding(alias, Status.STATUS, f"{response.status} (ADR-032 rewrite)"))
+            findings.append(Finding(alias, Status.STATUS, f"{response.status} (rewrite)"))
             continue
         findings += check_page_headers(alias, response, legal=key in routes.LEGAL_KEYS)
         if hashlib.sha256(response.body).hexdigest() != hashes[key]:
-            findings.append(
-                Finding(alias, Status.HASH_MISMATCH, f"is not the {key} page (ADR-032)")
-            )
+            findings.append(Finding(alias, Status.HASH_MISMATCH, f"is not the {key} page"))
     index = responses.get(routes.format_index_key(formats[0])) if formats else None
     if index is not None and index.status == 200:  # noqa: PLR2004
         path = routes.public_path(routes.format_index_key(formats[0]))

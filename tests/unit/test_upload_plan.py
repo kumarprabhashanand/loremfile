@@ -342,7 +342,7 @@ def test_a_site_key_under_a_locked_prefix_blocks_the_site_upload(tmp_path: Path)
     assert set(files) == {"pdf", "pdf/index.json"}
     rules = [{"prefix": "pdf/", "enabled": True}]
     (blocker,) = upload.site_gates(tmp_path, files, lock_rules=rules)
-    assert "pdf/index.json" in blocker and "ADR-032" in blocker
+    assert "pdf/index.json" in blocker and "could never be updated" in blocker
     # Control: the format page itself, `pdf`, is not under the `pdf/` lock.
     (tmp_path / "pdf" / "index.json").unlink()
     assert upload.site_gates(tmp_path, upload.site_files(tmp_path), lock_rules=rules) == []

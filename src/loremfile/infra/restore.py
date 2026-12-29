@@ -293,7 +293,7 @@ def plan_restore(
                     source,
                     size,
                     f"{shown} != manifest {str(entry['sha256'])[:12]}; the replacement is "
-                    "attempted and refused by R2 under an intact bucket lock (docs/11 §7.8)",
+                    "attempted and refused by R2 under an intact bucket lock",
                 )
             )
     if only:

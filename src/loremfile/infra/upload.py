@@ -129,7 +129,7 @@ def carry_forward_gate(keys: list[str], catalog: Catalog, available: dict[str, P
         if key not in available:
             blockers.append(
                 f"{key}: marked expected_drift and not present in the carry-forward "
-                "artifact. These bytes cannot be rebuilt on other hardware (docs/06 §4), "
+                "artifact. These bytes cannot be rebuilt on other hardware, "
                 "so the deploy must publish the artifact rather than regenerate. Refusing "
                 "rather than substituting a rebuild."
             )
@@ -274,7 +274,7 @@ def plan_fixtures(
     if unlocked:
         plan.blockers.append(
             f"no bucket lock rule covers {unlocked}. Publishing there would leave those "
-            "objects overwritable by a leaked T2 (ADR-023). Add the rules with "
+            "objects overwritable by a leaked T2. Add the rules with "
             "`loremfile infra locks --write` and have the owner apply them first."
         )
     return plan
@@ -314,8 +314,8 @@ def site_gates(
     )
     if under:
         blockers.append(
-            f"{len(under)} site key(s) sit under a locked prefix and could never be updated "
-            f"(ADR-032): {', '.join(under[:5])}"
+            f"{len(under)} site key(s) sit under a locked prefix and could never be updated: "
+            f"{', '.join(under[:5])}"
         )
     left = legal.leftover_placeholders(site_dir)
     if left:
@@ -325,7 +325,7 @@ def site_gates(
         )
     twins = sorted(set(files) & set(routes.LEGAL_TWINS))
     if twins:
-        blockers.append(f"twin keys of the legal pages exist: {', '.join(twins)} (docs/15 M4.1)")
+        blockers.append(f"twin keys of the legal pages exist: {', '.join(twins)}")
     return blockers
 
 

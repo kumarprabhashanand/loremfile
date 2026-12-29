@@ -59,7 +59,7 @@ PHASES = (*WRITTEN_PHASES, MANAGED_PHASE, CUSTOM_PHASE)
 #: docs/08 §6: the dashboard path to print when the API refuses a step.
 FALLBACKS = {
     "zone-settings": "Speed / Security / Scrape Shield toggles",
-    "bot-management": "Security → Bots (docs/08 §2 step 13)",
+    "bot-management": "Security → Bots",
     "dnssec": "DNS → Settings → Enable DNSSEC",
     "dns": "DNS → Records",
     "http_request_dynamic_redirect": "Rules → Redirect Rules",
@@ -71,8 +71,7 @@ FALLBACKS = {
     "http_request_firewall_custom": "Security → WAF → Custom rules",
     "tiered-cache": "Caching → Tiered Cache → Smart Tiered Cache",
     "url-normalization": "Rules → Settings → Normalize incoming URLs",
-    "bucket-locks": "R2 → loremfile-public → Settings → Bucket lock rules "
-    "(needs R2_READ_TOKEN; docs/08 §7b)",
+    "bucket-locks": "R2 → loremfile-public → Settings → Bucket lock rules (needs R2_READ_TOKEN)",
 }
 
 #: The zone reports this name. docs/08 §5.6 had the words transposed ("Cloudflare Free
@@ -454,7 +453,7 @@ def verify_managed_ruleset(client: Client, report: Report) -> None:
         report.add(
             MANAGED_PHASE,
             "failed",
-            "no managed ruleset is deployed in this phase. docs/08 §5.6 assumes Free "
+            "no managed ruleset is deployed in this phase. The setup assumes Free "
             "zones receive it automatically; if that is no longer true the zone is "
             "running without the Free Managed Ruleset and the assumption needs revisiting.",
         )

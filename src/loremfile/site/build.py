@@ -803,7 +803,7 @@ def content(root: Path, relative: str) -> str:
     """
     path = root / "site" / "content" / relative
     if not path.is_file():
-        raise SiteError(f"site/content/{relative} is missing (docs/07 §5)")
+        raise SiteError(f"site/content/{relative} is missing")
 
     def embed(match: re.Match[str]) -> str:
         source = root / match.group(1)
@@ -1102,9 +1102,9 @@ def home_page(
     by_path = {entry["path"]: entry for entry in manifest.current}
     missing = [path for path in POPULAR if path not in by_path]
     if missing:
-        raise SiteError(f"popular paths not in the manifest: {', '.join(missing)} (docs/05 §8)")
+        raise SiteError(f"popular paths not in the manifest: {', '.join(missing)}")
     if EXAMPLE not in manifest.by_path:
-        raise SiteError(f"the home page's example {EXAMPLE} is not in the manifest (docs/05 §8)")
+        raise SiteError(f"the home page's example {EXAMPLE} is not in the manifest")
     above, between, below = home_parts(content(root, "home.md"))
     return Page(
         key="index.html",

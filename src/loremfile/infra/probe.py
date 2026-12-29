@@ -368,7 +368,7 @@ def check_url_normalization_is_on() -> str:
     check(
         encoded.header("content-security-policy") == plain.header("content-security-policy"),
         "the encoded and decoded paths got different CSPs, so the rules saw different "
-        "paths: URL normalization is not doing what docs/08 §5.3 depends on",
+        "paths: URL normalization is not doing what the rules depend on",
     )
     return "%2E and . resolve to the same object with the same headers"
 
@@ -485,7 +485,7 @@ def check_query_strings_share_one_cache_entry() -> str:
         False,
         f"no query-string request reported a non-zero Age in {QUERY_STRING_ATTEMPTS} "
         f"attempts ({', '.join(observations)}). Either the cache key includes the query "
-        "string (docs/08 §5.4 would then be wrong, and every `?x=` is a separate R2 read) "
+        "string (then every `?x=` is a separate R2 read) "
         "or every attempt landed on a cold edge node.",
     )
     raise AssertionError("unreachable")  # pragma: no cover
@@ -544,8 +544,8 @@ def check_rate_limit_rule_is_deployed() -> str:
     characteristics = set(limit.get("characteristics") or [])
     check(
         characteristics == {"cf.colo.id", "ip.src"},
-        f"rate-limit characteristics are {sorted(characteristics)}; docs/08 §5.5 requires "
-        "exactly cf.colo.id and ip.src, and Cloudflare documents cf.colo.id as mandatory",
+        f"rate-limit characteristics are {sorted(characteristics)}; expected exactly "
+        "cf.colo.id and ip.src, and Cloudflare documents cf.colo.id as mandatory",
     )
     check(
         limit.get("period") == RATE_LIMIT_PERIOD_SECONDS,
@@ -720,7 +720,7 @@ def _recover() -> None:
     check(
         after.status == HTTP_OK,
         f"still {after.status} after {RATE_LIMIT_RECOVERY_SECONDS}s; the mitigation "
-        "timeout is longer than docs/08 §5.5 claims",
+        "timeout is longer than expected",
     )
 
 
@@ -751,9 +751,8 @@ def check_404s_are_cached() -> str:
     cached, evidence = served_from_cache(missing, expect_status=HTTP_NOT_FOUND)
     check(
         cached,
-        f"404s are no longer served from cache ({evidence}). docs/19 §3's cost model "
-        "counts on this: without it every unique missing path is an R2 read. Revisit "
-        "RISK-22 — it would leave the rate limit as the only bound again.",
+        f"404s are no longer served from cache ({evidence}). Without that, every unique "
+        "missing path is an R2 read and the rate limit is the only bound.",
     )
     return f"404s served from cache ({evidence})"
 
@@ -874,7 +873,7 @@ def check_legal_pages_are_noindex() -> str:
     require(bool(paths), f"{NOINDEX_RULE_REF} names no path, so there is nothing to request")
     require(
         any(path.endswith("/") for path in paths),
-        f"{NOINDEX_RULE_REF} names no trailing-slash path, which ADR-032 makes reachable",
+        f"{NOINDEX_RULE_REF} names no trailing-slash path, which the slash rewrite makes reachable",
     )
     require(
         NOINDEX_CONTROL not in paths,
@@ -1035,7 +1034,7 @@ def check_probe_prefix_is_writable() -> str:
         listing.get("KeyCount", 0) == 0,
         f"{key} still exists after delete; `_probe/` is inside a lock rule, which would "
         "make `probe --down` impossible and would mean the lock rules cover more than "
-        "the format prefixes (docs/08 §7b)",
+        "the format prefixes",
     )
     return "write then delete both succeeded under _probe/"
 
@@ -1073,7 +1072,7 @@ def check_locked_prefix_refuses_overwrite_and_delete() -> str:
     check(
         overwrite_refused,
         f"overwriting {LOCKTEST_KEY} succeeded. The lock rule for {LOCKTEST_KEY} is not "
-        "in effect, and a leaked T2 could replace published fixtures (ADR-023).",
+        "in effect, and a leaked T2 could replace published fixtures.",
     )
 
     delete_refused = False

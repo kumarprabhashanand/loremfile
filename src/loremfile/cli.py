@@ -202,7 +202,7 @@ def replacements() -> None:
 def replacements_check(as_json: bool) -> None:
     """Re-read every URL on /replacements and say which rows no longer hold.
 
-    For the monthly pass (docs/11 §3). It reads from the machine it runs on, with our own agent
+    For the monthly pass. It reads from the machine it runs on, with our own agent
     and a foreign Origin, and exits 1 when a row works again, fails differently, or cannot be
     read, so that a row is deleted or corrected and never left to read as it did.
     """
@@ -291,8 +291,7 @@ def _report_audit(catalog_obj: Catalog, results: list[build_module.Built], *, as
     errors = [f"{item['path']}: {item['detail']}" for item in real]
     if expected and not as_json:
         click.echo(
-            "\nExpected drift (docs/06 §4 — not reproducible off the reference fleet, "
-            "not a regression):",
+            "\nExpected drift (not reproducible off the reference fleet, not a regression):",
             err=True,
         )
         for item in expected:
@@ -312,7 +311,7 @@ def _report_audit(catalog_obj: Catalog, results: list[build_module.Built], *, as
     "--audit",
     "audit",
     is_flag=True,
-    help="Report drift against the manifest instead of writing fixtures (docs/06 §8).",
+    help="Report drift against the manifest instead of writing fixtures.",
 )
 @click.option(
     "--new",
@@ -324,7 +323,7 @@ def _report_audit(catalog_obj: Catalog, results: list[build_module.Built], *, as
     "--missing-in-bucket",
     "selection",
     flag_value="missing-in-bucket",
-    help="Only fixtures absent from the bucket (M4.3).",
+    help="Only fixtures absent from the bucket.",
 )
 @click.option("--all", "selection", flag_value="all", default=True, help="Every active fixture.")
 @_selection_options
@@ -471,7 +470,7 @@ def validate_command(
 
 @main.group()
 def infra() -> None:
-    """Desired-state files for Cloudflare and R2 (docs/08)."""
+    """Desired-state files for Cloudflare and R2."""
 
 
 @infra.command("apply")
@@ -482,7 +481,7 @@ def infra() -> None:
 )
 @click.option("--json", "as_json", is_flag=True, help="Print one JSON object.")
 def infra_apply(dry_run: bool, as_json: bool) -> None:
-    """Apply infra/ to Cloudflare (docs/08 §6). Runs from infra.yml, never locally.
+    """Apply infra/ to Cloudflare. Runs from infra.yml, never locally.
 
     The zone is verified against its hostname before anything writes, and the plan names
     the zone it resolved: ruleset entry points are written with a full PUT, and this
@@ -579,7 +578,7 @@ def _restore(
                         refused_keys.add(step.key)
                         refused.append(
                             f"{step.key}: R2 refused the write ({refusal}). Under a bucket lock "
-                            "that is expected: lift the prefix's lock rule first (docs/11 §7.8), "
+                            "that is expected: lift the prefix's lock rule first, "
                             "then restore again."
                         )
                 if written:
@@ -734,7 +733,7 @@ def upload_command(
     dry_run: bool,
     as_json: bool,
 ) -> None:
-    """Publish to R2 (docs/09 §5). Needs T2.
+    """Publish to R2. Needs T2.
 
     A deploy never overwrites a fixture. `--restore` and `--from-dir` put fixtures back
     from verified bytes, and attempt to replace a live object the manifest disowns.
@@ -874,10 +873,10 @@ def upload_command(
 
 @main.command("purge")
 @click.option("--site", "site", is_flag=True, help="Purge the site keys and format pages.")
-@click.option("--url", "url", help="Purge one URL (takedown only, docs/11 §7.8).")
+@click.option("--url", "url", help="Purge one URL (takedown only).")
 @click.option("--json", "as_json", is_flag=True, help="Print one JSON object.")
 def purge_command(site: bool, url: str | None, as_json: bool) -> None:
-    """Purge cached site content (docs/09 §6).
+    """Purge cached site content.
 
     Fixtures are never purged by `--site`: their bytes never change, so a purge could
     only discard a still-correct entry and cost an R2 read to refetch identical bytes.
@@ -946,7 +945,7 @@ def indexnow_command(report_path: Path, as_json: bool) -> None:
     "--mode",
     type=click.Choice(["smoke", "daily", "full"]),
     default="smoke",
-    help="How much of the catalog to check (docs/12 §4).",
+    help="How much of the catalog to check.",
 )
 @click.option(
     "--inject-failure",
@@ -964,7 +963,7 @@ def indexnow_command(report_path: Path, as_json: bool) -> None:
     "--site-dir",
     "site_dir",
     type=click.Path(path_type=Path, file_okay=False),
-    help="Compare every site key with this build of the deployed commit (docs/09 §3.3).",
+    help="Compare every site key with this build of the deployed commit.",
 )
 @click.option(
     "--site-retry-seconds",
@@ -983,7 +982,7 @@ def verify_live_command(
     site_retry: int,
     as_json: bool,
 ) -> None:
-    """Check production against the manifest (docs/12 §4). Needs no credentials."""
+    """Check production against the manifest. Needs no credentials."""
     errors: list[str] = []
     report = verify_live_module.LiveReport()
     try:
@@ -1062,7 +1061,7 @@ EXPRESSION_TOO_LONG = 4
 @click.option("--url", default=crawlers_module.KNOWN_AGENTS_URL, help="The list to read.")
 @click.option("--json", "as_json", is_flag=True, help="Print one JSON object.")
 def crawler_watch_command(url: str, as_json: bool) -> None:
-    """AI agents nobody here has decided about yet (docs/09 §3.4). Needs no credentials.
+    """AI agents nobody here has decided about yet. Needs no credentials.
 
     It never edits a rule: the run only reports, and docs/04 §6 says who acts. Exit 0
     nothing new, 1 new agents to weigh or a rule past the 75% budget line, 3 the list could
@@ -1117,7 +1116,7 @@ def crawler_watch_command(url: str, as_json: bool) -> None:
 @main.command("tokens-due")
 @click.option("--json", "as_json", is_flag=True, help="Print one JSON object.")
 def tokens_due_command(as_json: bool) -> None:
-    """Tokens expiring within the rotation warning window (docs/08 §6).
+    """Tokens expiring within the rotation warning window.
 
     Reads dates only from `infra/token-expiry.json`; the file never holds a secret. The
     value here is lead time — a token that expires without warning takes the deploy with
@@ -1172,11 +1171,11 @@ def tokens_due_command(as_json: bool) -> None:
     "show_counts",
     is_flag=True,
     help="Also print the scanner paths' request counts. A local run only: scheduled workflows "
-    "print to a public log, where the zone's traffic never goes (docs/11 §2 step 3).",
+    "print to a public log, where the zone's traffic never goes.",
 )
 @click.option("--json", "as_json", is_flag=True, help="Print one JSON object.")
 def usage_command(days: int, daily_days: int, show_counts: bool, as_json: bool) -> None:
-    """R2 operations from the Analytics API (docs/19 §3). Read-only, T4."""
+    """R2 operations from the Analytics API. Read-only, T4."""
     errors: list[str] = []
     summary: dict[str, Any] = {}
     items: list[Item] = []
@@ -1249,7 +1248,7 @@ def usage_command(days: int, daily_days: int, show_counts: bool, as_json: bool) 
 @infra.command("audit")
 @click.option("--json", "as_json", is_flag=True, help="Print one JSON object.")
 def infra_audit(as_json: bool) -> None:
-    """Report how the zone differs from infra/ (docs/09 §3.4). Reads; never writes.
+    """Report how the zone differs from infra/. Reads; never writes.
 
     Not `apply --dry-run`. A dry run says what apply would write and exits 0 on a
     difference; this reads the deployed state, compares content, and exits 1 on drift
@@ -1311,7 +1310,7 @@ def infra_audit(as_json: bool) -> None:
     help="OWNER/REPO whose deploy.yml runs are read; $GITHUB_REPOSITORY by default.",
 )
 def infra_changed(exclude_run: int, head: str, repository: str) -> None:
-    """Print changed=true|false for deploy.yml's `Apply infra` step (ADR-029).
+    """Print changed=true|false for deploy.yml's `Apply infra` step.
 
     The base is the head SHA of the most recent deploy.yml run that was a push to main and
     succeeded, other than this one — not HEAD~1, which cannot see an infra/ change in a
@@ -1335,7 +1334,7 @@ def infra_changed(exclude_run: int, head: str, repository: str) -> None:
 @click.option("--write", is_flag=True, help="Rewrite infra/r2-locks.json.")
 @click.option("--json", "as_json", is_flag=True, help="Print one JSON object.")
 def infra_locks(write: bool, as_json: bool) -> None:
-    """Generate or check the R2 bucket lock rules (docs/08 §7b).
+    """Generate or check the R2 bucket lock rules.
 
     One rule per format prefix. A format added without its rule is a prefix a leaked T2
     could overwrite, so this is generated from the catalog rather than maintained by hand.
@@ -1365,7 +1364,7 @@ def infra_locks(write: bool, as_json: bool) -> None:
 @click.option("--skip-rate-limit", is_flag=True, help="Everything except the 400-request burst.")
 @click.option("--json", "as_json", is_flag=True, help="Print one JSON object.")
 def probe_command(up: bool, down: bool, skip_rate_limit: bool, as_json: bool) -> None:
-    """Behavioural checks against production (docs/15 M2.4).
+    """Behavioural checks against production.
 
     Writes only under `_probe/` and `_locktest/`, neither of which is a fixture path
     (docs/03 §7.1). A check whose precondition is unmet **fails**: "the header is absent"
@@ -1410,7 +1409,7 @@ def probe_command(up: bool, down: bool, skip_rate_limit: bool, as_json: bool) ->
 
 @main.group()
 def release() -> None:
-    """Release archives for GitHub Releases (docs/09 §3.5)."""
+    """Release archives for GitHub Releases."""
 
 
 @release.command("archive")
@@ -1446,7 +1445,7 @@ def release_archive(
     rehearsal: bool,
     as_json: bool,
 ) -> None:
-    """Assemble a release's assets from the bytes production serves (docs/09 §3.5).
+    """Assemble a release's assets from the bytes production serves.
 
     Never publishes: release.yml attaches the assets with `gh release create`. With neither
     --since nor --snapshot, the previous release tag decides — a snapshot for the first
@@ -1551,7 +1550,7 @@ def release_check_existing(tag: str, repository: str, assets_dir: Path) -> None:
 @click.option("--dry-run", "dry_run", is_flag=True, help="Name the releases; write nothing.")
 @click.option("--json", "as_json", is_flag=True, help="Print one JSON object.")
 def release_redact(path: str, dry_run: bool, as_json: bool) -> None:
-    """Remove a taken-down fixture from the GitHub Release archives (docs/09 §10, ADR-031)."""
+    """Remove a taken-down fixture from the GitHub Release archives."""
     errors: list[str] = []
     summary: dict[str, Any] = {}
     items: list[Item] = []
@@ -1601,7 +1600,7 @@ def release_redact(path: str, dry_run: bool, as_json: bool) -> None:
 
 @main.group()
 def site() -> None:
-    """Build and preview the website (docs/07)."""
+    """Build and preview the website."""
 
 
 @site.command("build")
@@ -1624,7 +1623,7 @@ def site() -> None:
 )
 @click.option("--json", "as_json", is_flag=True, help="Print one JSON object.")
 def site_build(out: Path | None, legal_env: bool, update_dates: bool, as_json: bool) -> None:
-    """Render the site and check it (docs/07 §4). Reports counts, never a legal page.
+    """Render the site and check it. Reports counts, never a legal page.
 
     Refuses a stale page-dates.json unless --update-dates rewrites it; commit what it writes.
     """
@@ -1689,7 +1688,7 @@ def site_build(out: Path | None, legal_env: bool, update_dates: bool, as_json: b
     help="Built site. Default: build/site.",
 )
 def site_serve_command(port: int, site_dir: Path | None) -> None:
-    """Preview a built site with the edge's routing (docs/06 §10)."""
+    """Preview a built site with the edge's routing."""
     target = site_dir or config.repo_root() / config.BUILD_DIR / "site"
     if not target.is_dir():
         message = f"{target} does not exist: run `loremfile site build` first"
@@ -1814,14 +1813,13 @@ def _entries_from_build(
 def manifest_check(as_json: bool) -> None:
     """Verify the committed manifest, including against whatever the build produced.
 
-    docs/06 §7: for every fixture generated in this run, the committed `sha256`, `bytes`
-    and `mime` must equal the regenerated values. That half was deferred to M3 and is
-    implemented here, in M3.6 — the first milestone where an author's machine and CI
-    actually disagreed, because libx264, libvpx and libopus each dispatch on the CPU
-    features they find and no ffmpeg flag reaches that choice.
+    For every fixture generated in this run, the committed `sha256`, `bytes` and `mime`
+    must equal the regenerated values. An author's machine and CI can disagree, because
+    libx264, libvpx and libopus each dispatch on the CPU features they find and no ffmpeg
+    flag reaches that choice.
 
-    When they disagree, docs/11 §5 promises the exact entries to commit rather than a
-    pair of truncated hashes, so the author can take CI's answer without guessing.
+    When they disagree, it prints the exact entries to commit rather than a pair of
+    truncated hashes, so the author can take CI's answer without guessing.
     """
     loaded, errors = _check_manifest_against_catalog()
     if not errors:
@@ -1896,7 +1894,7 @@ def manifest_check(as_json: bool) -> None:
         expected_seen = [i for i in items if i["status"] == "expected-drift"]
         if expected_seen and not as_json:
             click.echo(
-                "\nExpected drift, not a failure (docs/06 §4 — these do not reproduce "
+                "\nExpected drift, not a failure (these do not reproduce "
                 "byte for byte between runs):",
                 err=True,
             )
@@ -1915,7 +1913,7 @@ def manifest_check(as_json: bool) -> None:
         click.echo(
             "\nThe bytes this machine produced differ from the committed manifest. "
             "Encoder libraries dispatch on CPU features, so an author's machine and CI "
-            "can disagree; CI is the authority (docs/06 §4). Commit these entries:\n",
+            "can disagree; CI is the authority. Commit these entries:\n",
             err=True,
         )
         click.echo(json.dumps(corrections, indent=2, ensure_ascii=False, sort_keys=True))
@@ -1941,7 +1939,7 @@ def manifest_check(as_json: bool) -> None:
 )
 @click.option("--json", "as_json", is_flag=True, help="Print one JSON object.")
 def manifest_adopt(source: Path, as_json: bool) -> None:
-    """Take CI's entries for fixtures this machine cannot reproduce (docs/06 §4).
+    """Take CI's entries for fixtures this machine cannot reproduce.
 
     libx264, libvpx and libopus dispatch on the CPU features they find, so an author's
     machine and CI can produce different bytes for the same fixture and no ffmpeg flag
@@ -1981,7 +1979,7 @@ def manifest_adopt(source: Path, as_json: bool) -> None:
                 if frozen:
                     errors.append(
                         f"{path}: already published on the base branch and {frozen} would "
-                        "change. Published bytes are frozen forever (docs/01 REQ-2): "
+                        "change. Published bytes are frozen forever: "
                         "publish a new path with supersededBy instead."
                     )
                     continue
