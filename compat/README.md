@@ -1,7 +1,7 @@
 # compat/
 
 How each runtime's standard library reads our files. The scoreboard is at
-<https://loremfile.dev/compat>; the reasoning is `docs/07-website.md` §8 and ADR-033. This file is the
+<https://loremfile.dev/compat>. This file is the
 adapter contract and how to add a reader.
 
 Nothing here imports `src/loremfile`, runs in the toolchain image, touches the lock or can fail a
@@ -62,7 +62,7 @@ namespace as its own property, `root_namespace`, which is never compared and is 
 That is the answer and not a gap. A runtime whose standard library has no reader for a format gets
 `no-reader`, with the reason beside it in `readers.yaml` (`no_reader`) and on the page. Never fill
 the cell with a third-party package or a parser written for this: version 1 is standard libraries
-only (docs/07 §8). A reader a file was not given (`when`) has no cell; the page says so.
+only. A reader a file was not given (`when`) has no cell; the page says so.
 
 ## Routing
 

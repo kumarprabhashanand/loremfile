@@ -1,5 +1,5 @@
 {
-  "policy": "Latest of everything, versions recorded, never pinned: the question is what a fresh install does (docs/07 \u00a78).",
+  "policy": "Latest of everything, versions recorded, never pinned: the question is what a fresh install does.",
   "runtimes": [
     {
       "id": "python",

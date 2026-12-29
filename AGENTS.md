@@ -1,7 +1,6 @@
 # AGENTS.md — instructions for coding agents working in this repository
 
-Read this before touching anything. `docs/15-implementation-plan.md` has the task order;
-work through it, do not improvise a different plan.
+Read this before touching anything.
 
 ## The five rules that outrank everything
 
@@ -19,18 +18,17 @@ work through it, do not improvise a different plan.
    Host output differs for media and images and will fail the lock check.
    **For media the image is necessary but not sufficient**: `libx264`, `libvpx` and
    `libopus` pick SIMD kernels from the CPU features they find, which no ffmpeg flag
-   controls, so your machine and CI can legitimately disagree on a handful of fixtures
-   (`docs/06` §4). **CI is the authority** — it builds the bytes the deploy uploads.
+   controls, so your machine and CI can legitimately disagree on a handful of fixtures.
+   **CI is the authority** — it builds the bytes the deploy uploads.
 4. **NO CREDENTIALS ON ANY LOCAL MACHINE.** Every privileged operation runs through
    `deploy.yml` or `infra.yml` (modes `audit`, `apply`, `probe`, `restore`, `redact`).
-   If a task seems to need a token locally, you have misread the task — check
-   `docs/09-ci-cd.md` §3.2b.
+   If a task seems to need a token locally, you have misread the task.
 5. **NEVER WRITE IMPRINT VALUES ANYWHERE, FOR ANY REASON.** The operator's name and address
    exist only as the `production` environment secrets `IMPRINT_NAME`, `IMPRINT_STREET` and
    `IMPRINT_POSTAL_CITY`. Never put them in the repository, an issue, a pull request, a commit
    message, a test, a fixture, a log, an artifact or any message — not as an example, not
-   partially, not "redacted". Templates hold `%%IMPRINT_*%%` placeholders only (ADR-028,
-   `docs/13` §3b). If a value ever appears in a log, stop: delete the log and open an
+   partially, not "redacted". Templates hold `%%IMPRINT_*%%` placeholders only
+   (`docs/13` §3b). If a value ever appears in a log, stop: delete the log and open an
    incident. An address cannot be rotated.
 
 ## The commands
@@ -52,18 +50,17 @@ pip install -e .
 | `loremfile site build \| site serve` | Render and preview the website |
 | `loremfile verify-live --mode smoke\|daily\|full` | Contract checks against production — needs no credentials |
 
-The full table is `docs/06-generation-pipeline.md` §10. Every command exits non-zero on
-failure and supports `--json`.
+Every command exits non-zero on failure and supports `--json`.
 
 ## Placeholders
 
-Resolved: the owner is `kumarprabhashanand` (Q-03) and the contact mailbox hello@loremfile.dev (Q-07).
+Resolved: the owner is `kumarprabhashanand` and the contact mailbox hello@loremfile.dev.
 `manifest.json`'s `source` field keeps the old placeholder until the next
 `loremfile manifest update` rewrites it; never edit the manifest by hand.
-The legal texts' controller and contact placeholders are **resolved** (Q-07, Q-21, ADR-028): the
+The legal texts' controller and contact placeholders are **resolved**: the
 contact address is hello@loremfile.dev, and the operator's name and address are the `%%IMPRINT_*%%`
 placeholders filled from production secrets at deploy — see rule 5. The DPA acceptance date was
-resolved by M0.6 (no date is published).
+resolved (no date is published).
 
 ## Never
 
@@ -73,11 +70,9 @@ resolved by M0.6 (no date is published).
 - Never add a dependency without regenerating `tools/requirements.lock` **and** bumping
   `tools/TOOLCHAIN_DIGEST` in the same pull request.
 - Never skip tests to fit a session. Stop mid-milestone and write down where you stopped.
-- Never decide anything `docs/18-open-questions.md` marks as an owner decision.
+- Never make a decision that is the owner's to make.
 - Never publish or post anything publicly. The owner publishes launch posts.
-- Never expand scope. The launch set is the 228 fixtures in `docs/05-fixture-catalog.md` §9,
-  not all 416. *(Corrected 2026-09-15: this read 229 and 417, the counts before `bin/100mib.bin`
-  moved to phase 2 under Q-22.)*
+- Never expand scope.
 
 ## Determinism
 
@@ -130,20 +125,11 @@ Introduce the violation deliberately and watch it fail. This is not hypothetical
 workflow-digest guard's first pattern was double-escaped and matched nothing, and only its
 control caught that — it would otherwise have passed forever while checking nothing.
 
-This is not theoretical. `docs/06` §4 lists what each library does about randomness and
-timestamps; one of those claims was simply wrong (fastavro draws its sync marker from a
-compiled C extension, below the layer the determinism guard patches). The list is
-assumption-shaped, and every entry carries a proving fixture and a verification date for
-that reason.
-
 ## Verification discipline
 
-Do not assert a vendor fact you have not checked in the current session. Every `[VERIFY]`
-tag in `docs/08-infrastructure.md` §6 and `docs/19-cost-and-quotas.md` must be resolved by
-calling the API or observing the behaviour, and the outcome written into the document **in
-the same pull request**. If a document and reality disagree, fix the document in that same
-pull request. Report failures with the actual output; never claim a step passed that you
-did not run.
+Do not assert a vendor fact you have not checked in the current session. If a document and
+reality disagree, fix the document in the same pull request. Report failures with the actual
+output; never claim a step passed that you did not run.
 
 ## Pull request checklist
 
@@ -153,7 +139,7 @@ did not run.
 - [ ] No third-party content, no real personal data, no private keys, no executables, no
       external entities (`docs/13-legal-and-policy.md` §5)
 - [ ] I did not modify any existing manifest entry (immutability)
-- [ ] `CHANGELOG.md`: one short bullet if a user would notice the change (`docs/09` §7), or nothing
+- [ ] `CHANGELOG.md`: one short bullet if a user would notice the change, or nothing
 - [ ] New format? `loremfile infra locks --write` run and the owner step noted in the description
 
 ## What a pull request and a commit say
