@@ -269,7 +269,7 @@ def fetch_published(path: str) -> bytes:
         answer = response.status or "no response"
         raise ReleaseError(
             f"{path}: production answered {answer}. Release archives hold published bytes, so "
-            "tag only after the deploy that published this fixture is green (docs/09 §7)."
+            "tag only after the deploy that published this fixture is green."
         )
     return response.body
 

@@ -65,19 +65,19 @@ def page_problems(key: str, text: str) -> list[str]:
     }
     problems += [f"{key}: has no {what}" for what, present in required.items() if not present]
     if "<object" in text or "<iframe" in text:
-        problems.append(f"{key}: uses <object> or <iframe>; the mark is inlined (docs/07 §2)")
+        problems.append(f"{key}: uses <object> or <iframe>; the mark is inlined")
     size = len(gzip.compress(text.encode("utf-8"), mtime=0))
     if size > PAGE_GZIP_LIMIT:
         problems.append(f"{key}: {size:,} bytes gzipped, over {PAGE_GZIP_LIMIT:,}")
     legal = key in routes.LEGAL_KEYS
     if legal != (f'<meta name="robots" content="{routes.LEGAL_ROBOTS}">' in text):
-        problems.append(f"{key}: robots meta tag {'missing' if legal else 'present'} (ADR-028)")
+        problems.append(f"{key}: robots meta tag {'missing' if legal else 'present'}")
     try:
         blocks = _jsonld(text)
     except ValueError as exc:
         return [*problems, f"{key}: JSON-LD is not valid JSON: {exc}"]
     if legal and blocks:
-        problems.append(f"{key}: carries JSON-LD, which ADR-028 forbids on this page")
+        problems.append(f"{key}: carries JSON-LD, which a legal page must not")
     return problems
 
 
@@ -115,7 +115,7 @@ def _llms_problems(name: str, text: str) -> list[str]:
         if f"\n{heading}\n" not in text:
             problems.append(f"{name}: no {heading!r} section")
     if any(path in text for path in LEGAL_PATHS):
-        problems.append(f"{name}: lists a legal page that names the operator (ADR-028)")
+        problems.append(f"{name}: lists a legal page that names the operator")
     return problems
 
 
@@ -127,7 +127,7 @@ def _sitemap_problems(text: str, keys: set[str]) -> list[str]:
         if routes.key_for(path) not in keys:
             problems.append(f"sitemap.xml: {loc} resolves to no key")
         if path in LEGAL_PATHS:
-            problems.append(f"sitemap.xml: lists {path} (ADR-028)")
+            problems.append(f"sitemap.xml: lists {path}")
     return problems
 
 
@@ -210,7 +210,7 @@ def _agent_problems(site_dir: Path, keys: set[str], read: Any) -> list[str]:  # 
     agent_keys = {key for key in keys if key.startswith(".well-known/agent-skills/")}
     for key in sorted(({routes.API_CATALOG_KEY} | agent_keys) & keys):
         if any(path in read(key) for path in LEGAL_PATHS):
-            problems.append(f"{key}: names a legal page (ADR-028)")
+            problems.append(f"{key}: names a legal page")
     if "Content-Signal: " not in read("robots.txt"):
         problems.append("robots.txt: no Content-Signal (docs/04 §6)")
     return problems
@@ -255,7 +255,7 @@ def discovery_problems(site_dir: Path, keys: set[str]) -> list[str]:
     problems += _sitemap_problems(read("sitemap.xml"), keys)
     problems += _indexnow_problems(read(routes.INDEXNOW_KEY_FILE), read("sitemap.xml"), keys)
     if any(key.removeprefix("legal/") in read("search-index.json") for key in routes.LEGAL_KEYS):
-        problems.append("search-index.json: mentions a legal page (ADR-028)")
+        problems.append("search-index.json: mentions a legal page")
     problems += _security_txt_problems(read(".well-known/security.txt"))
     problems += [
         f"{key}: the legal page is missing" for key in routes.LEGAL_KEYS if key not in keys

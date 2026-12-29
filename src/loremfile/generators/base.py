@@ -52,7 +52,7 @@ class DatasetProvider(Protocol):
 def _default_dependency(path: str) -> bytes:
     raise RuntimeError(
         f"this context cannot resolve dependencies, so '{path}' is unavailable; "
-        "the build supplies a resolver (docs/06 §4)"
+        "the build supplies a resolver"
     )
 
 

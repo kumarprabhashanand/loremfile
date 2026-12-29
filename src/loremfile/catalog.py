@@ -277,7 +277,7 @@ class Fixture(BaseModel):
             if stem == ALIAS_STEM:
                 raise ValueError(
                     f"name '{self.name}' is reserved: '{ALIAS_STEM}' belongs to the alias of "
-                    "the format's default file (docs/05 §8)"
+                    "the format's default file"
                 )
             return
         if self.name != f"{ALIAS_STEM}.{self.format}":
@@ -463,7 +463,7 @@ class Catalog:
             if original.expected_drift:
                 raise CatalogError(
                     f"{path}: {target} is expected_drift; its bytes only the CI reference fleet "
-                    "reproduces, so no alias may name it (docs/05 §8)"
+                    "reproduces, so no alias may name it"
                 )
             if original.edge_case or original.superseded_by or original.status is not Status.ACTIVE:
                 raise CatalogError(f"{path}: {target} is not an ordinary, current file")
@@ -524,7 +524,7 @@ class Catalog:
             if original.expected_drift:
                 raise CatalogError(
                     f"{fixture.path}: {target} is expected_drift; its bytes only the CI "
-                    "reference fleet reproduces, so no alias may name it (docs/05 §8)"
+                    "reference fleet reproduces, so no alias may name it"
                 )
             if original.edge_case or original.superseded_by or original.status is not Status.ACTIVE:
                 raise CatalogError(f"{fixture.path}: {target} is not an ordinary, current file")

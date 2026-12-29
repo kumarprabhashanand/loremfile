@@ -190,12 +190,12 @@ class Client:
             raise PhaseWriteRefused(
                 f"PUT {self._public(path)} would replace every rule in {refused[0]}, "
                 "including incident rules added in the dashboard. Its rules are written one at "
-                "a time (ADR-030)."
+                "a time."
             )
         if self.verified_hostname is None:
             raise ZoneScopeError(
                 f"{method} {self._public(path)} attempted before verify_zone(). The zone "
-                "identity must be confirmed before any write (docs/08 §6, docs/10 §3)."
+                "identity must be confirmed before any write."
             )
         if path.startswith("/zones/") and not path.startswith(f"/zones/{self.zone_id}"):
             raise ZoneScopeError(
@@ -215,7 +215,7 @@ class Client:
         if self.read_only and method in WRITE_METHODS:
             raise ReadOnlyError(
                 f"{method} {self._public(path)} attempted through a read-only client. The audit "
-                "reports state; it does not converge it (docs/09 §3.4)."
+                "reports state; it does not converge it."
             )
         self._assert_scoped(method, path)
         self.calls.append((method, path))

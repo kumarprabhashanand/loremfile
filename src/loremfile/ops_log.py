@@ -26,7 +26,7 @@ from pathlib import Path
 #: above "One row per day", because the old `append` kept whatever header it found.
 HEADER = (
     "# ops-log\n\n"
-    "One row per **day**, written by `health.yml` in a weekly commit (docs/09 §3.3): each\n"
+    "One row per **day**, written by `health.yml` in a weekly commit: each\n"
     "run backfills the days in its report, so the series survives the API's 90-day\n"
     "retention window. Counts are per day, not month-to-date, because a cumulative\n"
     "counter cannot express a rate. This header is regenerated on every write.\n\n"

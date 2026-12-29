@@ -203,7 +203,7 @@ def audit_custom_rules(client: Client, report: AuditReport) -> None:
             report.add(
                 f"{CUSTOM_PHASE}:{name}",
                 WARNING,
-                "not ours: never deleted; port it into infra/ if it should stay (docs/11 §7.4)",
+                "not ours: never deleted; port it into infra/ if it should stay",
             )
     for want in desired:
         resource = f"{CUSTOM_PHASE}:{want['ref']}"

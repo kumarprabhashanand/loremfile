@@ -124,7 +124,7 @@ def test_the_phase_is_outside_adr_008() -> None:
 
 def test_a_put_of_the_entry_point_is_refused_before_it_is_sent() -> None:
     zone = verified(NO_ENTRY)
-    with pytest.raises(PhaseWriteRefused, match="ADR-030"):
+    with pytest.raises(PhaseWriteRefused, match="one at a time"):
         zone.put(ENTRY, {"rules": committed()})
     assert zone.writes == []
     # Negative control: the same client still PUTs a phase ADR-008 owns.

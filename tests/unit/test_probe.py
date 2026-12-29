@@ -470,7 +470,7 @@ def test_the_404_check_fires_if_caching_stops(monkeypatch: pytest.MonkeyPatch) -
         probe.check_404s_are_cached()
     message = str(failure.value)
     assert "no longer served from cache" in message
-    assert "RISK-22" in message
+    assert "the rate limit is the only bound" in message
 
 
 def test_the_404_check_carries_its_evidence(monkeypatch: pytest.MonkeyPatch) -> None:

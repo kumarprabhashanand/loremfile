@@ -180,7 +180,7 @@ def publish(
         _gh(["release", "delete-asset", archive.tag, name, "--repo", repository, "--yes"])
     notes = work / "notes.md"
     notes.write_text(
-        f"{archive.notes.rstrip()}\n\nRedacted `{path}` on {today} (docs/11 §7.8).\n",
+        f"{archive.notes.rstrip()}\n\nRedacted `{path}` on {today}.\n",
         encoding="utf-8",
     )
     _gh(["release", "edit", archive.tag, "--repo", repository, "--notes-file", str(notes)])
@@ -218,8 +218,7 @@ def redact(
     entry = manifest.by_path.get(path)
     if entry is None or entry.get("status") != "removed":
         report.problems.append(
-            f"{path} is not a tombstone in manifest.json; "
-            "redact only after the takedown (docs/11 §7.8)"
+            f"{path} is not a tombstone in manifest.json; redact only after the takedown"
         )
         return report
     for view in releases(repository):
@@ -233,7 +232,7 @@ def redact(
             report.problems.append(
                 f"{archive.tag} is an immutable release, so its assets cannot be replaced. "
                 f"Removing {path} would mean deleting the whole release, losing the restore "
-                "archive for every other fixture in it, and never reusing the tag name (ADR-031)."
+                "archive for every other fixture in it, and never reusing the tag name."
             )
             continue
         report.changed.append(archive.tag)

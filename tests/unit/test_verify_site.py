@@ -194,7 +194,7 @@ def test_a_legal_page_reached_with_a_trailing_slash_must_still_be_noindex(
 def test_a_missing_slash_rewrite_is_reported(site: Path, edge: Edge) -> None:
     del edge.bodies["/pdf/"]
     assert any(
-        path == "/pdf/" and "ADR-032" in detail
+        path == "/pdf/" and "rewrite" in detail
         for path, _, detail in failures(verify_live.site_findings(site))
     )
 

@@ -344,7 +344,7 @@ def test_a_refused_replacement_fails_and_says_how_to_lift_the_lock(
     assert bucket.uploads == ["pdf/a.pdf"], "the other write still happens"
     (error,) = report["errors"]
     assert "png/b.png" in error
-    assert "docs/11 §7.8" in error
+    assert "lift the prefix's lock rule first" in error
     assert world["purged"] == [[f"https://{config.SITE_HOST}/pdf/a.pdf"]]
     statuses = {item["path"]: item["status"] for item in report["items"]}
     assert statuses == {"pdf/a.pdf": "written", "png/b.png": "refused"}
