@@ -194,7 +194,6 @@ Disallow: /legal/privacy
 Sitemap: https://loremfile.dev/sitemap.xml
 """
 HEADING = re.compile(r"#{1,6} ")
-#: (key, title, description, kind, source). `section` sources name a heading prefix.
 DOCS = (
     (
         "docs/getting-started",
@@ -265,8 +264,8 @@ DOCS = (
         "Security policy",
         "How to report a vulnerability in loremfile.dev through GitHub private reporting or "
         "email, the 7-day acknowledgement, no bounty, and what is in scope.",
-        "section",
-        "## 7. Disclosure policy",
+        "content",
+        "pages/security-policy.md",
     ),
 )
 #: (key, heading in docs/13, description). The quoted text is published verbatim.
@@ -1219,12 +1218,10 @@ def doc_pages(root: Path) -> list[Page]:
                 statement = section(root / "docs" / "13-legal-and-policy.md", "## 9. Accessibility")
                 text = f"{text.rstrip()}\n\n## Accessibility\n\n{statement}"
             body = markdown.render(text)
-        elif kind == "repository":
+        else:
             body = markdown.render(
                 markdown.strip_title((root / source).read_text("utf-8"))[1], source=source
             )
-        else:
-            body = markdown.render(section(root / "docs" / "10-security.md", source))
         context: dict[str, Any] = {"body": trusted(body)}
         if key == "docs/mcp":
             context["connect"] = connect_block(2)
