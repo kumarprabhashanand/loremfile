@@ -56,16 +56,16 @@
     "sha256": "3b24618877d48de764a5454a36fd6a169f4fd6f2cca372997f507e2a3012ace8"
   },
   "compat/gif": {
-    "date": "2026-12-02",
-    "sha256": "00d11c269214bfb04257997fa0c859753b8acc9486c99885feb4cff278424427"
+    "date": "2026-12-29",
+    "sha256": "68381109d924de979c888624423a983f0e7ca01aafd5035ff9af2ad4d6c03562"
   },
   "compat/gz": {
     "date": "2026-12-02",
     "sha256": "4ea6a2f40d109c67b5bc0430674127c397ff89bdb0684b43c608caea77e78433"
   },
   "compat/jpg": {
-    "date": "2026-12-02",
-    "sha256": "4c45c9d2fe41f9fadcc51ded56f331a1414286e8150b9452deaa797aead990c5"
+    "date": "2026-12-29",
+    "sha256": "80336a0f0556b135cf2bc074b44c8c49619f732d7df82dbba7d88504e5bc93d9"
   },
   "compat/json": {
     "date": "2026-12-02",
@@ -76,8 +76,8 @@
     "sha256": "b92ea8a67f9ddffc9be4cf2672a61219408b4bb48fd73760c7113c5514ef4d3d"
   },
   "compat/png": {
-    "date": "2026-12-02",
-    "sha256": "58a27498e8f3efccbebf3460cc0e4f3e2f91074471b67ea0ad9e6ac22cb47f82"
+    "date": "2026-12-29",
+    "sha256": "017335b8f9892b1a52491215b7da967fcffed188078acf4f680ff28735eba507"
   },
   "compat/tar": {
     "date": "2026-12-02",
@@ -112,8 +112,8 @@
     "sha256": "279462433bc7db0ba850a3ed262508d7a97549dc5175754acd40879c0022bf65"
   },
   "docs/contributing": {
-    "date": "2026-12-02",
-    "sha256": "4cfebb4757640e7c73e43b7d948833de15efa5072ce670cb2cbc61e01c609ed9"
+    "date": "2026-12-29",
+    "sha256": "6f311ea96680453449c2ecfd5dba1143a9220d988c27fe10d2894d6702ff77c2"
   },
   "docs/faq": {
     "date": "2026-11-13",
@@ -124,16 +124,16 @@
     "sha256": "6eefe5e24eedb4354b5ddab2613af4c3e2f736ba70a1acf9cd80454bfea4bc4a"
   },
   "docs/http-contract": {
-    "date": "2026-11-13",
-    "sha256": "c57cefc9e2ccf9da337fca9954c74206dd2b3c1da336e79215fb08b3d596c77a"
+    "date": "2026-12-29",
+    "sha256": "6870bc3d24394c51ddf46380d2bc891f817f310fbf568e9fee42baf8280b8f4a"
   },
   "docs/languages": {
     "date": "2026-11-13",
     "sha256": "e0357476c543216494c58e75c70d6537688768418e38b80ab2db7f7644e36788"
   },
   "docs/manifest": {
-    "date": "2026-12-19",
-    "sha256": "35dc4a05bebfe9c741d5fc6c42a10d6080ca130ead9b4715d0a40680c2fc832d"
+    "date": "2026-12-29",
+    "sha256": "c44df383c7cc4639c33571be61d0850817b9e626425ef0b9956032d9950b94b6"
   },
   "docs/mcp": {
     "date": "2026-12-19",
