@@ -15,8 +15,8 @@ No ads, no accounts, no rate-limit surprises, no attribution required. Open CORS
 support, one-year immutable caching, and a machine-readable
 [`manifest.json`](https://loremfile.dev/manifest.json) with SHA-256 hashes for every file.
 
-The specification lives in [`docs/`](docs/). What is live, with each file's size and hash,
-is the [manifest](https://loremfile.dev/manifest.json).
+The HTTP contract, the manifest format and the legal texts are in [`docs/`](docs/). What is
+live, with each file's size and hash, is the [manifest](https://loremfile.dev/manifest.json).
 
 ## Canonical host
 
@@ -124,7 +124,7 @@ No third-party media is redistributed: everything is generated.
 
 | Path | What |
 |---|---|
-| [`docs/`](docs/) | The full specification, 00–19. Start with [`docs/README.md`](docs/README.md). |
+| [`docs/`](docs/) | The HTTP contract, the manifest and discovery files, and the legal and policy texts. |
 | `catalog/` | Declarative fixture definitions, one YAML per format. |
 | `src/loremfile/` | Generators, validators, site builder, uploader, infrastructure code. |
 | `infra/` | Cloudflare desired state, applied by workflow. |
