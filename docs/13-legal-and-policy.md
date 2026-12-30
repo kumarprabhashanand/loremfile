@@ -99,22 +99,7 @@ Why CC0 for fixtures: users must be able to embed, redistribute, modify and comm
 >
 > hello@loremfile.dev · https://github.com/kumarprabhashanand/loremfile
 
-**What changed, and why (2026-09-16).** The earlier text promised to keep every URL working "indefinitely" and carried no liability clause. A free, non-commercial service run by a private individual should promise what it can keep: the bytes at a published path do not change, a file may be withdrawn in rare cases, and the service may be discontinued with notice where that is possible. The liability clause is the standard German split — unlimited for intent, gross negligence and mandatory statutory liability; for slight negligence only essential contractual obligations, capped at the foreseeable typical damage. No jurisdiction or choice-of-law clause is claimed.
-
-**What changed, and why (2026-10-14).** The clauses are h2 sections in the order a reader asks: the licence first, the administrative facts last, and the labels without trailing stops ("No warranty" became "Warranty"). **No liability and no guarantee, as far as the law allows (owner, standing instruction, 2026-10-14).** The project may close if adoption stays flat, so the terms promise no continuity. The stability sentence therefore sits inside Warranty, after the disclaimer, and disclaims itself: it describes how the service is operated, consistent with the format pages, ADR-005, the agent skill and `llms.txt`, and creates no entitlement. Do not give it its own clause or heading: a separate undertaking next to a general disclaimer is an ambiguity § 305c Abs. 2 BGB resolves against the user of the terms (a "Stable URLs" clause was tried and reversed the same day). Discontinuation promises no notice: "with or without notice" replaced "where reasonably possible we announce it in advance", a conditional promise; the CC0 and mirror sentence follows as the factual mitigation. For the same reason the Changes clause promises no announcement: "The version in force is the one published here, with the date shown" replaced "Material changes are announced on the site and in the repository"; the page's date does the work. The licence page and the privacy notice got the same headings. One plain sentence now precedes the liability clause, whose operative wording is unchanged apart from two em dashes turned into commas. The rate sentence states the rule in `infra/rulesets/http_ratelimit.json` (300 requests within 10 seconds per IP address and Cloudflare data centre, then 10 seconds blocked) instead of approximating it as 30 per second. Each of the three pages shows the date of the last commit that changed its published text (`build.legal_dates`). For a page unchanged since the repository was recreated on 2026-09-21, that is the earliest date the history can show, not when the text was written, and it is no claim about authorship. **The modification clause has no consent fiction, deliberately.** A sentence deeming continued use to be acceptance of changed terms was considered and rejected: the BGH (27 April 2021, XI ZR 26/20) holds standard-terms clauses that deem a consumer's consent to changes invalid under § 307 BGB, and the Kammergericht (27 March 2024, 26 MK 1/21) holds that continued use is not implied consent. An invalid clause is worse than none, since § 306 BGB substitutes statutory law. **The terms only disclaim.** Operational practice, such as how often hashes are checked against production, is described on `/status` and in the FAQ, which bind nothing; written into the terms it would become a contractual promise.
-
-**Research note, unresolved: § 521 BGB as the footing (2026-10-14). For a lawyer; nothing here is legal advice.** The question was whether the service's gratuitous nature is a better footing than the liability clause's essential-obligation structure, which concedes liability for slight negligence. No earlier note in `13`, `16` or `18` considered § 521 or gift law; the 2026-09-16 note only calls the clause the standard German split.
-
-- [§ 521 BGB](https://lexetius.com/BGB/521,2): a donor is liable only for intent and gross negligence.
-- BGH, 20 November 1984, IVa ZR 104/83, BGHZ 93, 23 ([full text](https://servat.unibe.ch/dfr/bz093023.html)): the privilege extends to concurrent tort claims where the duty concerns the subject of the gift, not to unrelated protective duties.
-- Free open source software is treated as a gift under §§ 516 ff., so § 521 applies, in the prevailing literature view, not settled by the BGH ([Uni Bremen lecture](https://oncourse.uni-bremen.de/pluginfile.php/4642/mod_label/intro/k07_e02.pdf), [Prototype Fund guide](https://kb.prototypefund.de/books/rechtliche-grundlagen/page/verantwortung-fur-software-und-inhalte/export/pdf), [ferner-alsdorf](https://www.ferner-alsdorf.de/softwarerecht-zur-haftung-bei-open-source-software/)).
-- [§ 516a BGB](https://www.gesetze-im-internet.de/bgb/__516a.html), in force since 2022, governs a business's gift of digital products against personal data; it does not apply here, but it shows the statute knows gifts of digital products.
-- Unresolved: whether free downloads are a gift contract at all, or a favour without a contract, where only tort applies. No decision was found.
-- [§ 309 Nr. 7 BGB](https://www.gesetze-im-internet.de/bgb/__309.html) voids standard-terms limits on liability for negligent injury to life, body or health, and for gross negligence.
-
-**Conclusion: the present clause stands, because it holds under either characterisation.** A statutory privilege applies by operation of law if the characterisation holds, so invoking § 521 in the terms gains nothing; relying on it loses the fallback, because a clause cut to intent and gross negligence would breach § 309 Nr. 7 a if a court found no gift, and fall away entirely under § 306. The predicate is preserved without invoking it: the terms state that the service is free of charge and non-commercial.
-
-**2026-11-24.** The data-loss sentence is expressly subject to the preceding liability paragraph and the unlimited-liability carve-outs. The governing-law clause preserves mandatory consumer protections. The reach of the data-loss exclusion, contract formation, the typical-damage ceiling and the effect of the new product-liability rules remain questions for counsel. [BGB § 276(3)](https://www.gesetze-im-internet.de/bgb/__276.html), [BGB § 309 No. 7](https://www.gesetze-im-internet.de/bgb/__309.html), [BGB § 306](https://www.gesetze-im-internet.de/bgb/__306.html), [Rome I Article 6](https://eur-lex.europa.eu/eli/reg/2008/593/oj/eng).
+**Page dates.** Each of the three pages shows the date of the last commit that changed its published text (`build.legal_dates`).
 
 ## 3. Privacy notice (`/legal/privacy`) — full text
 
@@ -212,7 +197,7 @@ Why CC0 for fixtures: users must be able to embed, redistribute, modify and comm
 > This notice lives in the project's public repository; its version history is
 > the changelog.
 
-**Placeholders (ADR-028).** The contact address is **hello@loremfile.dev** (Q-07). The notice
+**Placeholders.** The contact address is **hello@loremfile.dev**. The notice
 names no person: the controller is the operator named in the Impressum (§3b), whose values are
 filled in at deploy from production secrets.
 
@@ -228,35 +213,27 @@ filled in at deploy from production secrets.
 >
 > Kontakt: hello@loremfile.dev
 
-**Legal basis (ADR-028).** loremfile.dev is not *geschäftsmäßig* under § 5 DDG, so the Impressum
-follows § 18 Abs. 1 MStV: name, a serviceable address, and hello@loremfile.dev. No telephone
-number. Any payment, advertising, sponsorship or affiliate link reopens that decision, and a
-second contact channel must be added **before** such a change ships.
-
-**Research note, unresolved: the Impressum's statutory citation (2026-11-06). For a lawyer; nothing here is legal advice.** The imprint cites § 18 Abs. 1 MStV and nothing else. § 5 DDG is the provision normally cited for an organised digital service, and loremfile.dev is a sustained, versioned service with clients on two registries, a changelog and a status page. Whether "geschäftsmäßig" is met with no revenue is the open part. § 18 Abs. 2 MStV's Verantwortlicher is deliberately not engaged, because a fixture catalogue is not a journalistic-editorial offering. This is the question behind the Legal basis paragraph above, which stays as it is: no conclusion is drawn, and the Impressum and its citation do not change on an engineer's reading of a statute.
-
 **The values are never committed.** They exist only as three separate plain secrets in the GitHub
 `production` environment — `IMPRINT_NAME`, `IMPRINT_STREET`, `IMPRINT_POSTAL_CITY` — never as a
 JSON blob, because GitHub warns structured data "can cause secret redaction within logs to fail".
-`AGENTS.md` rule 5 forbids writing them anywhere, for any reason. Rendering lands with M4.1:
+`AGENTS.md` rule 5 forbids writing them anywhere, for any reason. Rendering:
 
 1. Committed templates hold `%%IMPRINT_NAME%%`, `%%IMPRINT_STREET%%` and `%%IMPRINT_POSTAL_CITY%%`
    only. `/legal/imprint` and `/legal/privacy` are filled in **only** in jobs using the
    `production` environment — `deploy.yml` and `health.yml`'s integrity rebuild. Pull-request CI
    renders the placeholders.
-2. **The deploy hard-fails if any `IMPRINT_*` secret is missing or empty** — a blank Impressum
-   breaches § 18 MStV — and asserts that the uploaded pages contain no `%%IMPRINT_` marker.
+2. **The deploy hard-fails if any `IMPRINT_*` secret is missing or empty** and asserts that
+   the uploaded pages contain no `%%IMPRINT_` marker.
 3. **Never print a rendered legal page, never upload one as an artifact, never `set -x` in those
    steps.** GitHub: "automatic redaction is not guaranteed". **If a value ever reaches a log,
    delete the log and open an incident** — an address cannot be rotated.
 4. **Proof the values never entered git, without printing them:** production jobs pass each
    secret via `env` and run `git grep -qF -- "$VAR"` for it; it must find nothing.
-5. Links labelled "Impressum" and "Privacy" in the header **and** footer of every page (`07` §2).
+5. Links labelled "Impressum" and "Privacy" in the header **and** footer of every page.
 
 **Keeping the pages out of search and AI crawlers** — `X-Robots-Tag: noindex, nofollow,
 nosnippet` and the matching meta tag, robots.txt groups for verified AI tokens, and exclusion from
-every sitemap, `llms` file, search index, JSON-LD and agent discovery file (`04` §6–§11,
-ADR-016 amendment).
+every sitemap, `llms` file, search index, JSON-LD and agent discovery file (`04` §6–§11).
 **The limit, stated plainly: these measures reduce reading; they cannot prevent it.** A page
 served to the public can be read by anyone who requests it, and RFC 9309 says of robots.txt that
 it is "not a form of access authorization".
@@ -276,66 +253,6 @@ index carry no value; and twelve twin paths answer 404. The values are read from
 Impressum and never printed: every finding is a label, a path or a status code. If the
 Impressum cannot be read, every comparison reports `unreadable` instead of passing.
 
-## 3a. Compliance posture
-
-**Processor agreement.** Cloudflare Customer Data Processing Addendum, **version 6.4,
-effective 2026-04-03** (https://www.cloudflare.com/dpa). It forms part of the Self-Serve
-Subscription Agreement, states that "the Customer is the Controller … and Cloudflare is a
-Processor", and requires affirmative acceptance by someone with authority to bind the
-customer.
-
-**Acceptance (M0.6, recorded 2026-09-08).** The DPA is in force for this account: it
-forms part of the Self-Serve Subscription Agreement, which was accepted when the
-Cloudflare account was created, and its own opening clause is what makes that so for
-self-serve customers. There is no separate DPA click and Cloudflare exposes no
-per-account acceptance record through its API, so what this section cites is the version
-in force — **v6.4, effective 2026-04-03** — rather than an acceptance artefact. Cloudflare
-publishes DPA revisions that supersede earlier ones, so the current version is the one
-that governs, and §8's annual review re-reads it.
-
-No acceptance date is published here. Art. 28 requires a processor contract to exist and
-Art. 30(1) lists what the record must contain; neither asks for a date, and the account's
-creation date is personal operational metadata that would sit in a public repository for
-no compliance benefit. If a supervisory authority ever asks, the date is retrievable from
-`GET /accounts/{account_id}` (`created_on`) and Cloudflare support can confirm the
-agreement independently.
-
-(Verified 2026-09-07: version, effective date, controller/processor roles, transfer
-clauses and the acceptance warranty read from the DPA text itself.)
-
-**Record of processing activities (GDPR Art. 30(1)).** This is the whole record; there is
-nothing else.
-
-| # | Art. 30(1) item | Entry |
-|---|---|---|
-| 1 | Controller and contact details | The operator named in the Impressum — values held only as production environment secrets, never in this record (ADR-028); hello@loremfile.dev |
-| 2 | Joint controller, DPO, EU/UK representative | None. No DPO required (no large-scale or special-category processing, no systematic monitoring); Art. 27 representative not appointed — see §8 |
-| 3 | Processing activity | Delivery of a public, read-only static file service (loremfile.dev), and the contact mailbox |
-| 4 | Purposes | Serve the requested file; keep the service available; detect and mitigate abuse; answer correspondence and legal notices |
-| 5 | Categories of data subject | Visitors and automated clients of loremfile.dev; people who email us or open a GitHub issue |
-| 6 | Categories of personal data | IP address; request metadata (timestamp, URL, method, status, bytes, user agent, referrer, TLS/protocol, derived country); email address and message content. No special categories (Art. 9), no criminal-offence data (Art. 10), no data about children sought or knowingly processed |
-| 7 | Categories of recipient | Cloudflare, Inc. — processor (CDN, R2 storage, DNS, WAF, Email Routing) and its sub-processors per its published list; GitHub, Inc. — issues and pull requests the person chooses to open, public by design |
-| 8 | Third-country transfers | United States and Cloudflare's global network. Safeguard: EU SCCs Module Two with the UK Addendum and Swiss modifications (Cloudflare Customer DPA §6); the EU-U.S. DPF, its UK extension and the Swiss-U.S. DPF apply additionally where Cloudflare's certification covers a transfer |
-| 9 | Erasure time limits | Operator: **no server logs are kept at all**. Email: 24 months after the last message. Legal-notice records: 6 years after resolution. Cloudflare-side edge logs: Cloudflare's own retention policy — the operator has no access to raw logs and stores none |
-| 10 | Security measures (Art. 32) | No origin server and no public write path; TLS-only with HSTS; R2 bucket locks make published objects undeletable and unoverwritable; credentials exist only in the GitHub `production` environment and never on a personal machine (`10` §2); hardware-key 2FA on the Cloudflare and GitHub accounts; least-privilege scoped API tokens with expiry dates and quarterly rotation (`11` §7.3); daily automated integrity and health checks; the published files themselves contain no personal data (§5) |
-
-**Retention schedule.**
-
-| Data | Held by | Retention |
-|---|---|---|
-| IP address and request metadata | Cloudflare (processor) | Cloudflare's own retention policy; the operator neither receives nor stores raw logs |
-| Aggregated analytics (counts, bandwidth, hit ratio, countries, referrers, top paths) | Cloudflare dashboard, read by the operator; the repository records only R2 operation counts (Class A, Class B, missing-key GETs) | Aggregated, not personal data; the ops-log line is kept indefinitely |
-| Email correspondence | The owner's mailbox, via Cloudflare Email Routing | Deleted no later than 24 months after the last message in the thread |
-| Legal notices, takedown and law-enforcement requests | Private GitHub security advisory draft plus the mailbox | 6 years after the request is resolved |
-| GitHub issues and pull requests | GitHub, public | Public and permanent by design; created voluntarily by the person |
-| Published fixtures | R2 bucket | Permanent by design; synthetic, and §5 forbids content identifying a real person |
-
-**Transfer mechanism, in one line.** EU SCCs Module Two (with the UK Addendum and the Swiss
-modifications), supplied by the Cloudflare Customer DPA, with no separate paperwork on our side;
-the DPF applies additionally where Cloudflare's certification covers a transfer.
-
-**Handling a request.** Runbook `11` §7.10.
-
 ## 4. Acceptable use for the project itself
 
 The maintainers will not: add tracking, add ads, sell or paywall access, host anything on behalf of third parties, or use the domain for email marketing.
@@ -344,7 +261,7 @@ The maintainers will not: add tracking, add ads, sell or paywall access, host an
 
 **Allowed**: synthetic documents, media, data, archives, fonts, text, byte patterns, malformed/truncated/mismatched variants, bounded stress cases (deep nesting, many entries, large dimensions with low entropy) with documented resource needs.
 
-**Forbidden on loremfile.dev** (a separate domain may host some of these in Phase 4 after its own review):
+**Forbidden on loremfile.dev** (a separate domain may host some of these after its own review):
 - Malware test strings (EICAR), real malware, exploit proofs-of-concept, files crafted to crash specific software versions.
 - Executables of any kind (PE, ELF, Mach-O, scripts marked executable, `.jar` with classes, macros in Office files, `.lnk`, `.scr`, `.msi`, `.apk`, `.dmg`).
 - Decompression bombs (ratio > 1000:1) except the documented ZIP64 entry-count case.
@@ -362,34 +279,10 @@ The maintainers will not: add tracking, add ads, sell or paywall access, host an
 
 ## 7. Takedown and abuse handling
 
-- Requests arrive via `hello@`/`security@` or GitHub issues. The project hosts no user content, so DMCA-style notices should be rare; if one arrives, verify it identifies a specific URL and a plausible right, then follow runbook §7.8, which removes the object from R2, from every GitHub Release asset, and removes the generator parameters (and generator code if it embodies the content) so the bytes cannot be trivially regenerated. Respond within 7 days.
+- Requests arrive via `hello@`/`security@` or GitHub issues. The project hosts no user content, so DMCA-style notices should be rare; if one arrives, verify it identifies a specific URL and a plausible right, then remove the object from R2, from every GitHub Release asset, and remove the generator parameters (and generator code if it embodies the content) so the bytes cannot be trivially regenerated. Respond within 7 days.
 - Abuse reports about third parties hotlinking fixtures: the fixtures are inert; no action unless a court order or Cloudflare requires it.
-- Law-enforcement requests: forward to Cloudflare's processes as appropriate. The project has no accounts and keeps no server logs, so it holds nothing to disclose; Cloudflare holds the edge request logs as our processor (§3a).
-- Data-subject requests (access, erasure, objection) follow runbook §7.10, not this procedure.
-
-## 8. Jurisdiction, export and country-specific posture
-
-The service is content-neutral, hosts synthetic files, and uses no cryptographic
-export-controlled software beyond standard TLS. If a jurisdiction blocks Cloudflare or
-`.dev`, nothing can be done at this budget.
-
-**Why most regimes do not reach this service.** loremfile.dev is non-commercial, takes no accounts, accepts no uploads, serves only self-generated CC0 content, retains no logs and runs no tracking. Those facts place it outside nearly every regime that turns on commercial activity, data volume or intermediary status. A regime reaches it only through the operator's establishment in Germany or through pure targeting, and the service targets no country.
-
-The project's own assessment of the regimes that could reach a free, non-commercial,
-globally reachable file service — not legal advice, reviewed annually and whenever the
-service changes character (for example if it ever charges money or adds accounts):
-
-| Regime | In scope? | Posture |
-|---|---|---|
-| **EU GDPR / UK GDPR** | Yes, in principle — visitors in the EU/UK and their IP addresses | Notice in §3, Art. 30 record and DPA in §3a, legal basis Art. 6(1)(f), rights procedure in `11` §7.10. No establishment in the EU or UK. **Art. 27 representative not appointed**: no special-category data, no behavioural monitoring for profiling, no server logs retained, and the only processing is delivery metadata handled by the processor. Revisit if the service becomes commercial or adds any tracking |
-| **Switzerland, revised FADP** (in force 1 September 2023) | Possibly, extraterritorially (Art. 3) | Same posture as the GDPR row. No Art. 14 representative: its conditions are cumulative, and the processing is not high-risk ([FADP](https://www.fedlex.admin.ch/eli/cc/2022/491/en)). Revisit if the service becomes commercial or adds any tracking |
-| **CCPA / CPRA (California)** | No | The operator is not a "business" under Cal. Civ. Code §1798.140(d): it is not operated for profit and is below all three thresholds — annual gross revenue over USD 25 M (as adjusted for inflation); buying, selling or sharing the personal information of 100,000+ consumers or households; or 50 % or more of revenue from selling or sharing personal information. Nothing is sold or shared, so no "Do Not Sell or Share" link is required |
-| **India DPDP Act 2023** | Possibly, extraterritorially (processing connected with offering services to data principals in India) | Only delivery metadata, handled by the processor; no server logs retained; no advertising, no profiling. Data-principal requests are handled by the same procedure as GDPR requests (`11` §7.10). Reassess as the DPDP Rules' obligations come fully into force |
-| **Brazil LGPD** | Possibly, extraterritorially | Same posture as GDPR: legitimate-interests basis (Art. 7 IX), no logs retained, same rights procedure and the same contact address |
-| **Canada PIPEDA** | No | PIPEDA governs personal information collected in the course of **commercial activity**; this service is free, sells nothing and carries no advertising |
-| **China PIPL** | Possibly, extraterritorially | The service is not targeted at, marketed in, or localised for China, does no profiling, and no local representative is filed. Revisit only if that changes |
-| **EU Digital Services Act** (Regulation (EU) 2022/2065) | No | The DSA applies to intermediary services (Art. 2(1)), each defined by information provided by a recipient of the service (Art. 3(g)); hosting is the storage of information provided by, and at the request of, a recipient (Art. 3(g)(iii)). The service accepts no uploads and serves only its own files, so it is no intermediary service, online platform or search engine ([DSA](https://eur-lex.europa.eu/eli/reg/2022/2065/oj)). Revisit if it ever accepts uploads or other recipient-provided content |
-| **European Accessibility Act** (Directive (EU) 2019/882, applicable since 28 June 2025) | Not as a covered service | The site is not e-commerce, banking, transport, telecoms, e-books or any other Annex I service, and is in any case provided by a micro-enterprise (fewer than 10 people, turnover ≤ EUR 2 M), which Art. 4(5) exempts from the service obligations. WCAG 2.1 AA remains the target regardless (§9) |
+- Law-enforcement requests: forward to Cloudflare's processes as appropriate. The project has no accounts and keeps no server logs, so it holds nothing to disclose; Cloudflare holds the edge request logs as our processor.
+- Data-subject requests (access, erasure, objection) are answered as the privacy notice's **Your rights** section describes.
 
 ## 9. Accessibility statement (`/docs/faq#accessibility`)
 
@@ -397,6 +290,6 @@ The site targets WCAG 2.1 AA; report issues on GitHub.
 
 ## 10. Governance
 
-- Ownership: the domain, Cloudflare account and GitHub repository belong to the owner (Q-01). The maintainer role may be delegated; the credentials never leave the owner's control.
+- Ownership: the domain, Cloudflare account and GitHub repository belong to the owner. The maintainer role may be delegated; the credentials never leave the owner's control.
 - Contributions: by opening a PR, contributors agree that generator code is MIT and any resulting fixtures are CC0 (`CONTRIBUTING.md` says so; no CLA process).
 - Succession: if the owner stops maintaining, the repository and documentation allow anyone to run a mirror; the domain may be transferred to a maintainer by the owner's choice.

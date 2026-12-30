@@ -53,8 +53,8 @@ def repo(tmp_path: Path) -> Path:
     assert "> ## Sharing\n" in text, "the privacy section this fixture edits"
     text = text.replace("> ## Sharing\n", "> ## Sharing data\n", 1)
     commit(root, text, "2026-02-01T10:00:00+00:00")
-    assert "**What changed, and why (2026-10-14).**" in text, "the note outside every quote"
-    text = text.replace("**What changed, and why (2026-10-14).**", "**What changed (2026-10-14).**")
+    assert "**Page dates.**" in text, "the note outside every quote"
+    text = text.replace("**Page dates.**", "**Page date.**")
     commit(root, text, "2026-03-01T10:00:00+00:00")
     return root
 
