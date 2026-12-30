@@ -209,7 +209,7 @@ def test_the_files_that_still_drifted_are_marked_expected_drift_and_the_others_a
     """Only CI's runs can say; the evidence is the two runs above, and libvpx has no knob."""
     marked = {p for p in PATHS if CATALOG.by_path[p].expected_drift}
     assert marked == {*LIBVPX_DRIFT, *X264_DRIFT}
-    assert all("RISK-21" in CATALOG.by_path[p].expected_drift for p in marked)
+    assert all("SIMD" in CATALOG.by_path[p].expected_drift for p in marked)
     reproduced = set(PATHS) - marked
     assert reproduced >= {"mp4/4k-5s.mp4", ROTATED, "webm/720p-5s-vp8.webm"}
 

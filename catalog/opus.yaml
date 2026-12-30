@@ -10,9 +10,9 @@ related: [ogg, mp3, m4a]
 fixtures:
   - name: 30s.opus
     expected_drift: >-
-      Not byte-reproducible off the CI reference fleet: libvpx/libopus/libx264 choos
-      e SIMD kernels from the CPU features they find and no ffmpeg flag reache
-      s that choice (docs/06 section 4, RISK-21).
+      Not byte-reproducible off the CI reference fleet: libvpx/libopus/libx264 choose
+      SIMD kernels from the CPU features they find and no ffmpeg flag reaches
+      that choice.
     phase: 1
     generator: media_audio.encoded
     params: { codec: opus, duration: 30, bitrate: 96k }
@@ -22,9 +22,9 @@ fixtures:
     size_class: free
   - name: cbr-32k-30s.opus
     expected_drift: >-
-      Not byte-reproducible off the CI reference fleet: libvpx/libopus/libx264 choos
-      e SIMD kernels from the CPU features they find and no ffmpeg flag reache
-      s that choice (docs/06 section 4, RISK-21).
+      Not byte-reproducible off the CI reference fleet: libvpx/libopus/libx264 choose
+      SIMD kernels from the CPU features they find and no ffmpeg flag reaches
+      that choice.
     phase: 2
     generator: media_audio.encoded
     params: { codec: opus, duration: 30, bitrate: 32k, constant: true }

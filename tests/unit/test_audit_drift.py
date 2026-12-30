@@ -79,10 +79,15 @@ def test_the_marked_paths_are_exactly_the_ones_m36_found() -> None:
 
 
 def test_every_marker_explains_itself() -> None:
+    prefix = "Not byte-reproducible off the CI reference fleet: "
     for fixture in Catalog.load().fixtures():
         if fixture.expected_drift:
-            assert "docs/06" in fixture.expected_drift or "RISK-21" in fixture.expected_drift, (
-                f"{fixture.path}: expected_drift must point at the reason"
+            reason = fixture.expected_drift.removeprefix(prefix)
+            assert fixture.expected_drift.startswith(prefix), (
+                f"{fixture.path}: expected_drift must start {prefix!r}"
+            )
+            assert reason.endswith(".") and reason[:-1].strip(), (
+                f"{fixture.path}: expected_drift must give a reason ending with a full stop"
             )
 
 
