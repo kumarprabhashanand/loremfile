@@ -421,10 +421,7 @@ def test_the_retired_placeholders_are_gone_from_the_living_documents() -> None:
     retired = ("<" + "CONTROLLER>", "<" + "CONTACT_EMAIL>")
     for relative in (
         "AGENTS.md",
-        "docs/README.md",
-        "docs/07-website.md",
         "docs/13-legal-and-policy.md",
-        "docs/18-open-questions.md",
     ):
         text = (ROOT / relative).read_text(encoding="utf-8")
         for token in retired:

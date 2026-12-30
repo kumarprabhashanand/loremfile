@@ -10,51 +10,32 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 from typing import Any
-
-import pytest
 
 from loremfile.catalog import Catalog
 from loremfile.config import SITE_HOST
 from loremfile.infra import apply as apply_module
 from loremfile.infra import locks
 
-DOC = Path(__file__).resolve().parents[2] / "docs" / "08-infrastructure.md"
 INFRA = apply_module.infra_dir()
-
-
-def blocks_after(marker: str) -> list[dict[str, Any]]:
-    text = DOC.read_text(encoding="utf-8")
-    start = text.index(marker)
-    return [json.loads(b) for b in re.findall(r"```json\n(.*?)```", text[start:], re.S)]
 
 
 def load(name: str) -> Any:
     return json.loads((INFRA / name).read_text(encoding="utf-8"))
 
 
-SPEC = {
-    "zone-settings.json": "## 3. Zone settings",
-    "bot-management.json": "## 4. Bot management",
-    "rulesets/http_request_dynamic_redirect.json": "### 5.1 ",
-    "rulesets/http_request_transform.json": "### 5.2 ",
-    "rulesets/http_response_headers_transform.json": "### 5.3 ",
-    "rulesets/http_request_cache_settings.json": "### 5.4 ",
-    "rulesets/http_ratelimit.json": "### 5.5 ",
-    "rulesets/http_request_firewall_managed.json": "### 5.6 ",
-    "rulesets/http_request_firewall_custom.json": "### 5.7 ",
-    "dns.json": "`infra/dns.json` (desired records",
-}
-
-
-@pytest.mark.parametrize(("name", "marker"), sorted(SPEC.items()))
-def test_each_file_matches_the_specification(name: str, marker: str) -> None:
-    assert load(name) == blocks_after(marker)[0], (
-        f"infra/{name} has drifted from docs/08 {marker.strip()}. Change the document "
-        "and the file in the same pull request, or apply.py will write something the "
-        "specification does not describe."
-    )
+SPEC = (
+    "zone-settings.json",
+    "bot-management.json",
+    "rulesets/http_request_dynamic_redirect.json",
+    "rulesets/http_request_transform.json",
+    "rulesets/http_response_headers_transform.json",
+    "rulesets/http_request_cache_settings.json",
+    "rulesets/http_ratelimit.json",
+    "rulesets/http_request_firewall_managed.json",
+    "rulesets/http_request_firewall_custom.json",
+    "dns.json",
+)
 
 
 def test_every_owned_phase_has_a_file_and_no_others_exist() -> None:

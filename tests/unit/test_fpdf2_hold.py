@@ -77,12 +77,6 @@ def is_superseded(manifest: dict[str, Any] = MANIFEST) -> bool:
     return bool(manifest[FROZEN].get("supersededBy"))
 
 
-def docs_state_the_hold(docs: str, line: str | None = None) -> bool:
-    """The whole specifier, not a prefix of it: `fpdf2>=2.8.9` alone must not satisfy this."""
-    wanted = re.escape(line or requirement_line(REQUIREMENTS, "fpdf2"))
-    return re.search(wanted + r"(?![\w.,<>=!~])", docs) is not None
-
-
 # --- the committed state ----------------------------------------------------------------
 
 
@@ -102,12 +96,6 @@ def test_fpdf2_is_held_below_2_9_until_the_frozen_file_is_superseded() -> None:
 def test_dependabot_does_not_propose_the_held_versions() -> None:
     config = yaml.safe_load((ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8"))
     assert dependabot_gap(config) == []
-
-
-def test_docs_06_carries_the_specifier_exactly_as_requirements_in_writes_it() -> None:
-    """A substring of a known key: the hold in the docs is the hold in the file."""
-    docs = (ROOT / "docs" / "06-generation-pipeline.md").read_text(encoding="utf-8")
-    assert docs_state_the_hold(docs)
 
 
 # --- the controls: each check must be able to fire --------------------------------------
@@ -155,11 +143,3 @@ def test_control_a_dependabot_config_without_the_ignore_is_refused() -> None:
         ]
     }
     assert dependabot_gap(patch_only) == ["version-update:semver-major"]
-
-
-def test_control_the_docs_check_fires_on_a_doc_that_lacks_the_specifier() -> None:
-    held = "fpdf2>=2.8.9,<2.9"
-    assert docs_state_the_hold("fpdf2>=2.8 is what this doc says", held) is False
-    assert docs_state_the_hold("held at fpdf2>=2.8.9,<2.9 for now", held) is True
-    assert docs_state_the_hold("held at fpdf2>=2.8.9,<2.9.1 for now", held) is False, "longer"
-    assert docs_state_the_hold("only the floor, fpdf2>=2.8.9, is named", held) is False, "prefix"

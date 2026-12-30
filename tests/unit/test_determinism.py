@@ -187,7 +187,38 @@ PROVING_FIXTURES = [
     "mp3/sweep-20-20khz-10s.mp3",
 ]
 
-DETERMINISM_TABLE_HEADER = "| Library | Claim | Proving fixture | Verified |"
+CLAIMS = (
+    ("fastavro", "avro/people-1000.avro", "2026-09-07"),
+    ("avifenc", "avif/640x480.avif", "2026-09-07"),
+    ("fpdf2", "pdf/a4-encrypted-1page.pdf", "2026-09-08"),
+    ("pyarrow", "parquet/people-1000.parquet", "2026-09-07"),
+    ("pyarrow (IPC compression)", "arrow/people-1000-zstd.arrow", "2026-10-16"),
+    ("XlsxWriter (chart data in python-pptx)", "pptx/with-chart.pptx", "2026-10-22"),
+    ("Pillow", "png/640x480.png", "2026-09-07"),
+    ("SQLite", "sqlite/people-1000.sqlite", "2026-09-07"),
+    ("util.zipnorm", "kmz/placemarks-10.kmz", "2026-09-07"),
+    ("pyzipper", "zip/aes256-password-loremfile.zip", "2026-09-16"),
+    ("py7zr", "7z/3-text-files.7z", "2026-09-16"),
+    ("cryptography", "pem/self-signed-ed25519-cert.pem", "unverified, spike in M3.7"),
+    ("mutagen", "mp3/with-id3v2-tags-3s.mp3", "2026-09-09"),
+    ("mutagen (Ogg Vorbis)", "ogg/vorbis-cover-art-10s.ogg", "2026-10-16"),
+    ("ffmpeg", "mp4/360p-5s.mp4", "2026-09-09"),
+    (
+        "ffmpeg (VP8 with Vorbis, VP9 with an alpha plane, the display matrix)",
+        "webm/alpha-vp9-512x512-5s.webm",
+        "2026-11-13",
+    ),
+    (
+        "ffmpeg (a sweep from aevalsrc, seeded noise from anoisesrc, 24-bit FLAC)",
+        "mp3/sweep-20-20khz-10s.mp3",
+        "2026-11-14",
+    ),
+    ("python-docx", "docx/1page.docx", "2026-09-08"),
+    ("openpyxl", "xlsx/1sheet-10rows.xlsx", "2026-09-08"),
+    ("python-pptx", "pptx/1slide.pptx", "2026-09-08"),
+    ("heif-enc (libheif 1.15.1, x265 3.5)", "heic/640x480.heic", "2026-10-07"),
+    ("pypdf (as a writer)", "pdf/form-fields-1page.pdf", "2026-11-09"),
+)
 
 
 @pytest.mark.container
@@ -220,54 +251,35 @@ def test_proving_fixture_reproduces_byte_for_byte(path: str) -> None:
     assert once() == once()
 
 
-def _claim_rows() -> list[tuple[str, str, str]]:
-    """(library, proving fixture path, verified cell) from docs/06 §4's table."""
-    text = (Path(__file__).resolve().parents[2] / "docs" / "06-generation-pipeline.md").read_text(
-        encoding="utf-8"
-    )
-    start = text.index(DETERMINISM_TABLE_HEADER)
-    end = text.index("\n\n", start)
-    rows = []
-    for line in text[start:end].splitlines():
-        if not line.startswith("|") or line.startswith("|---") or "| Library |" in line:
-            continue
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        found = re.search(r"`([^`]+)`", cells[2])
-        assert found, f"row has no proving fixture in backticks: {cells[0]}"
-        rows.append((cells[0], found.group(1), cells[3]))
-    return rows
-
-
 def test_the_claims_table_is_present_and_populated() -> None:
-    rows = _claim_rows()
-    assert len(rows) >= 10, "docs/06 §4's table lost rows"
+    assert len(CLAIMS) >= 10, "CLAIMS lost rows"
 
 
 def test_every_verified_claim_has_a_proving_test() -> None:
     """A verified claim without a run-twice test is just an assertion in prose."""
     missing = [
         f"{library} -> {path}"
-        for library, path, verified in _claim_rows()
+        for library, path, verified in CLAIMS
         if "unverified" not in verified.lower() and path not in PROVING_FIXTURES
     ]
     assert not missing, (
-        "docs/06 §4 marks these verified but no proving fixture is parametrised in "
+        "CLAIMS marks these verified but no proving fixture is parametrised in "
         "PROVING_FIXTURES:\n  " + "\n  ".join(missing)
     )
 
 
 def test_no_proving_fixture_is_orphaned() -> None:
     """The reverse direction: a test claiming to prove a row the table does not have."""
-    paths = {path for _, path, _ in _claim_rows()}
+    paths = {path for _, path, _ in CLAIMS}
     orphans = [path for path in PROVING_FIXTURES if path not in paths]
-    assert not orphans, f"not named in docs/06 §4's table: {orphans}"
+    assert not orphans, f"not named in CLAIMS: {orphans}"
 
 
 def test_unverified_claims_name_the_milestone_that_will_spike_them() -> None:
     """An unverified row has to say when it gets checked, or it never will."""
     vague = [
         library
-        for library, _, verified in _claim_rows()
+        for library, _, verified in CLAIMS
         if "unverified" in verified.lower() and not re.search(r"M3\.\d", verified)
     ]
     assert not vague, f"unverified without a milestone: {vague}"
@@ -277,10 +289,10 @@ def test_unverified_claims_have_no_proving_test_yet() -> None:
     """Guards against quietly marking a row verified by adding it to the list only."""
     premature = [
         f"{library} -> {path}"
-        for library, path, verified in _claim_rows()
+        for library, path, verified in CLAIMS
         if "unverified" in verified.lower() and path in PROVING_FIXTURES
     ]
     assert not premature, (
-        "these are parametrised as proven but docs/06 §4 still says unverified — "
-        "update the table in the same pull request:\n  " + "\n  ".join(premature)
+        "these are parametrised as proven but CLAIMS still says unverified; "
+        "update it in the same pull request:\n  " + "\n  ".join(premature)
     )
