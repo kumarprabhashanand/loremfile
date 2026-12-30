@@ -10,19 +10,8 @@
 
 | # | Document | Read it when you need to… |
 |---|----------|---------------------------|
-| 00 | [Overview](00-overview.md) | Understand the goal, non-goals, personas, success metrics, vocabulary |
-| 01 | [Requirements](01-requirements.md) | Know exactly what "done" means (numbered REQ-IDs with acceptance criteria) |
-| 02 | [Architecture](02-architecture.md) | See how the pieces fit; why there is no server |
 | 03 | [HTTP contract](03-http-contract.md) | Implement or test URLs, headers, caching, CORS, immutability |
 | 04 | [Manifest & discovery](04-manifest-and-discovery.md) | Implement `manifest.json`, `sha256sums.txt`, `llms.txt`, sitemap, security.txt |
-| 05 | [Fixture catalog](05-fixture-catalog.md) | Know every fixture to generate, its parameters and expected properties |
-| 06 | [Generation pipeline](06-generation-pipeline.md) | Write the generators, validators, lock check and toolchain container |
-| 07 | [Website](07-website.md) | Build the static documentation site and its SEO |
-| 08 | [Infrastructure](08-infrastructure.md) | Set up Cloudflare (Registrar, R2, rules, DNS) and the desired-state scripts |
-| 09 | [CI/CD](09-ci-cd.md) | Set up the GitHub repository, workflows, secrets and releases |
-| 10 | [Security](10-security.md) | Understand the threat model and every control |
-| 11 | [Operations runbook](11-operations-runbook.md) | Run the weekly checklist or handle an incident |
-| 12 | [Testing & QA](12-testing.md) | Know what tests exist, how to run them, the definition of done |
 | 13 | [Legal & policy](13-legal-and-policy.md) | Licenses, terms, privacy, content rules, takedown |
 
 ## Conventions used in these documents
