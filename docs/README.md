@@ -24,13 +24,6 @@
 | 11 | [Operations runbook](11-operations-runbook.md) | Run the weekly checklist or handle an incident |
 | 12 | [Testing & QA](12-testing.md) | Know what tests exist, how to run them, the definition of done |
 | 13 | [Legal & policy](13-legal-and-policy.md) | Licenses, terms, privacy, content rules, takedown |
-| 14 | [Roadmap & extensions](14-roadmap-and-extensions.md) | Build phases 2–4 (edge cases, Worker endpoints, MCP server, unsafe fixtures) |
-| 15 | [Implementation plan](15-implementation-plan.md) | Execute: milestones, ordered tasks, per-task definition of done |
-| 16 | [Decisions (ADRs)](16-decisions.md) | Understand why each significant choice was made and what it rules out |
-| 17 | [Risk register](17-risks.md) | Know what can go wrong and the mitigation for each |
-| 18 | [Open questions](18-open-questions.md) | See the decisions only the owner can make, with the defaults assumed |
-| 19 | [Cost & quotas](19-cost-and-quotas.md) | Know every quota, cost and alert threshold |
-| 20 | [Engineering log](20-engineering-log.md) | Check the platform facts this project verified before changing a workflow, a rule or a generator |
 
 ## Conventions used in these documents
 
