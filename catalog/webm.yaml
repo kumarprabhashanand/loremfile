@@ -10,9 +10,9 @@ related: [mp4, mkv, ogv]
 fixtures:
   - name: 720p-5s-vp9.webm
     expected_drift: >-
-      Not byte-reproducible off the CI reference fleet: libvpx/libopus/libx264 choos
-      e SIMD kernels from the CPU features they find and no ffmpeg flag reache
-      s that choice (docs/06 section 4, RISK-21).
+      Not byte-reproducible off the CI reference fleet: libvpx/libopus/libx264 choose
+      SIMD kernels from the CPU features they find and no ffmpeg flag reaches
+      that choice.
     phase: 1
     generator: media_video.webm
     params: { width: 1280, height: 720, duration: 5 }
@@ -23,8 +23,7 @@ fixtures:
   - name: 1080p-10s-vp9.webm
     expected_drift: >-
       Not byte-reproducible off the CI reference fleet: libvpx and libopus choose SIMD kernels
-      from the CPU features they find, and no ffmpeg flag reaches that choice (docs/06
-      section 4, RISK-21).
+      from the CPU features they find, and no ffmpeg flag reaches that choice.
     phase: 1
     generator: media_video.webm
     params: { width: 1920, height: 1080, duration: 10 }
@@ -43,8 +42,7 @@ fixtures:
   - name: alpha-vp9-512x512-5s.webm
     expected_drift: >-
       Not byte-reproducible off the CI reference fleet: libvpx and libopus choose SIMD kernels
-      from the CPU features they find, and no ffmpeg flag reaches that choice (docs/06
-      section 4, RISK-21).
+      from the CPU features they find, and no ffmpeg flag reaches that choice.
     phase: 1
     generator: media_video.webm
     params: { width: 512, height: 512, duration: 5, alpha: true }

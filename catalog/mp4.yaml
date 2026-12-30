@@ -11,9 +11,9 @@ related: [webm, mkv, mov, mp3]
 fixtures:
   - name: 1080p-10s.mp4
     expected_drift: >-
-      Not byte-reproducible off the CI reference fleet: libvpx/libopus/libx264 choos
-      e SIMD kernels from the CPU features they find and no ffmpeg flag reache
-      s that choice (docs/06 section 4, RISK-21).
+      Not byte-reproducible off the CI reference fleet: libvpx/libopus/libx264 choose
+      SIMD kernels from the CPU features they find and no ffmpeg flag reaches
+      that choice.
     phase: 1
     generator: media_video.mp4
     params: { width: 1920, height: 1080, duration: 10 }
@@ -88,9 +88,9 @@ fixtures:
     label: "1 MB"
   - name: 10mb.mp4
     expected_drift: >-
-      Not byte-reproducible off the CI reference fleet: libvpx/libopus/libx264 choos
-      e SIMD kernels from the CPU features they find and no ffmpeg flag reache
-      s that choice (docs/06 section 4, RISK-21).
+      Not byte-reproducible off the CI reference fleet: libvpx/libopus/libx264 choose
+      SIMD kernels from the CPU features they find and no ffmpeg flag reaches
+      that choice.
     phase: 1
     generator: media_video.mp4_sized
     params: { size: 10000000, duration: 60 }
@@ -102,9 +102,9 @@ fixtures:
     label: "10 MB"
   - name: 50mb.mp4
     expected_drift: >-
-      Not byte-reproducible off the CI reference fleet: libvpx/libopus/libx264 choos
-      e SIMD kernels from the CPU features they find and no ffmpeg flag reache
-      s that choice (docs/06 section 4, RISK-21).
+      Not byte-reproducible off the CI reference fleet: libvpx/libopus/libx264 choose
+      SIMD kernels from the CPU features they find and no ffmpeg flag reaches
+      that choice.
     phase: 1
     generator: media_video.mp4_sized
     params: { size: 50000000, duration: 120 }
@@ -127,7 +127,7 @@ fixtures:
     expected_drift: >-
       Not byte-reproducible off the CI reference fleet: libx264 chooses SIMD kernels from the
       CPU features it finds, and pinning its instruction set (x264_asm) did not make CI's
-      bytes match the author's (docs/06 section 4, RISK-21).
+      bytes match the author's.
     phase: 1
     generator: media_video.mp4
     params: { width: 1920, height: 1080, duration: 60, x264_asm: "MMX2,SSE2,SSSE3,SSE4.2,AVX" }
@@ -158,7 +158,7 @@ fixtures:
     expected_drift: >-
       Not byte-reproducible off the CI reference fleet: libx264 chooses SIMD kernels from the
       CPU features it finds, and pinning its instruction set (x264_asm) did not make CI's
-      bytes match the author's (docs/06 section 4, RISK-21).
+      bytes match the author's.
     phase: 1
     generator: media_video.mp4
     params: { width: 1280, height: 720, duration: 5, fps: 60, x264_asm: "MMX2,SSE2,SSSE3,SSE4.2,AVX" }
