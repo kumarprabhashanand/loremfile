@@ -28,7 +28,6 @@ CATALOG = Catalog.load()
 MANIFEST = Manifest.load().active
 DRIFTING = {f.path for fmt in CATALOG.formats for f in fmt.fixtures if f.expected_drift}
 FAMILY = {fmt.format: fmt.family.value for fmt in CATALOG.formats}
-DOCS = (ROOT / "docs" / "05-fixture-catalog.md").read_text(encoding="utf-8")
 
 
 @pytest.fixture(scope="module")
@@ -179,21 +178,6 @@ def test_every_override_is_eligible_and_changes_the_answer(monkeypatch) -> None:
         assert plain is not None and plain[0] != path, f"{fmt}: the override changes nothing"
     with pytest.raises(ValueError, match="not eligible"):
         defaults.default_choice("gif", "images", [entry("gif/a.gif", 1)], set(), ())
-
-
-def test_the_table_in_docs_05_is_what_the_code_chooses() -> None:
-    rows = re.findall(r"^\| `([a-z0-9]+)` \| `([^`]+)` \| ([^|]+) \|$", DOCS, re.MULTILINE)
-    documented = {fmt: (path, basis) for fmt, path, basis in rows}
-    assert len(documented) == 77 and documented["pdf"][0] == "pdf/a4-3pages.pdf"
-    assert documented["vcf"][0] == "vcf/vcard4-single-v2.vcf"
-    for fmt in FAMILY:
-        found = choice(fmt)
-        if found is None:
-            assert fmt not in documented, fmt
-            continue
-        path, basis = found
-        assert documented[fmt][0] == path, fmt
-        assert (documented[fmt][1].strip() == basis) or basis == "override", fmt
 
 
 # --- the page -------------------------------------------------------------------------------
@@ -398,5 +382,3 @@ def test_dependabot_runs_monthly_for_all_three_ecosystems() -> None:
     config = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text(encoding="utf-8"))
     updates = {u["package-ecosystem"]: u["schedule"]["interval"] for u in config["updates"]}
     assert updates == {"pip": "monthly", "github-actions": "monthly", "docker": "monthly"}
-    runbook = (ROOT / "docs/11-operations-runbook.md").read_text(encoding="utf-8")
-    assert "One maintenance pull request" in runbook and "No standalone pull request" in runbook

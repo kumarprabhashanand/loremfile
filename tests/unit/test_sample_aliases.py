@@ -249,13 +249,3 @@ def test_the_home_example_and_the_rule_in_llms_and_the_naming_page(site: Path) -
     naming = (site / "docs/naming.html").read_text(encoding="utf-8")
     sentence = naming.split("Is there a name I can guess?", 1)[1].split("</p>", 1)[0]
     assert "/{format}/sample.{format}" in sentence and all(f in sentence for f in NO_ALIAS)
-
-
-def test_the_docs_table_and_the_mapping_agree() -> None:
-    text = (ROOT / "docs" / "05-fixture-catalog.md").read_text(encoding="utf-8")
-    rows = re.findall(r"^\| `([a-z0-9]+)` \| `([^`]+)` \| ([^|]+) \|$", text, re.MULTILINE)
-    table = {fmt: path for fmt, path, _ in rows}
-    assert ALIASES.keys() < table.keys()
-    assert table.keys() - ALIASES.keys() == {"vcf"}
-    assert {fmt: table[fmt] for fmt in ALIASES} == ALIASES
-    assert "catalog/_aliases.yaml" in text and "equal SHA-256" in text

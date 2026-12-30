@@ -27,9 +27,9 @@ REPOSITORY = "https://github.com/kumarprabhashanand/loremfile"
             f"{REPOSITORY}/issues/new?template=fixture-request.yml",
         ),
         (
-            "docs/05-fixture-catalog.md",
+            "docs/03-http-contract.md",
             "CONTRIBUTING.md",
-            f"{REPOSITORY}/blob/main/docs/05-fixture-catalog.md",
+            f"{REPOSITORY}/blob/main/docs/03-http-contract.md",
         ),
         ("//example.com/x", None, None),
         ("https://example.com/x", None, None),

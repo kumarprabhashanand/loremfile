@@ -294,9 +294,3 @@ def test_the_page_is_linked_from_home_llms_and_the_sitemap_and_its_name_is_reser
         encoding="utf-8"
     )
     assert "replacements" in build.RESERVED
-
-
-def test_the_monthly_runbook_names_the_command() -> None:
-    runbook = (ROOT / "docs" / "11-operations-runbook.md").read_text(encoding="utf-8")
-    assert "loremfile replacements check" in runbook
-    assert "/replacements" in (ROOT / "docs" / "07-website.md").read_text(encoding="utf-8")

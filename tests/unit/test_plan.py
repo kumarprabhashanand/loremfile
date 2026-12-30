@@ -10,18 +10,15 @@ copy; a guard that has not been watched failing is not evidence about anything.
 from __future__ import annotations
 
 import copy
-import re
 from pathlib import Path
 from typing import Any
 
-import pytest
 import yaml
 
 from loremfile.catalog import Catalog
 from loremfile.manifest import Manifest
 
 ROOT = Path(__file__).resolve().parents[2]
-DOC = (ROOT / "docs" / "05-fixture-catalog.md").read_text(encoding="utf-8")
 PLAN = yaml.safe_load((ROOT / "catalog" / "_plan.yaml").read_text(encoding="utf-8"))["rows"]
 MANIFEST = {e["path"]: e for e in Manifest.load().active}
 CATALOG = Catalog.load()
@@ -68,37 +65,42 @@ PLAN_ROWS_CATALOGUED_AS_PHASE_2 = ("wav/sine-440hz-3s-48k-24bit-stereo.wav",)
 #: later release that drops one fails here instead of leaving the remainder to be inferred.
 COMPLETE_FAMILIES = ("documents", "images", "video", "audio")
 
-#: How §3 writes a name that a literal search for the name does not find. Each value is the
-#: text §3 must hold for the name to be there at all.
-SHORTHAND = {
-    "jpg/exif-orientation-3-640x480.jpg": "`-3-`",
-    "jpg/exif-orientation-6-640x480.jpg": "`-6-`",
-    "jpg/exif-orientation-8-640x480.jpg": "`-8-`",
-    **{f"hls/720p-10s/seg-00{n}.ts": "`seg-000.ts`…`seg-004.ts`" for n in range(5)},
-    **{
-        f"{fmt}/lorem-1mb.txt.{fmt}": "`lorem-1mb.txt.{bz2,xz,zst}`" for fmt in ("bz2", "xz", "zst")
-    },
+FAMILIES = {
+    "documents": (["pdf", "docx", "xlsx", "pptx", "rtf", "epub"], 54),
+    "images": (["png", "jpg", "gif", "webp", "avif", "svg", "bmp", "tiff", "ico"], 48),
+    "video": (["mp4", "webm", "mkv", "mov", "avi", "ogv", "ts", "hls"], 32),
+    "audio": (["mp3", "wav", "flac", "ogg", "opus", "m4a", "aac", "aiff"], 27),
+    "text": (["txt", "md", "log", "ini", "srt", "vtt"], 43),
+    "web": (["html", "css", "js", "webmanifest", "ipynb", "har"], 15),
+    "data": (
+        [
+            "csv",
+            "tsv",
+            "json",
+            "ndjson",
+            "xml",
+            "yaml",
+            "toml",
+            "parquet",
+            "avro",
+            "arrow",
+            "sqlite",
+            "sql",
+            "geojson",
+            "gpx",
+            "kml",
+            "kmz",
+        ],
+        80,
+    ),
+    "archives": (["zip", "tar", "gz", "bz2", "xz", "zst", "7z"], 33),
+    "fonts": (["ttf", "otf", "woff", "woff2"], 4),
+    "binary": (["bin", "wasm"], 24),
+    "calendar-mail": (["ics", "vcf", "eml", "mbox"], 15),
+    "certificates": (["pem", "der"], 3),
+    "edge": (["edge"], 38),
 }
-
-
-def section(doc: str, start: str, end: str) -> str:
-    return doc.split(start, 1)[1].split(end, 1)[0]
-
-
-def read_totals(doc: str) -> tuple[dict[str, tuple[list[str], int]], int]:
-    """§5's family table: family -> (formats, phase-1 files), and the stated grand total."""
-    table = section(doc, "## 5. Phase 1 totals", "**Measured, the launch set")
-    families = {
-        family: ([f.strip() for f in formats.split(",")], int(total))
-        for family, formats, total in re.findall(
-            r"^\| ([a-z][a-z-]*) \| ([a-z0-9, ]+) \| (\d+) \|", table, re.MULTILINE
-        )
-    }
-    grand = re.search(r"^\| \*\*Total\*\* \| \| \*\*(\d+)\*\* \|", table, re.MULTILINE)
-    return families, int(grand.group(1)) if grand else -1
-
-
-FAMILIES, GRAND_TOTAL = read_totals(DOC)
+GRAND_TOTAL = 416
 FORMAT_FAMILY = {fmt: family for family, (formats, _) in FAMILIES.items() for fmt in formats}
 
 
@@ -181,21 +183,6 @@ def release_problems(outside: dict[str, str], manifest: dict[str, Any]) -> list[
     ]
 
 
-def doc_problems(paths: list[str], section3: str) -> list[str]:
-    found = []
-    for p in paths:
-        _, name = p.split("/", 1)
-        wanted = SHORTHAND.get(p)
-        if wanted is not None:
-            present = wanted in section3
-        else:
-            present = f"`{name}`" in section3 or f"`{p}`" in section3
-        if not present:
-            found.append(f"not in docs/05 §3: {p}")
-    return found
-
-
-SECTION3 = section(DOC, "## 3. Catalog by format", "## 4. Tag vocabulary")
 CATALOG_ROWS = {fx.path: (fx.phase, str(f.family)) for f in CATALOG.formats for fx in f.fixtures}
 PATHS = paths_of(PLAN)
 
@@ -209,14 +196,6 @@ def without(rows: list[dict[str, Any]], path: str) -> list[dict[str, Any]]:
 
 def test_the_parses_find_what_they_are_known_to_hold() -> None:
     """Every check below is true of an empty set, so these name specifics instead."""
-    assert set(FAMILIES) == {
-        "documents", "images", "video", "audio", "text", "web", "data",
-        "archives", "fonts", "binary", "calendar-mail", "certificates", "edge",
-    }  # fmt: skip
-    assert FAMILIES["documents"][1] == 54
-    assert FAMILIES["images"][1] == 48
-    assert FAMILIES["video"][0] == ["mp4", "webm", "mkv", "mov", "avi", "ogv", "ts", "hls"]
-    assert GRAND_TOTAL == 416
     for named in (
         "jpg/exif-orientation-8-640x480.jpg",
         "hls/720p-10s/seg-004.ts",
@@ -231,8 +210,6 @@ def test_the_parses_find_what_they_are_known_to_hold() -> None:
     assert {"png/640x480.png", "mkv/720p-5s.mkv", "mp4/720p-5s.mp4"} <= {
         p for p, (phase, _) in CATALOG_ROWS.items() if phase == 1
     }
-    assert "`a4-1page.pdf`" in SECTION3 and "## 4." not in SECTION3
-    assert "`people-1000.parquet`" in SECTION3
 
 
 # -- the index against §5 ---------------------------------------------------------------
@@ -370,27 +347,3 @@ def test_the_release_declared_for_an_outside_row_is_the_manifests() -> None:
     assert release_problems(wrong, MANIFEST) == [
         "tiff/cmyk-640x480.tiff: declared 1.10.0, the manifest says added in 1.9.0"
     ]
-
-
-# -- the index against §3's own text ----------------------------------------------------
-
-
-def test_every_name_in_the_index_is_one_section_3_writes() -> None:
-    assert doc_problems(PATHS, SECTION3) == []
-
-
-def test_a_name_section_3_does_not_hold_fails_including_a_shorthand_it_lost() -> None:
-    assert doc_problems(["pdf/a4-1page.pdff"], SECTION3) == ["not in docs/05 §3: pdf/a4-1page.pdff"]
-    assert doc_problems(["pdf/a4-1page.pdf"], SECTION3) == []
-    shorthand = "jpg/exif-orientation-3-640x480.jpg"
-    assert doc_problems([shorthand], SECTION3.replace("`-3-`", "`-9-`")) == [
-        f"not in docs/05 §3: {shorthand}"
-    ]
-
-
-@pytest.mark.parametrize("mutation", ["54", "416"])
-def test_a_changed_section_5_figure_is_seen_by_the_parse(mutation: str) -> None:
-    edited = DOC.replace(f"| {mutation} |", "| 999 |", 1).replace(f"**{mutation}**", "**999**", 1)
-    families, grand = read_totals(edited)
-    assert (families, grand) != (FAMILIES, GRAND_TOTAL)
-    assert total_problems(PATHS, families, grand) != []

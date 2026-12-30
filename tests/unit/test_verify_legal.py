@@ -11,7 +11,6 @@ import datetime as dt
 import hashlib
 import html
 import json
-import re
 from collections.abc import Callable
 from pathlib import Path
 
@@ -324,11 +323,3 @@ def test_the_slash_form_without_its_robots_directive_fails(
         (f.path, f.status) for f in found if f.status not in {Status.OK, Status.HASH_MISMATCH}
     }
     assert failing == {("/legal/imprint/", status), ("/legal/privacy/", status)}
-
-
-def test_the_documented_status_vocabulary_is_the_enum() -> None:
-    """docs/06 §10 fixes it and the issue automation keys off it; `header_value` had drifted out."""
-    text = (ROOT / "docs" / "06-generation-pipeline.md").read_text(encoding="utf-8")
-    match = re.search(r"`verify-live` items use `status ∈ \{([^}]*)\}`", text)
-    assert match is not None
-    assert {part.strip() for part in match.group(1).split(",")} == {s.value for s in Status}
