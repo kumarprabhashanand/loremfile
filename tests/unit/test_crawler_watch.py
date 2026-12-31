@@ -91,7 +91,7 @@ def test_each_name_deferred_on_2026_10_26_is_weighed_and_says_which_guard(
     assert entry["weighed"] == "2026-10-26"
     assert entry["issue"] == "#110"
     assert guard in " ".join(entry["reasons"])
-    assert "ADR-033" in entry["reopen"]
+    assert "exact match" in entry["reopen"]
     assert (
         crawlers.unreviewed(known(name), crawlers.blocked_tokens(ROOT), crawlers.seen_names(ROOT))
         == []
@@ -465,4 +465,4 @@ def test_the_job_reads_and_reports_but_never_writes_a_rule() -> None:
     assert "infra apply" not in runs
     assert "--write" not in runs
     assert job().get("environment") is None, "it needs no zone credentials"
-    assert "concurrency" not in job(), "nothing remote to serialise on (ADR-029)"
+    assert "concurrency" not in job(), "nothing remote to serialise on"

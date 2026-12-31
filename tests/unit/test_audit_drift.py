@@ -74,7 +74,7 @@ def test_the_marked_paths_are_exactly_the_ones_m36_found() -> None:
     marked = {f.path for f in Catalog.load().fixtures() if f.expected_drift}
     assert marked == KNOWN_SENSITIVE, (
         "expected_drift changed. Adding one silences a path in every future audit, so it "
-        "belongs in a pull request that says why (docs/06 §4)."
+        "belongs in a pull request that says why."
     )
 
 

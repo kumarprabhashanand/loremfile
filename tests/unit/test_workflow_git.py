@@ -118,9 +118,7 @@ def test_the_scan_finds_the_steps_known_to_run_git() -> None:
 @pytest.mark.parametrize("workflow", WORKFLOWS, ids=lambda path: path.name)
 def test_every_containerised_git_step_trusts_the_checkout_first(workflow: Path) -> None:
     document = yaml.safe_load(workflow.read_text(encoding="utf-8"))
-    assert untrusted_git_steps(document) == [], (
-        f"{workflow.name}: add `{TRUST}` before these steps (docs/09 §3.5)"
-    )
+    assert untrusted_git_steps(document) == [], f"{workflow.name}: add `{TRUST}` before these steps"
 
 
 # --- the rule, against workflows made to break it -----------------------------------------

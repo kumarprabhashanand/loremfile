@@ -55,7 +55,7 @@ def test_each_row_names_its_token_and_secret(key: str) -> None:
     # reminder is only useful if it names the token as the dashboard shows it.
     assert row["name"].startswith("loremfile-")
     for name in row["secret"].replace(" / ", " ").split():
-        assert name in SECRET_NAMES, f"{name} is not a secret docs/09 §2 declares"
+        assert name in SECRET_NAMES, f"{name} is not a declared secret"
 
 
 def test_no_secret_value_leaked_into_the_file() -> None:

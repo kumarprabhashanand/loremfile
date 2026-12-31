@@ -336,8 +336,7 @@ def test_the_launch_set_still_adds_up() -> None:
     assert len(active) - len(AFTER_LAUNCH) + REMAINING_M37_M38 == LAUNCH_SET, (
         f"{len(active)} catalogued less {len(AFTER_LAUNCH)} added after launch, plus "
         f"{REMAINING_M37_M38} remaining != {LAUNCH_SET}. A fixture added after launch is "
-        "named in AFTER_LAUNCH and listed in docs/05 §9; the launch set itself is a "
-        "docs/05 §9 and ADR-024 decision, not a test edit."
+        "named in AFTER_LAUNCH; the launch set itself is a decision, not a test edit."
     )
 
 

@@ -262,9 +262,7 @@ def test_a_second_redaction_from_the_same_archive_succeeds(
     monkeypatch: pytest.MonkeyPatch, repo: Path, tmp_path: Path
 ) -> None:
     gh = Gh(monkeypatch)
-    gh.views["v1.0.0"]["body"] = (
-        "Release one.\n\nRedacted `png/b.png` on 2026-10-01 (docs/11 §7.8).\n"
-    )
+    gh.views["v1.0.0"]["body"] = "Release one.\n\nRedacted `png/b.png` on 2026-10-01.\n"
     monkeypatch.setitem(RELEASED, "v1.0.0", ["pdf/a.pdf"])
     report = run(repo, tmp_path, "pdf/a.pdf")
     assert report.errors == []
@@ -286,8 +284,7 @@ def test_a_member_missing_with_no_redaction_note_still_stops_the_redaction(
 def test_the_notes_scan_reads_only_the_lines_publish_writes() -> None:
     assert redact.redacted_already("Release one.") == set()
     assert redact.redacted_already(
-        "Redacted `a/b.txt` on 2026-10-01 (docs/11 §7.8).\n"
-        "Redacted `c/d.txt` on 2026-11-02 (docs/11 §7.8).\n"
+        "Redacted `a/b.txt` on 2026-10-01.\nRedacted `c/d.txt` on 2026-11-02 (docs/11 §7.8).\n"
     ) == {"a/b.txt", "c/d.txt"}
     assert redact.redacted_already("we redacted `x/y.txt` on a whim") == set()
 

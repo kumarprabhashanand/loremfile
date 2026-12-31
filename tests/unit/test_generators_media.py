@@ -134,8 +134,8 @@ def test_a_file_with_moov_last_is_rejected() -> None:
     """
     without = tiny_mp4(faststart=False)
     assert _atoms(without).index("moov") > _atoms(without).index("mdat"), (
-        "ffmpeg now writes moov first without being asked; the check and docs/05 §3.3 "
-        "should both be revisited if that is permanent"
+        "ffmpeg now writes moov first without being asked; the check should be revisited "
+        "if that is permanent"
     )
     with pytest.raises(ValidationError, match="faststart"):
         measure("mp4/720p-5s.mp4", without)

@@ -162,7 +162,7 @@ def test_committed_manifest_matches_the_built_bytes(catalog: Catalog) -> None:
         # reporting, and a silent exemption is the thing this whole mechanism guards
         # against.
         warnings.warn(
-            "expected drift (docs/06 §4), not a failure:\n  " + "\n  ".join(expected),
+            "expected drift, not a failure:\n  " + "\n  ".join(expected),
             stacklevel=1,
         )
     assert not mismatches, "\n  ".join(["manifest disagrees with the built bytes:", *mismatches])
