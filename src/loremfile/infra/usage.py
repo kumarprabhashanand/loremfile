@@ -1,11 +1,11 @@
-"""R2 operations and zone traffic from the GraphQL Analytics API (docs/06 §10, docs/19).
+"""R2 operations and zone traffic from the GraphQL Analytics API.
 
 Read with T4, the read-only analytics token. `health.yml` uses this daily to open a
-`cost` issue above the threshold in docs/19 §3.
+`cost` issue above the threshold.
 
 The dimension that matters for the cost model is **`GetObject` with
-`actionStatus: userError`** — a GET for a key that does not exist. docs/19 §3 assumes
-those are billed as Class B reads, because R2's pricing FAQ exempts only unauthorized
+`actionStatus: userError`** — a GET for a key that does not exist. Those are assumed
+to be billed as Class B reads, because R2's pricing FAQ exempts only unauthorized
 (401) requests and says nothing about 404s. Reading that dimension directly gives exact
 attribution: a delta in *this* counter after firing N unique missing paths is those N
 requests and nothing else, rather than a noisy total that other traffic also moves.
@@ -14,12 +14,12 @@ The same dimension is also read **by day**, not only month-to-date. A month-to-d
 cannot express a rate — it is cumulative and resets at the month boundary — and the number
 worth keeping is the daily missing-key rate before the site has an audience. That series is
 only obtainable while it is inside the API's 90-day retention, so `ops_log` commits it to
-the repository rather than leaving it to be re-queried (`docs/19` §3.2).
+the repository rather than leaving it to be re-queried.
 
 One distinction the model has to keep. This measures what R2 **records as an operation**.
 Whether Cloudflare **bills** a recorded `userError` GetObject is its pricing policy
 applied to that record, and no API reports it. The recorded operation is the best
-available proxy and docs/19 §3 says so rather than eliding it.
+available proxy.
 """
 
 from __future__ import annotations
@@ -42,7 +42,6 @@ CLASS_A_ACTIONS = frozenset(
     {"PutObject", "DeleteObject", "CopyObject", "CreateBucket", "DeleteBucket"}
 )
 
-#: A GET for a key that does not exist — the 404 path docs/19 §3 depends on.
 MISSING_KEY_ACTION = "GetObject"
 MISSING_KEY_STATUS = "userError"
 
@@ -63,12 +62,6 @@ query Operations($accountTag: string!, $start: Time!, $end: Time!) {
 """
 
 
-#: Both limits are the API's own, read off its refusals on 2026-09-10 rather than off the
-#: documentation (`docs/19` §3.2). They bound how much history the daily series can hold:
-#: past `RETENTION_DAYS` the pre-launch baseline is not reconstructible at all, which is
-#: why the series is committed to the `ops-log` branch instead of re-queried on demand.
-#:   "cannot request data older than 12w6d"          -> 90 days
-#:   "cannot request a time range wider than 4w4d"   -> 32 days
 RETENTION_DAYS = 90
 MAX_WINDOW_DAYS = 32
 
@@ -118,7 +111,7 @@ class Operations:
 
     @property
     def missing_key_reads(self) -> int:
-        """GETs for keys that do not exist — 404s, the vector docs/19 §3 models."""
+        """GETs for keys that do not exist — 404s."""
         return self.total(actions=frozenset({MISSING_KEY_ACTION}), status=MISSING_KEY_STATUS)
 
     def render(self, *, detail: bool = True) -> str:
@@ -252,7 +245,7 @@ def daily(start: dt.datetime, end: dt.datetime, *, now: dt.datetime | None = Non
     """Per-day Class A/B and missing-key counts, oldest first.
 
     Month-to-date counters cannot give a rate: they are cumulative and reset at the month
-    boundary. `docs/19` §3.2's pre-launch baseline is a *series*, so it is queried by day.
+    boundary. The pre-launch baseline is a *series*, so it is queried by day.
     """
     check_window(start, end, now=now)
     body = _post(
@@ -289,8 +282,6 @@ def recent_days(days: int, *, now: dt.datetime | None = None) -> list[Day]:
     now = now or dt.datetime.now(tz=dt.UTC)
     return daily(now - dt.timedelta(days=days), now, now=now)
 
-
-# --- the scanner paths' share of the zone's requests (docs/08 §5.7) ----------------------
 
 #: The Free plan's zone request analytics: 7 days of history, at most 24 hours per query
 #: (Cloudflare's Security Analytics limits table, read 2026-10-02). Complete UTC days only,
@@ -446,7 +437,7 @@ def render_scanners(summary: dict[str, Any], *, counts: bool = False) -> str:
     """The scanner paths' share of the zone's requests, and nothing absolute by default.
 
     Scheduled runs print to a public log, and the zone's request count is audience data that
-    never goes in a public place (docs/11 §2 step 3). A share beside either count gives the
+    never goes in a public place. A share beside either count gives the
     other away (an invented 10 at 0.5% is 2,000), so the line carries the share at one
     decimal, the day count and the sampling state. `counts` adds the counts, locally.
     """

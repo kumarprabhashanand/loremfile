@@ -1,9 +1,9 @@
-"""Cache purge (docs/09 §6). Zone-scoped, batched, and deliberately narrow.
+"""Cache purge. Zone-scoped, batched, and deliberately narrow.
 
 **Fixtures are never purged.** Their bytes never change, so a purge could only ever
 throw away a cache entry that was still correct — costing an R2 read to refetch
 identical bytes. The one exception is a takedown, where the removed URL must stop being
-served (`docs/11` §7.8), and that path names the URL explicitly rather than sweeping a
+served, and that path names the URL explicitly rather than sweeping a
 prefix.
 
 The batch limit is the Free plan's per-request maximum of 100 operations.
@@ -31,7 +31,6 @@ SITE_PREFIXES = (
     f"{SITE_HOST}/_formats/",
     # The testing guides, their index, and the guides' twins' public URLs.
     f"{SITE_HOST}/testing",
-    # The scoreboard and its per-format pages, and their twins' public URLs (docs/07 §8).
     f"{SITE_HOST}/compat",
 )
 
@@ -87,7 +86,7 @@ def site_targets(formats: list[str]) -> tuple[list[str], list[str]]:
     """(prefixes, absolute URLs) for `purge --site`.
 
     Every URL that reaches a format page or index is purged: `/pdf` and `/pdf/` share one key,
-    and `/pdf/index.json` is rewritten to `_formats/pdf.json` (ADR-032). Which URL a cache
+    and `/pdf/index.json` is rewritten to `_formats/pdf.json`. Which URL a cache
     entry is filed under is not documented, so both forms go.
     """
     files = [f"https://{SITE_HOST}/{name}" for name in SITE_FILES]
@@ -123,7 +122,7 @@ def purge(client: Client, prefixes: list[str], files: list[str]) -> PurgeReport:
 
 
 def purge_restored_urls(client: Client, urls: list[str]) -> PurgeReport:
-    """The restore path (`docs/09` §5) — with takedown, the only purges that name fixtures.
+    """The restore path — with takedown, the only purges that name fixtures.
 
     A restored object can be shadowed at the edge: by the 404 cached while it was missing,
     or by the wrong bytes it replaced. Named explicitly, like `purge_removed_url`, so that
@@ -133,7 +132,7 @@ def purge_restored_urls(client: Client, urls: list[str]) -> PurgeReport:
 
 
 def purge_removed_url(client: Client, url: str) -> PurgeReport:
-    """The takedown path (`docs/11` §7.8) — the only purge that may name a fixture.
+    """The takedown path — the only purge that may name a fixture.
 
     Named explicitly rather than reached through `--site`, so that no routine deploy can
     purge a fixture by accident.

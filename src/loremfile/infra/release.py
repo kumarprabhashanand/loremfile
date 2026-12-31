@@ -1,4 +1,4 @@
-"""Release archives (docs/09 §3.5).
+"""Release archives.
 
 **The bytes come from production, not from a rebuild.** That is the point of the
 archive: it is the restore path when the bucket is gone, so an archive assembled from
@@ -20,7 +20,7 @@ from the release ref whose version is below the one being released — not `git 
 which exits 128 both when there is no tag at all and when something is actually wrong. No
 previous release, or a minor version that is a multiple of ten with patch 0, means a full
 snapshot; anything else is a delta of the paths the previous release's manifest did not
-have (docs/09 §3.5).
+have.
 """
 
 from __future__ import annotations
@@ -41,7 +41,6 @@ from loremfile.manifest import Manifest, ManifestError, render_sha256sums
 
 #: GitHub: "Each file included in a release must be under 2 GiB." Split well below it.
 PART_LIMIT_BYTES = 1_500_000_000
-#: docs/09 §3.5: a full snapshot "for the first release and for every 10th minor release".
 SNAPSHOT_EVERY_MINOR = 10
 TAG = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
 HTTP_OK = 200
@@ -177,7 +176,7 @@ def version_of(tag: str) -> tuple[int, int, int]:
 
 
 def check_tag(tag: str, catalog_version: str) -> None:
-    """docs/09 §3.5 step 1: the tag names exactly the version the manifest declares."""
+    """The tag names exactly the version the manifest declares."""
     version_of(tag)
     if tag != f"v{catalog_version}":
         raise ReleaseError(
@@ -217,7 +216,7 @@ def plan_release(tag: str, previous: str | None) -> Plan:
 
     Counting the boundary rather than naming the tenth minor keeps the rule working when a
     minor reaches the site but is never tagged: 1.9.1, 1.10.0 and 1.11.0 were, so 1.10.0's
-    snapshot never happened and v1.12.0 takes it instead (docs/09 §3.5). A new major stays
+    snapshot never happened and v1.12.0 takes it instead. A new major stays
     a delta, as it was before.
     """
     major, minor, _patch = version_of(tag)
@@ -259,8 +258,7 @@ def fetch_published(path: str) -> bytes:
     """The bytes production serves for a fixture, fetched like any client would.
 
     Through `verify_live.fetch`, which retries only a 429 from our own rate limit. Anything
-    but a 200 is an error: tag a release only after the deploy that published it is green
-    (docs/09 §7).
+    but a 200 is an error: tag a release only after the deploy that published it is green.
     """
     from loremfile.infra import verify_live  # noqa: PLC0415 - keeps this module light to import
 

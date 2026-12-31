@@ -1,4 +1,4 @@
-"""Apply `infra/` to Cloudflare (docs/08 §6). Runs only from `infra.yml`.
+"""Apply `infra/` to Cloudflare. Runs only from `infra.yml`.
 
 The eight steps are the spec's. What is not in the spec, and is the reason to read this
 file before running it, is the order of the first two: **the zone is verified before any
@@ -8,9 +8,9 @@ that zone's rules rather than adding to them, and this account holds two unrelat
 production zones. `cloudflare_api.Client` refuses every write until `verify_zone`
 succeeds; this module makes sure it is called first and that a human can see the answer.
 
-A step whose endpoint returns 403 is reported as `manual` with the dashboard path from
-docs/08 §2 rather than failing the run — the permission names are still being confirmed
-(docs/08 §6's table). A step that fails for any other reason fails the run.
+A step whose endpoint returns 403 is reported as `manual` with the dashboard path
+rather than failing the run — the permission names are still being confirmed.
+A step that fails for any other reason fails the run.
 """
 
 from __future__ import annotations
@@ -39,16 +39,8 @@ WRITTEN_PHASES = (
     "http_ratelimit",
 )
 
-#: Verified by GET, never written (docs/08 §5.6, resolved 2026-09-09). Cloudflare deploys
-#: its managed ruleset into this phase itself; the zone has no entry point of its own, and
-#: `GET .../phases/http_request_firewall_managed/entrypoint` answers `10003: could not
-#: find entrypoint ruleset`. Creating one to add our `execute` rule would be writing a
-#: phase Cloudflare owns, so apply confirms the managed ruleset is deployed and stops.
 MANAGED_PHASE = "http_request_firewall_managed"
 
-#: Written one rule at a time, never as a phase (ADR-030): incident rules are added here
-#: in the dashboard (docs/11 §7.4), and a PUT of the entry point would delete them.
-#: `cloudflare_api.NEVER_PUT_PHASES` refuses that PUT before it is sent.
 CUSTOM_PHASE = "http_request_firewall_custom"
 #: The custom rules that are ours to add, change or delete. Any other rule is a warning.
 CUSTOM_REF_PREFIX = "loremfile_"
@@ -56,7 +48,6 @@ CUSTOM_REF_PREFIX = "loremfile_"
 #: Every phase with a file in infra/rulesets/.
 PHASES = (*WRITTEN_PHASES, MANAGED_PHASE, CUSTOM_PHASE)
 
-#: docs/08 §6: the dashboard path to print when the API refuses a step.
 FALLBACKS = {
     "zone-settings": "Speed / Security / Scrape Shield toggles",
     "bot-management": "Security → Bots",
@@ -74,15 +65,10 @@ FALLBACKS = {
     "bucket-locks": "R2 → loremfile-public → Settings → Bucket lock rules (needs R2_READ_TOKEN)",
 }
 
-#: The zone reports this name. docs/08 §5.6 had the words transposed ("Cloudflare Free
-#: Managed Ruleset"), so a name match would never have succeeded — corrected 2026-09-09.
 FREE_MANAGED_RULESET_NAME = "Cloudflare Managed Free Ruleset"
 
-#: A refused permission is reported as `manual` with a dashboard path; a missing
-#: endpoint means the API shape in docs/08 §6 is wrong and M2.3 has to record that.
 HTTP_FORBIDDEN = 403
 HTTP_NOT_FOUND = 404
-#: Cloudflare's error when a phase has no entry point ruleset (docs/08 §5.6).
 NO_ENTRY_POINT_CODE = 10003
 
 
@@ -164,7 +150,7 @@ def converged(current: Any, desired: Any) -> Any:  # noqa: ANN401 - walks decode
     A nested setting carries fields the desired state need not declare — `security_header`
     also holds `nosniff` beside the HSTS fields. Undeclared fields keep the zone's value, so
     declaring four of five never flips the fifth, and a comparison never reads the fifth as
-    drift on every run (the shape `tls_1_3` had, docs/08 §8).
+    drift on every run (the shape `tls_1_3` had).
     """
     if isinstance(current, dict) and isinstance(desired, dict):
         return {**current, **{key: converged(current.get(key), v) for key, v in desired.items()}}
@@ -485,9 +471,9 @@ def _record_write(report: Report, resource: str, response: Response, detail: str
 
 
 def apply_custom_rules(client: Client, report: Report) -> None:
-    """Our WAF custom rules, one at a time — never the phase as a whole (ADR-030).
+    """Our WAF custom rules, one at a time — never the phase as a whole.
 
-    The phase is shared. Incident rules are added in the dashboard (docs/11 §7.4), and a
+    The phase is shared. Incident rules are added in the dashboard, and a
     PUT of the entry point removes every rule the request does not carry. So only rules
     whose `ref` starts with `loremfile_` are ours: each is compared by ref and, only on a
     difference, added with POST, changed with PATCH or removed with DELETE, by rule id.
@@ -516,7 +502,7 @@ def apply_custom_rules(client: Client, report: Report) -> None:
 def _create_custom_entry_point(
     client: Client, report: Report, desired: list[dict[str, Any]]
 ) -> None:
-    """No entry point yet: create it carrying our rules (not a PUT, which ADR-030 forbids)."""
+    """No entry point yet: create it carrying our rules (not a PUT)."""
     if not desired:
         report.add(CUSTOM_PHASE, "unchanged", "no entry point, and no rule of ours")
         return
@@ -601,7 +587,7 @@ def apply_tiered_cache(client: Client, report: Report) -> None:
 
 
 def apply_url_normalization(client: Client, report: Report) -> None:
-    """Read first; write only if it is off. The header rules depend on it (docs/08 §5.3)."""
+    """Read first; write only if it is off. The header rules depend on it."""
     path = f"/zones/{client.zone_id}/url_normalization"
     current = client.get(path)
     if _is_forbidden(current) or current.status == HTTP_NOT_FOUND:

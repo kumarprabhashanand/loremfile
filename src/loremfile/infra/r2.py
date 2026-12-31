@@ -1,4 +1,4 @@
-"""The bucket side of the deploy (docs/09 §5).
+"""The bucket side of the deploy.
 
 `upload.py` decides *what* to do and is a pure function of (manifest, what is live, what
 bytes are available). This module is the part that talks to R2, kept separate so the plan
@@ -13,7 +13,7 @@ HEADed: on a first deploy that is zero requests, and thereafter one per publishe
 **A deploy never overwrites a fixture.** It calls `put_fixture` only for a key the plan
 marked `UPLOAD`, which by construction is a key the listing did not contain. The bucket lock
 rules are the enforcement; this is the layer that does not even try. The one exception is
-`upload --restore` (docs/09 §5), which *attempts* to replace an object whose bytes the
+`upload --restore`, which *attempts* to replace an object whose bytes the
 manifest disowns through `try_put_fixture` — and under a lock, R2 refuses it.
 """
 
@@ -144,7 +144,7 @@ def try_put_fixture(
 ) -> str | None:
     """`put_fixture`, returning R2's refusal instead of raising it.
 
-    Restore reports every refusal rather than stopping at the first (docs/09 §5): under a
+    Restore reports every refusal rather than stopping at the first: under a
     bucket lock a replacement is *expected* to be refused, and the operator needs the whole
     list to know which prefixes' locks to lift.
     """
@@ -168,7 +168,7 @@ def put_site(
     cache_control: str,
     sha256: str,
 ) -> None:
-    """Publish one site object. Site keys are mutable; fixtures are not (ADR-032)."""
+    """Publish one site object. Site keys are mutable; fixtures are not."""
     s3.upload_file(
         Filename=str(source),
         Bucket=bucket,
@@ -183,5 +183,5 @@ def put_site(
 
 
 def delete(s3: Any, bucket: str, key: str) -> None:  # noqa: ANN401
-    """Remove one object. Reached only from a manifest tombstone (docs/09 §5)."""
+    """Remove one object. Reached only from a manifest tombstone."""
     s3.delete_object(Bucket=bucket, Key=key)

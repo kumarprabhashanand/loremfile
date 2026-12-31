@@ -1,6 +1,6 @@
-"""Generate `infra/r2-locks.json` from the catalog (docs/08 §7b).
+"""Generate `infra/r2-locks.json` from the catalog.
 
-One indefinite lock rule per format prefix, plus `_locktest/`, which exists so M2.4 can
+One indefinite lock rule per format prefix, plus `_locktest/`, which exists to
 prove lock behaviour against a prefix that holds no fixture. Generated rather than
 hand-maintained because a format added without its rule is a prefix a leaked T2 could
 overwrite, and nobody would notice until it mattered.
@@ -15,7 +15,6 @@ from typing import Any
 from loremfile import config
 from loremfile.catalog import Catalog
 
-#: Written once by the M2.4 probe and never again; it proves the locks are real.
 LOCKTEST_PREFIX = "_locktest/"
 
 
@@ -71,7 +70,7 @@ def committed_rules() -> list[dict[str, Any]]:
 
     The deploy's lock gate reads these rather than the rules R2 actually holds: reading
     the applied set needs an account-scoped R2 permission the deploy's token does not
-    have and must not be given (`docs/08` §6). `infra audit`'s `audit_bucket_locks` reads
+    have and must not be given. `infra audit`'s `audit_bucket_locks` reads
     the applied rules with `R2_READ_TOKEN` and compares them with this file; this file
     alone is the deploy's view, and the gate's message says so rather than implying it
     verified the bucket.

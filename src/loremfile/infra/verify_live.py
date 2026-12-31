@@ -1,4 +1,4 @@
-"""Contract checks against production (docs/12 §4). No credentials, any machine.
+"""Contract checks against production. No credentials, any machine.
 
 This is the counterpart to `probe.py` and the two must not be confused. The probe
 *provokes* the rate limit and treats a 429 as the result it is looking for. `verify-live`
@@ -10,7 +10,7 @@ They are separate modules with separate fetchers on purpose. A shared one with a
 would be one wrong argument away from a probe that cannot observe the thing it exists to
 observe.
 
-`--inject-failure` reports a path as failing without it being so (REQ-27): the issue
+`--inject-failure` reports a path as failing without it being so: the issue
 automation is a control, and a control nobody has seen fire is one nobody can trust.
 """
 
@@ -36,7 +36,6 @@ from loremfile.config import FIXTURE_CACHE_CONTROL, SITE_HOST, VERIFY_USER_AGENT
 from loremfile.site import routes
 
 
-#: docs/06 §10 fixes this vocabulary; the issue automation keys off it.
 class Status(StrEnum):
     OK = "ok"
     MISSING_OBJECT = "missing_object"
@@ -64,9 +63,6 @@ HTTP_TOO_MANY_REQUESTS = 429
 RATE_LIMIT_BACKOFF_SECONDS = 10
 MAX_RATE_LIMIT_RETRIES = 3
 
-#: Headers REQ-03/04/05 require on every fixture. Presence only; the ones whose value
-#: is fixed are in `EXPECTED_FIXTURE_HEADERS` below, and `content-type`/`content-length`
-#: are compared against the manifest entry rather than a constant.
 REQUIRED_FIXTURE_HEADERS = (
     "content-type",
     "content-length",
@@ -93,11 +89,6 @@ def expected_disposition(path: str) -> str:
     return f'inline; filename="{path.rsplit("/", 1)[-1]}"'
 
 
-#: `daily` hashes this many rotating shares of the catalog — one a day, so every fixture
-#: is hashed within ten days. It replaces the old "everything under 1 MB" rule, which
-#: never hashed a large fixture at all and grew with the catalog in the one direction
-#: that matters: run time. Contract checks still cover **every** fixture every day; only
-#: the downloads rotate (docs/12 §4).
 HASH_ROTATION_SHARES = 10
 
 #: Markup is sandboxed; a PDF or a video must **not** carry a CSP, or viewers break.
@@ -153,7 +144,7 @@ def fetch(
 ) -> Response:
     """One request, retrying **only** a 429 from our own rate limit.
 
-    docs/12 §4. The retry is the documented behaviour for this tool and the reason it
+    The retry is the documented behaviour for this tool and the reason it
     cannot share a fetcher with `probe.py`, where the absence of a 429 is the failure.
     `redirects=False` returns a 3xx as the answer; `limit` reads at most that many bytes.
     """
@@ -292,15 +283,12 @@ def check_fixture_bytes(entry: dict[str, Any], response: Response) -> Finding:
 
 
 def smallest_per_format(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """One fixture per format: smallest by bytes, ties broken by path (docs/12 §4)."""
+    """One fixture per format: smallest by bytes, ties broken by path."""
     chosen: dict[str, dict[str, Any]] = {}
     for entry in sorted(entries, key=lambda e: (e["bytes"], e["path"])):
         fmt = entry["path"].split("/", 1)[0]
         chosen.setdefault(fmt, entry)
     return [chosen[fmt] for fmt in sorted(chosen)]
-
-
-# --- what `daily` downloads (docs/12 §4) -------------------------------------------------
 
 
 def hash_share(path: str, *, shares: int = HASH_ROTATION_SHARES) -> int:
@@ -342,8 +330,6 @@ def daily_hash_set(
     return [entry for entry in entries if entry["path"] in wanted]
 
 
-# --- the rest of smoke: count, preflight, Range, www (every mode, docs/12 §4) ------------
-
 HTTP_OK = 200
 HTTP_PARTIAL_CONTENT = 206
 HTTP_MOVED_PERMANENTLY = 301
@@ -384,7 +370,7 @@ def check_manifest_count(local: int, response: Response) -> Finding:
 
 
 def range_targets(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The smallest and the largest fixture longer than the range (docs/12 §4: two files).
+    """The smallest and the largest fixture longer than the range (two files).
 
     The largest is above the 16 MiB multipart threshold today, so one of the two ranges is
     served from an object that was uploaded in parts.
@@ -457,7 +443,7 @@ def agent_token(agent: str) -> str:
 
 
 def check_agent_refused(agent: str, path: str, response: Response) -> Finding:
-    """A page naming the operator, served to a declared AI agent, is the failure (ADR-028)."""
+    """A page naming the operator, served to a declared AI agent, is the failure."""
     name = f"ai-agent:{agent_token(agent)} {path}"
     if response.status != HTTP_FORBIDDEN:
         return Finding(name, Status.STATUS, f"{response.status}, expected {HTTP_FORBIDDEN}")
@@ -513,8 +499,6 @@ def contract_findings(entries: list[dict[str, Any]]) -> list[Finding]:
     return findings
 
 
-# --- the legal pages' values (ADR-028, docs/13 §3b) --------------------------------------
-#
 # Every name and detail below is a fixed label, a path or a status code. Findings reach the
 # public run log and the health issue; the values never may, so no message is built from one.
 
@@ -643,7 +627,6 @@ def legal_findings() -> list[Finding]:
 
 #: IANA's RDAP bootstrap (data.iana.org/rdap/dns.json) names this server for `.dev`.
 RDAP_URL = f"https://pubapi.registry.google/rdap/domain/{SITE_HOST}"
-#: docs/11 §7.1 and RISK-05. Nothing else on this account warns before the domain lapses.
 RDAP_WARN_DAYS = 45
 #: Cloudflare renews edge certificates well before this; a closer date means renewal failed.
 TLS_WARN_DAYS = 14
@@ -740,8 +723,6 @@ def expiry_findings(now: dt.datetime | None = None) -> list[Finding]:
     ]
 
 
-# --- the site (docs/09 §3.3) ------------------------------------------------------------
-
 SECURITY_TXT_WARN_DAYS = 30
 #: docs/03 §4.3, as the `site_pages_headers` rule (H3) sets them on every page.
 EXPECTED_PAGE_HEADERS: dict[str, str] = {
@@ -752,8 +733,6 @@ EXPECTED_PAGE_HEADERS: dict[str, str] = {
     "permissions-policy": "camera=(), microphone=(), geolocation=()",
     "link": routes.LINK_HEADER,
 }
-#: Set only by the fixture rule (H1). On a page they mean its `/index.html` exclusion or its
-#: extension test no longer holds (docs/09 §3.2).
 FIXTURE_ONLY_HEADERS = ("cross-origin-resource-policy", "timing-allow-origin")
 LEGAL_META = f'<meta name="robots" content="{routes.LEGAL_ROBOTS}">'.encode()
 
@@ -823,7 +802,7 @@ def check_page_headers(path: str, response: Response, *, legal: bool) -> list[Fi
 
 def header_branch_findings(hashes: dict[str, str], responses: dict[str, Response]) -> list[Finding]:
     """The header rules' branches on real pages: `/`, a format page with and without its
-    slash, the legal pages, and a per-format index (docs/09 §3.2, ADR-032)."""
+    slash, the legal pages, and a per-format index."""
     prefix = f"{routes.FORMAT_INDEX_DIR}/"
     formats = sorted(
         key[len(prefix) : -len(".json")]
@@ -859,9 +838,6 @@ def header_branch_findings(hashes: dict[str, str], responses: dict[str, Response
     return findings
 
 
-#: docs/08 §3: one year, subdomains included, never preload. `.dev` is on the browser preload
-#: list by its TLD, so this header is defence in depth and an auditor's signal, not what
-#: enforces HTTPS — and a stray `preload` would ask for a listing nobody decided on.
 HSTS_MAX_AGE = 31_536_000
 
 
@@ -914,7 +890,7 @@ def display_asset_findings(responses: dict[str, Response]) -> list[Finding]:
 def site_findings(
     site_dir: Path, *, retry_after: int = 0, sleep: Callable[[float], None] = time.sleep
 ) -> list[Finding]:
-    """Every site key against this job's rebuild, never against the bucket (docs/09 §3.3)."""
+    """Every site key against this job's rebuild, never against the bucket."""
     hashes = site_hashes(site_dir)
     if not hashes:
         return [Finding(str(site_dir), Status.MISSING_OBJECT, "no built site; nothing compared")]
