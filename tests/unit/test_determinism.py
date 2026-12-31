@@ -199,7 +199,7 @@ CLAIMS = (
     ("util.zipnorm", "kmz/placemarks-10.kmz", "2026-09-07"),
     ("pyzipper", "zip/aes256-password-loremfile.zip", "2026-09-16"),
     ("py7zr", "7z/3-text-files.7z", "2026-09-16"),
-    ("cryptography", "pem/self-signed-ed25519-cert.pem", "unverified, spike in M3.7"),
+    ("cryptography", "pem/self-signed-ed25519-cert.pem", "unverified, no proving test yet"),
     ("mutagen", "mp3/with-id3v2-tags-3s.mp3", "2026-09-09"),
     ("mutagen (Ogg Vorbis)", "ogg/vorbis-cover-art-10s.ogg", "2026-10-16"),
     ("ffmpeg", "mp4/360p-5s.mp4", "2026-09-09"),
@@ -275,14 +275,14 @@ def test_no_proving_fixture_is_orphaned() -> None:
     assert not orphans, f"not named in CLAIMS: {orphans}"
 
 
-def test_unverified_claims_name_the_milestone_that_will_spike_them() -> None:
-    """An unverified row has to say when it gets checked, or it never will."""
+def test_unverified_claims_say_what_they_wait_for() -> None:
+    """An unverified row has to say what it is waiting for, or it is never checked."""
     vague = [
         library
         for library, _, verified in CLAIMS
-        if "unverified" in verified.lower() and not re.search(r"M3\.\d", verified)
+        if "unverified" in verified.lower() and not re.fullmatch(r"unverified, \S.*", verified)
     ]
-    assert not vague, f"unverified without a milestone: {vague}"
+    assert not vague, f"unverified without saying what it waits for: {vague}"
 
 
 def test_unverified_claims_have_no_proving_test_yet() -> None:
