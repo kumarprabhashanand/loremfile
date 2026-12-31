@@ -30,7 +30,7 @@
     },
     {
       "ref": "page_slash",
-      "description": "site pages: trailing slash → the extensionless key (ADR-032)",
+      "description": "site pages: trailing slash → the extensionless key",
       "enabled": true,
       "expression": "(ends_with(http.request.uri.path, \"/\") and http.request.uri.path ne \"/\" and not starts_with(http.request.uri.path, \"/_probe/\"))",
       "action": "rewrite",
@@ -44,7 +44,7 @@
     },
     {
       "ref": "format_index_json",
-      "description": "/{x}/index.json and /{x}/index.md → /_formats/{x}.json and .md (ADR-032)",
+      "description": "/{x}/index.json and /{x}/index.md → /_formats/{x}.json and .md",
       "enabled": true,
       "expression": "((ends_with(http.request.uri.path, \"/index.json\") or ends_with(http.request.uri.path, \"/index.md\")) and not starts_with(http.request.uri.path, \"/_\") and not starts_with(http.request.uri.path, \"/.well-known/\"))",
       "action": "rewrite",
