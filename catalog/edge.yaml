@@ -1,7 +1,3 @@
-# Edge-case fixtures (docs/05 §3.13). Every row declares its defect in `edge:`, and
-# validators/edge.py asserts that defect instead of the format's usual structure. For most
-# rows that means the file exists to be rejected, so "it parses" would be the wrong test;
-# for a `polyglot` it is the opposite — two readers must both accept it.
 format: edge
 family: edge
 mime: application/octet-stream

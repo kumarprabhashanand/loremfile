@@ -1,4 +1,3 @@
-# yaml fixtures (docs/05 §3.7). Launch-set rows only; the rest are P1b.
 format: yaml
 family: data
 mime: application/yaml

@@ -1,4 +1,3 @@
-# PowerPoint presentations (docs/05 §3.5). Every phase-1 row; the phase-2 rows follow.
 format: pptx
 family: documents
 mime: application/vnd.openxmlformats-officedocument.presentationml.presentation
@@ -7,7 +6,7 @@ description: >-
   16:9, title-and-content slides of Lorem Ipsum. The 4:3 shape has its own fixture
   rather than being a silent default.
 seo_title: "Sample PPTX files for testing, free, CC0 and hotlinkable"
-related: [docx, pdf]  # odp joins when M7 adds it
+related: [docx, pdf]
 fixtures:
   - name: with-chart.pptx
     phase: 1

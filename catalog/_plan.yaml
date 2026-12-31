@@ -1,20 +1,4 @@
-# The phase-1 plan: every row docs/05 §3 specifies as phase 1, in §3's order, 416 in all.
-#
-# Written by reading §3 section by section, not parsed from it. §5's family totals and
-# tests/unit/test_plan.py hold it. Not a catalog file: the loader skips names that begin
-# with an underscore, and a row here says what was planned, not what exists.
-#
-# What the file is not: a row added after the plan with phase 1 in its own catalog file
-# (the 1.9.0 to 1.11.0 variants, `csv/people-10-quoted-commas`, the two polyglots) is not
-# here; the test names each one with its reason (docs/05 §5, "The plan index").
-# "What is left to build" is this list minus catalog/*.yaml, never §5 minus the manifest.
-#
-# Two kinds of row were restored from the 1.1.0 text of §3 after a later rewrite dropped
-# their (P1): `tiff/lzw-640x480` and `tiff/multipage-3pages` (1.9.0), `mkv/multi-audio-2-
-# tracks-720p-5s` and `mkv/with-subtitles-720p-5s` (1.10.0), `parquet/people-1000-gzip` and
-# `parquet/nested-types` (1.10.0). §3 was corrected in the same change.
 rows:
-  # 3.1 pdf
   - {format: pdf, name: a4-1page.pdf}
   - {format: pdf, name: a4-3pages.pdf}
   - {format: pdf, name: a4-10pages.pdf}
@@ -34,7 +18,6 @@ rows:
   - {format: pdf, name: 1mb.pdf}
   - {format: pdf, name: 10mb.pdf}
 
-  # 3.2 images
   - {format: png, name: 1x1.png}
   - {format: png, name: 100x100.png}
   - {format: png, name: 640x480.png}
@@ -84,7 +67,6 @@ rows:
   - {format: tiff, name: multipage-3pages.tiff}
   - {format: ico, name: favicon-16-32-48.ico}
 
-  # 3.3 video
   - {format: mp4, name: 360p-5s.mp4}
   - {format: mp4, name: 720p-5s.mp4}
   - {format: mp4, name: 720p-30s.mp4}
@@ -118,7 +100,6 @@ rows:
   - {format: hls, name: 720p-10s/seg-003.ts}
   - {format: hls, name: 720p-10s/seg-004.ts}
 
-  # 3.4 audio
   - {format: mp3, name: sine-440hz-3s.mp3}
   - {format: mp3, name: sine-440hz-30s.mp3}
   - {format: mp3, name: stereo-lr-5s.mp3}
@@ -147,7 +128,6 @@ rows:
   - {format: aac, name: adts-30s.aac}
   - {format: aiff, name: 3s.aiff}
 
-  # 3.5 office documents
   - {format: docx, name: 1page.docx}
   - {format: docx, name: 10pages.docx}
   - {format: docx, name: with-images.docx}
@@ -185,7 +165,6 @@ rows:
   - {format: epub, name: epub2-3chapters.epub}
   - {format: epub, name: with-images.epub}
 
-  # 3.6 text
   - {format: txt, name: lorem-1kb.txt}
   - {format: txt, name: lorem-10kb.txt}
   - {format: txt, name: lorem-100kb.txt}
@@ -244,7 +223,6 @@ rows:
   - {format: ipynb, name: simple-with-outputs.ipynb}
   - {format: har, name: simple-3-requests.har}
 
-  # 3.7 data
   - {format: csv, name: people-10.csv}
   - {format: csv, name: people-1000.csv}
   - {format: csv, name: people-100k.csv}
@@ -327,7 +305,6 @@ rows:
   - {format: kml, name: placemarks-10.kml}
   - {format: kmz, name: placemarks-10.kmz}
 
-  # 3.8 archives
   - {format: zip, name: 3-text-files.zip}
   - {format: zip, name: nested-directories.zip}
   - {format: zip, name: 100-files.zip}
@@ -362,13 +339,11 @@ rows:
   - {format: 7z, name: 3-text-files.7z}
   - {format: 7z, name: lzma2-1mb.7z}
 
-  # 3.9 fonts
   - {format: ttf, name: loremfile-sans.ttf}
   - {format: otf, name: loremfile-sans.otf}
   - {format: woff, name: loremfile-sans.woff}
   - {format: woff2, name: loremfile-sans.woff2}
 
-  # 3.10 raw bytes
   - {format: bin, name: 1-byte.bin}
   - {format: bin, name: 1kb.bin}
   - {format: bin, name: 10kb.bin}
@@ -393,7 +368,6 @@ rows:
   - {format: bin, name: ones-1mb.bin}
   - {format: bin, name: incrementing-1mb.bin}
 
-  # 3.11 calendar, contacts, mail
   - {format: ics, name: single-event.ics}
   - {format: ics, name: all-day-event.ics}
   - {format: ics, name: recurring-weekly-rrule.ics}
@@ -410,13 +384,11 @@ rows:
   - {format: eml, name: utf8-encoded-subject-and-names.eml}
   - {format: mbox, name: 3-messages.mbox}
 
-  # 3.12 certificates and misc binary
   - {format: pem, name: self-signed-ed25519-cert.pem}
   - {format: pem, name: csr-ed25519.pem}
   - {format: der, name: self-signed-ed25519-cert.der}
   - {format: wasm, name: minimal-add.wasm}
 
-  # 3.13 edge cases
   - {format: edge, name: zero-byte.pdf}
   - {format: edge, name: zero-byte.txt}
   - {format: edge, name: zero-byte.json}

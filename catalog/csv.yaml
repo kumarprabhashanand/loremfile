@@ -1,4 +1,3 @@
-# csv fixtures (docs/05 §3.7). Launch-set rows only; the rest are P1b.
 format: csv
 family: data
 mime: text/csv

@@ -1,4 +1,3 @@
-# The generated font family (docs/05 §3.9, ADR-018). Launch-set rows only.
 format: otf
 family: fonts
 mime: font/otf

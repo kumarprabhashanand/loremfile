@@ -1,4 +1,3 @@
-# Web app manifests (docs/05 §3.6). Launch-set rows only.
 format: webmanifest
 family: web
 mime: application/manifest+json

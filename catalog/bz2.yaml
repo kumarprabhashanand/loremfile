@@ -1,4 +1,3 @@
-# Single-stream bzip2 compression (docs/05 §3.8). Launch-set rows only.
 format: bz2
 family: archives
 mime: application/x-bzip2

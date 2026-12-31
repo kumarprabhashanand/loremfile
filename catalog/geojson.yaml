@@ -1,4 +1,3 @@
-# geojson fixtures (docs/05 §3.7). Launch-set rows only; the rest are P1b.
 format: geojson
 family: data
 mime: application/geo+json

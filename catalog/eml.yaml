@@ -1,4 +1,3 @@
-# RFC 822 messages (docs/05 §3.11). Launch-set rows only.
 format: eml
 family: calendar-mail
 mime: message/rfc822

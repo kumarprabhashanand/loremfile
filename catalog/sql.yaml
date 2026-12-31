@@ -1,4 +1,3 @@
-# sql fixtures (docs/05 §3.7). Launch-set rows only; the rest are P1b.
 format: sql
 family: data
 mime: application/sql

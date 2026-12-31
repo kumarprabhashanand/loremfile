@@ -1,6 +1,3 @@
-# Controlled tag vocabulary (docs/05 §4). A fixture may only use tags listed here;
-# tests/unit/test_catalog.py fails on anything else. Adding a tag is a catalog PR that
-# also updates docs/05 §4.
 tags:
   # families
   - document

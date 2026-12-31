@@ -1,4 +1,3 @@
-# Excel workbooks (docs/05 §3.5). Every phase-1 row; the phase-2 rows follow.
 format: xlsx
 family: documents
 mime: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
@@ -7,7 +6,7 @@ description: >-
   two sizes, formulas that carry cached results so a non-calculating reader still sees
   numbers, and one sheet holding every cell type and number format worth testing.
 seo_title: "Sample XLSX files for testing, free, CC0 and hotlinkable"
-related: [csv, docx, parquet]  # ods joins when M7 adds it
+related: [csv, docx, parquet]
 fixtures:
   - name: 1sheet-10rows.xlsx
     phase: 1
