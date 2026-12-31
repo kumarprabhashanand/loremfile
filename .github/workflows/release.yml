@@ -1,10 +1,3 @@
-# Release archives on a version tag (docs/09 §3.5, ADR-007).
-#
-# THE BYTES COME FROM PRODUCTION. Every member is fetched from https://loremfile.dev as any
-# client would and verified against the manifest hash before it enters the archive. The
-# archive is the restore path when the bucket is gone (docs/11 §7.6), so it has to hold what
-# was served: an archive of rebuilt fixtures would prove only that the generators still run.
-#
 # NO ENVIRONMENT, AND NO SECRET. `production` admits only `main`, so a job started by a tag
 # could not read its secrets, and this workflow needs none: the fetch is public and
 # GITHUB_TOKEN creates the release. `contents: write` belongs to the one job that publishes.
@@ -24,7 +17,6 @@ permissions:
   contents: read
 
 jobs:
-  # tools/TOOLCHAIN_DIGEST is the only place the digest lives (docs/09 §2).
   setup:
     runs-on: ubuntu-24.04
     outputs:
@@ -54,10 +46,6 @@ jobs:
       - name: Install the package
         run: pip install -e . --no-deps
 
-      # actions/checkout marks the repository safe only in a temporary global git config it
-      # creates for its own step, so git in any later step of this container is refused as
-      # "dubious ownership". The first rehearsal (run 34982012684) died on exactly that, in
-      # `git tag --merged HEAD` (docs/09 §3.5). tests/unit/test_workflow_git.py pins the rule.
       - name: Let git read the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
@@ -99,10 +87,6 @@ jobs:
       - name: Install the package
         run: pip install -e . --no-deps
 
-      # actions/checkout marks the repository safe only in a temporary global git config it
-      # creates for its own step, so git in any later step of this container is refused as
-      # "dubious ownership". The first rehearsal (run 34982012684) died on exactly that, in
-      # `git tag --merged HEAD` (docs/09 §3.5). tests/unit/test_workflow_git.py pins the rule.
       - name: Let git read the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 

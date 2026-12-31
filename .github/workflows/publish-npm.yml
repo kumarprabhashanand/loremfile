@@ -1,5 +1,3 @@
-# Publishes the npm client (docs/09 §3.8).
-#
 # THE NAME OF THIS FILE IS PART OF THE CREDENTIAL. npm's trusted publisher for the package
 # `loremfile` names the repository, the environment `npm` and this workflow's filename;
 # renaming it breaks the trust relationship rather than any code, and the failure arrives at
@@ -8,12 +6,6 @@
 # There is no token anywhere. `npm stage publish` exchanges a short-lived OIDC identity minted
 # for this workflow in this repository for a token scoped to this one package, which is why
 # `id-token: write` is asked for on the publishing job alone.
-#
-# THIS WORKFLOW STAGES; A PERSON PUBLISHES. The trusted publisher allows `npm stage publish`
-# and not `npm publish`, so a green run leaves the version in npm's staging area, invisible to
-# installs, until a maintainer approves it with two-factor authentication on npmjs.com or with
-# `npm stage approve` — which no OIDC token can do (runbook §7.13). `npm-v*` tags are not
-# protected by a ruleset; this gate is what stands between a pushed tag and a live release.
 name: publish-npm
 
 on:

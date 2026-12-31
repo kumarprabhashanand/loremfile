@@ -1,8 +1,3 @@
-# Builds and publishes the pinned toolchain image (docs/06 §9, docs/09 §3.6).
-#
-# Every other workflow runs its jobs *inside* this image, referenced by the digest in
-# tools/TOOLCHAIN_DIGEST. Because of that, this workflow must run at least once before
-# ci.yml is enabled (M1.5) — otherwise there is no digest to reference.
 name: toolchain
 
 on:
@@ -156,13 +151,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
           echo "$REF" > tools/TOOLCHAIN_DIGEST
-          # Nothing else to rewrite: every workflow reads this file through a `setup`
-          # job and refers to its output, so the digest lives in exactly one place.
-          # Rewriting .github/workflows/*.yml here is what required `workflows: write`,
-          # which GITHUB_TOKEN does not have — the push was rejected with "refusing to
-          # allow a GitHub App to create or update workflow .github/workflows/ci.yml".
-          # manifest.json records the image that generated the fixtures. The command
-          # arrives in M1.6, so only run it once both exist.
           if [ -f manifest.json ] && command -v loremfile >/dev/null 2>&1; then
             loremfile manifest update
           fi

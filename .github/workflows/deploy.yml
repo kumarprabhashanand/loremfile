@@ -1,21 +1,3 @@
-# Publish fixtures to R2 (docs/09 §3.2).
-#
-# Per-merge deployment is a correctness requirement here, not an optimisation. Fixtures
-# marked `expected_drift` cannot be rebuilt byte for byte on other hardware (docs/06 §4),
-# so between the pull request and the deploy their bytes exist only in the
-# `carry-forward-fixtures` artifact — which expires after 90 days (docs/15 M3).
-#
-# TWO BLOCKING GATES, both enforced in `loremfile upload` rather than here, so they hold
-# for a local dry run too:
-#   1. No upload to a prefix without a **committed** bucket lock rule in
-#      `infra/r2-locks.json`. The deploy's token cannot read the rules R2 actually holds
-#      (`08` §6), so this gate proves the rule was written down, not that the bucket
-#      enforces it — `audit.yml`'s `audit_bucket_locks` compares committed with applied.
-#      The M3 deferral of locks ends at the first deploy: publishing onto an unlocked
-#      prefix leaves those objects mutable by a leaked T2, the threat ADR-023 closes.
-#   2. No regeneration of an `expected_drift` path. Those bytes come from the artifact or
-#      the deploy fails; it never substitutes a rebuild.
-#
 # NOT HERE: `loremfile infra audit`. `audit.yml` runs it weekly and on dispatch, in the
 # same `loremfile-zone` concurrency group, and opens an `infra-drift` issue on a real
 # difference. This workflow's `infra apply --dry-run` already reports what differs.
@@ -27,11 +9,6 @@
 # wrong order. Four runs discharged that: a dry run (161 planned, 0 written), then three
 # staged deploys — 10 objects, then 1 over the multipart path, then the remaining 150 —
 # each verified against `docs/03` §4.1 before the next was dispatched.
-#
-# Enabling it also closes a window that dispatch-only left open. Fixtures marked
-# `expected_drift` are fulfillable only by the artifact of the run that built them, so
-# adopting their manifest entries starts a 90-day clock; with publication following a
-# merge rather than someone remembering, that clock never starts (`11` §7.9b).
 name: deploy
 
 on:
@@ -61,9 +38,6 @@ on:
         description: Upload every site file, even unchanged ones
         type: boolean
         default: false
-      # The alerting drill (docs/11 §7.11): fail one stage on purpose, in a real deploy, and
-      # watch its issue open; the next clean deploy closes it. Never set on a push. `mode`
-      # defaults to dry-run, so the first step refuses a drill that forgot to change it.
       inject_failure:
         description: Drill only, with mode deploy. Fail the publish or the verify stage on purpose
         type: choice
@@ -73,13 +47,6 @@ on:
           - publish
           - verify
 
-# One group for every job that reads or writes the zone's desired state: this workflow,
-# infra.yml, and audit.yml's `infra` job (ADR-029). Never cancel one midway: a cancelled
-# upload or apply leaves the zone in a state nothing described. health.yml stays outside.
-# `queue: max` keeps up to 100 runs pending, in order, instead of letting a newer arrival
-# cancel the one pending (ADR-029). GitHub accepts it and honours it (probe runs 39021284958,
-# 39021291133, 39021297969, 2026-10-17); actionlint 1.7.12 does not know the key, and
-# .github/actionlint.yaml silences that one diagnostic.
 concurrency:
   group: loremfile-zone
   queue: max
@@ -93,7 +60,6 @@ permissions:
   actions: read
 
 jobs:
-  # tools/TOOLCHAIN_DIGEST is the only place the digest lives (docs/09 §2).
   setup:
     runs-on: ubuntu-24.04
     outputs:
@@ -148,12 +114,6 @@ jobs:
         id: install
         run: pip install -e . --no-deps
 
-      # actions/checkout marks the repository safe only in a temporary global git config it
-      # creates for its own step, so git in any later step of this container is refused as
-      # "dubious ownership" (docs/09 §3.5). `manifest check` and `infra changed` both run git.
-      # Until 2026-09-15 this job worked by accident: `manifest check` calls
-      # `build.merge_base_manifest`, which writes `safe.directory` into the container's global
-      # config as a side effect. tests/unit/test_workflow_git.py pins the explicit step.
       - name: Let git read the checkout
         id: git_safe
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -292,13 +252,6 @@ jobs:
         if: env.MODE == 'deploy'
         run: loremfile purge --site
 
-      # Changed since the zone last converged: the head of the most recent successful push
-      # run of this workflow on main, other than this run (ADR-029). Not HEAD~1 — a deploy
-      # cancelled before it ran never runs, so an infra/ change in its commit
-      # was invisible from a newer commit that did not touch infra/. No such run: changed. A
-      # lookup that fails fails this step and is never read as either answer, because an
-      # apply nobody needed is not harmless: it converges `security_level` and switches off
-      # Under Attack Mode mid-incident (docs/11 §7.4).
       - name: Decide whether infra/ changed since the last successful deploy
         id: infra_changed
         env:
@@ -306,8 +259,6 @@ jobs:
         run: |
           loremfile infra changed --exclude-run "$GITHUB_RUN_ID" --head "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
-      # Prints the target zone id and hostname before anything could write; the account
-      # holds unrelated production zones (docs/10 §3).
       - name: Show what an infra apply would do
         id: infra_dry_run
         run: loremfile infra apply --dry-run
@@ -318,12 +269,6 @@ jobs:
           env.MODE == 'deploy'
           && (steps.infra_changed.outputs.changed == 'true' || inputs.apply_infra)
         run: loremfile infra apply
-
-      # `loremfile infra audit` is listed here by docs/09 §3.2 and does not exist: only
-      # `apply.py` landed in M2.2. It arrives with `audit.yml`, in the second half of
-      # M4.4, and is added to this workflow by that milestone. A step that cannot run is
-      # a guaranteed red cross, and a red cross nobody can fix is one everybody learns to
-      # ignore.
 
       # Not in dry-run: nothing has been published, so every fixture would 404 and the
       # run would be red for a reason that has nothing to do with what it was testing.
@@ -365,12 +310,6 @@ jobs:
         continue-on-error: true
         run: loremfile indexnow --changed-from build/site-upload.json
 
-  # The deploy writes to production, so its failures open issues like every other workflow's
-  # (docs/09 §3.2, docs/11 §7.7): "Deploy did not publish cleanly" when a step before the
-  # check failed, which may leave production half-updated, and "Deploy published but did not
-  # verify" when only the check failed. De-duplicated by label and title, so a transient edge
-  # error that recurs is one issue with comments; each closes on the next full deploy.
-  #
   # A job of its own, not `failure()` steps in `deploy`: `always()` here also runs after a
   # timeout or a cancellation, and the deploy job never needs `issues: write`. A dry run
   # publishes nothing and reports nothing.
