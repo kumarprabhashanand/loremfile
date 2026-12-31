@@ -1,5 +1,3 @@
-# Pull-request gate (docs/09 §3.1).
-#
 # Deliberately not run on push to main: deploy.yml re-runs the same generate, validate
 # and check steps on the merged commit, so a second run here would only duplicate compute.
 #
@@ -20,11 +18,6 @@ permissions:
   contents: read
 
 jobs:
-  # tools/TOOLCHAIN_DIGEST is the only place the digest lives (docs/09 §2). Jobs read it
-  # here and refer to the output, so a digest bump touches one file and no workflow —
-  # which is also why `propose-digest-bump` needs no `workflows: write`.
-  # Verified before adopting: `container.image` does accept `needs.*.outputs.*` on
-  # GitHub-hosted runners (spike run 34354550593 pulled and created the container).
   setup:
     runs-on: ubuntu-24.04
     outputs:
@@ -58,10 +51,6 @@ jobs:
         # No path: `files` in pyproject.toml lists the trees, so the client is checked too.
         run: mypy
 
-      # actions/checkout marks the repository safe only in a temporary global git config it
-      # creates for its own step, so git in a later step of this container is refused as
-      # "dubious ownership" (docs/09 §3.5). check_lock.sh trusts its own `$(pwd)` too; this
-      # makes the job's trust explicit, as tests/unit/test_workflow_git.py requires.
       - name: Let git read the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
@@ -188,9 +177,6 @@ jobs:
       - name: Install the package
         run: pip install -e . --no-deps
 
-      # Which CPU built these bytes. Media fixtures differ between CPU models
-      # (docs/06 §4); without this line the correlation cannot be made after the fact,
-      # and the question "is it the hardware or the encoder?" stays open forever.
       - name: Record the CPU this runner has
         run: |
           grep -m1 '^model name' /proc/cpuinfo || true
@@ -234,7 +220,7 @@ jobs:
               echo '### Manifest disagrees with the bytes this runner produced'
               echo
               echo 'Encoder libraries dispatch on CPU features, so an author machine and'
-              echo 'CI can differ (docs/06 §4). CI is the authority: commit these entries.'
+              echo 'CI can differ. CI is the authority: commit these entries.'
               echo
               echo '```json'
               cat manifest-check.txt
@@ -265,11 +251,6 @@ jobs:
           node --test worker/mcp.test.mjs
 
       - name: Fixture inventory
-        # Deliberately *not* the fixture bytes. docs/09 §3.1 asks for a `new-fixtures`
-        # artifact of build/fixtures; that directory is already 243 MB at M3.1 and would
-        # be ~620 MB at launch, on every pull request, against a free-tier storage quota.
-        # The hashes and sizes are what a reviewer actually reads, and they are 4 KB.
-        # Revisit if paying for the bytes ever becomes the better trade (see docs/19).
         run: |
           cd build/fixtures
           find . -type f -printf '%s\t%p\n' | sort -k2 > "$GITHUB_WORKSPACE/inventory.txt"
@@ -284,11 +265,6 @@ jobs:
           # produced which bytes, and the correlation is worthless if it expires first.
           retention-days: 90
 
-      # The carry-forward store. Fixtures marked `expected_drift` do not reproduce
-      # byte for byte on different hardware (docs/06 §4), so the bytes the manifest
-      # describes cannot be rebuilt on demand — they exist only here until the deploy
-      # publishes them. Six paths, about 69 MB, rather than the whole 500 MB build
-      # directory that docs/09 §3.1 originally asked for and M3.1 dropped.
       - name: Collect the fixtures that cannot be rebuilt
         id: drift
         run: |

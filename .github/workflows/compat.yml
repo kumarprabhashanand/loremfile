@@ -1,12 +1,3 @@
-# /compat: how standard libraries read our files (docs/07 §8).
-#
-# One job fetches the corpus from production and shares it; one job per runtime version gives it
-# to that version's readers; a last job merges the parts into compat/results/. Never a required
-# check, and nothing here touches the toolchain image, the lock or a deploy: the runtimes are the
-# latest supported ones, recorded and never pinned, because the question is what a fresh install
-# does. The results in a pull request come from that pull request's own run (`gh run download`),
-# never from a laptop. The first day of each month's scheduled run is what the monthly maintenance
-# pull request refreshes `compat/results/` from (docs/11 section 3).
 name: compat
 
 on:

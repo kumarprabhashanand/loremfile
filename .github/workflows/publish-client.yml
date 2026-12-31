@@ -1,5 +1,3 @@
-# Publishes the client to PyPI (docs/09 §3.7, the CLI spec).
-#
 # THE NAME OF THIS FILE IS PART OF THE CREDENTIAL. PyPI's pending publisher for the
 # project `loremfile` names the repository, the environment `pypi` and this workflow's
 # filename; renaming it breaks the trust relationship rather than any code, and the
