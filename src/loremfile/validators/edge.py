@@ -1,4 +1,4 @@
-"""Validator for the edge cases (docs/06 §6, docs/05 §3.13).
+"""Validator for the edge cases.
 
 Every other validator asks "is this a good file of its format?". This one asks the
 opposite: the catalog declares a defect, and the fixture has to *have* that defect. A

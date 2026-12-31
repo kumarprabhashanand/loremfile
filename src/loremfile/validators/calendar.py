@@ -1,4 +1,4 @@
-"""Validators for the calendar and contact formats (docs/06 §6).
+"""Validators for the calendar and contact formats.
 
 Each file is read back by a library that did not write it — `icalendar` for calendars,
 `vobject` for contacts — and described by what that reader found. The timestamps get their

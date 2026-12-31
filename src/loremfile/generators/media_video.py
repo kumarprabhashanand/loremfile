@@ -1,4 +1,4 @@
-"""Video fixtures: mp4, webm, mkv, mov, avi, ogv, ts (docs/05 §3.3).
+"""Video fixtures: mp4, webm, mkv, mov, avi, ogv, ts.
 
 Every fixture is `testsrc2` — ffmpeg's synthetic test pattern — plus a 440 Hz sine, so
 nothing here is derived from anyone's footage. The bit-exact flags live in
@@ -26,8 +26,6 @@ AUDIO_SOURCE = "sine=frequency=440:sample_rate=48000"
 AUDIO_BITRATE = "128k"
 AUDIO_BITS_PER_SECOND = 128_000
 
-#: x264 settings from docs/05 §3.3. `threads=1` is repeated inside `-x264-params`
-#: because the global `-threads 1` does not reach the encoder's own thread pool.
 X264_ARGS = ("-preset", "medium", "-crf", "23", "-pix_fmt", "yuv420p", "-x264-params", "threads=1")
 
 
@@ -81,7 +79,7 @@ def mp4(
     `rotation` is the clockwise turn, in degrees, that the video track's display matrix asks
     a player to apply. The encode is the unrotated one, byte for byte: only the matrix moves.
     `x264_asm` names the instruction sets x264 may use (`asm=` in `-x264-params`), which
-    pins the kernels it would otherwise pick from the CPU it finds (docs/06 §4).
+    pins the kernels it would otherwise pick from the CPU it finds.
     """
     args = _inputs(width, height, fps, duration, audio)
     args += ["-c:v", encoder_for("h264"), *_x264_args(x264_asm)]
@@ -207,7 +205,7 @@ def mkv_tracks(
     """H.264 in Matroska with one AAC track per tone, and optionally SRT and chapters.
 
     What sets each mkv fixture apart lives in the container, not the codec: a second
-    audio track, an embedded subtitle track, or a chapter list (docs/05 §3.3).
+    audio track, an embedded subtitle track, or a chapter list.
     """
     ctx.workdir.mkdir(parents=True, exist_ok=True)
     workdir = ctx.workdir
@@ -368,7 +366,7 @@ def mp4_sized(
     height: int = 720,
     fps: int = 30,
 ) -> bytes:
-    """An MP4 of about ``size`` bytes at a fixed duration (docs/05 §6).
+    """An MP4 of about ``size`` bytes at a fixed duration.
 
     Two passes, with the rate held flat so the result lands near the analytic bitrate on
     the first attempt. `fit` is still in the loop because muxer overhead and the final
@@ -422,11 +420,6 @@ def mp4_sized(
         )
         return target.read_bytes()
 
-    # docs/05 §6 originally discounted this by 0.97 to leave room for muxer overhead.
-    # Measured, the overhead is far smaller than that, and the discount put 1mb.mp4 at
-    # 4.85% under target — inside the 5% tolerance, but one encoder change away from
-    # failing the build. The analytic value is used undiscounted and `fit` corrects what
-    # is left; §6 records the measurement.
     start = round(size * 8 / duration - AUDIO_BITS_PER_SECOND)
     _, payload = fit(size, APPROX_TOLERANCE, make, n0=start, n_min=10_000, n_max=200_000_000)
     return payload

@@ -1,4 +1,4 @@
-"""PDF fixtures (docs/05 §3.1).
+"""PDF fixtures.
 
 fpdf2 writes a creation date, a producer and a creator into every document, and derives
 the file ID from the content. All three are pinned here — the clock the determinism
@@ -44,9 +44,6 @@ FIXED_DATE = dt.datetime(2020, 1, 1, tzinfo=dt.UTC)
 
 PAGE_SIZES = {"a4": "A4", "letter": "Letter", "a5": "A5"}
 
-#: The core fonts are Latin-1 only, and these fixtures deliberately embed no font
-#: (docs/05 §3.1). Anything outside Latin-1 — an em dash, a curly quote — makes fpdf2
-#: raise, which is the correct behaviour and is why every string here stays in range.
 CORE_FONT_ENCODING = "latin-1"
 
 #: Paragraph count that fits one A4 page at 11pt with 14pt leading.
@@ -514,18 +511,13 @@ def form(ctx: GeneratorContext) -> bytes:
     return out.getvalue()
 
 
-#: One 512-wide plate at quality 90 is about 236 KB, which is the granularity the page
-#: count alone would give. docs/05 §6 said "n = pages"; that cannot hit a 5 % window —
-#: for a 1 MB target, four plates give 946 KB and five give 1.18 MB, and the tolerance
-#: band sits in the gap. The page count is therefore derived from the target and the
-#: fitted parameter is the plate *height*, which moves the total smoothly and linearly.
 PLATE_WIDTH = 512
 APPROX_PLATE_BYTES = 236_000
 
 
 @generator(parallel_safe=False)
 def sized(ctx: GeneratorContext, *, size: int) -> bytes:
-    """A4 pages each embedding one incompressible seeded-noise JPEG (docs/05 §6)."""
+    """A4 pages each embedding one incompressible seeded-noise JPEG."""
     pages = max(1, round(size / APPROX_PLATE_BYTES))
 
     def plate(index: int, height: int) -> bytes:
@@ -533,7 +525,6 @@ def sized(ctx: GeneratorContext, *, size: int) -> bytes:
         noise = ctx.stream(needed + pages)[index : index + needed]
         image = Image.frombytes("RGB", (PLATE_WIDTH, height), noise)
         buffer = io.BytesIO()
-        # Default 4:2:0 subsampling, which matches the ~250 KB docs/05 §6 estimates.
         image.save(buffer, format="JPEG", quality=90)
         return buffer.getvalue()
 

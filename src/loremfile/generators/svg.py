@@ -1,4 +1,4 @@
-"""SVG fixtures (docs/05 §3.2).
+"""SVG fixtures.
 
 Hand-written markup, deliberately. **No `<script>`, no event handlers, no external
 references** — `validators/policy.py` rejects all three, and SVG is the format where a

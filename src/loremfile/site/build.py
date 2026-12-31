@@ -1,7 +1,7 @@
-"""`loremfile site build`: the static site, rendered at one commit (docs/07 §4).
+"""`loremfile site build`: the static site, rendered at one commit.
 
 Deterministic for a commit: the only date read is the committer date, so the daily health
-check rebuilds the deployed site and compares every key with production (docs/09 §3.3).
+check rebuilds the deployed site and compares every key with production.
 """
 
 from __future__ import annotations
@@ -29,7 +29,6 @@ from loremfile.catalog import Catalog, FormatCatalog
 from loremfile.manifest import Manifest, alias_original, is_alias
 from loremfile.site import compat, defaults, icons, markdown, mcp, page_dates, routes
 
-#: docs/05 §8, in order.
 POPULAR = (
     "pdf/a4-3pages.pdf",
     "png/640x480.png",
@@ -65,7 +64,6 @@ AGENT_SETUP_KEY = "agent-setup.md"
 SETUP_LINE = f"Read {config.BASE_URL}{AGENT_SETUP_KEY} and set up loremfile for me."
 CHECK_PROMPT = "Find a small sample PDF and give me its URL and SHA-256."
 
-#: docs/05 §5, in order.
 FAMILIES = (
     ("documents", "Documents"),
     ("images", "Images"),
@@ -350,7 +348,7 @@ class Page:
 
     @property
     def listed(self) -> bool:
-        """In the sitemap and the structured data; ADR-028 keeps the operator's pages out."""
+        """In the sitemap and the structured data; the operator's pages are kept out."""
         return self.robots is None
 
 
@@ -369,7 +367,7 @@ class BuildReport:
 
 
 def committed_at(root: Path) -> dt.datetime:
-    """The committer date of HEAD: the build's only clock (docs/07 §4)."""
+    """The committer date of HEAD: the build's only clock."""
     executable = shutil.which("git")
     if executable is None:
         raise SiteError("git is not on PATH")
@@ -406,9 +404,6 @@ DESCRIPTION_LIMIT = 155
 #: for short descriptions and 79 of the 98 sitemap pages were under 120 characters; every
 #: built page is held to [DESCRIPTION_FLOOR, DESCRIPTION_LIMIT] by test_site_build.py.
 DESCRIPTION_FLOOR = 120
-#: The formats with search demand: twelve from 2026-10-22, sqlite, tiff, avi and eml from
-#: 2026-11-08. Their titles lead with the words people type (`demand_title`); ogg and arrow keep
-#: 1.9.0's labelled title. What a member changes is listed in docs/05 §1 rule 9.
 DEMAND_FORMATS = frozenset(
     {"mp3", "mp4", "parquet", "docx", "pptx", "mkv", "png", "jpg", "pdf", "csv", "zip", "wav"}
     | {"avi", "sqlite", "tiff", "eml"}
@@ -424,7 +419,7 @@ def demand_title(fmt: str, sizes: list[int]) -> str:
     """`{Name} test files: free sample downloads, {smallest} to {largest}`, from the manifest.
 
     One file reads singular with its size, and a title that would pass TITLE_LIMIT loses its
-    sizes before it loses a word people type. It carries no brand suffix (docs/05 §1 rule 9).
+    sizes before it loses a word people type. It carries no brand suffix.
     """
     name = TITLE_NAMES.get(fmt, label(fmt))
     if len(sizes) == 1:
@@ -443,7 +438,7 @@ def labelled_title(name: str, labels: list[str], head: str = "Sample {name} file
     """`{head}: {labels}`, cut at the last whole label that fits.
 
     No brand suffix and no adjectives: the title leads with what the page holds, in the
-    order the catalog lists it (docs/05 §1 rule 9). The head is never cut: a word people
+    order the catalog lists it. The head is never cut: a word people
     type is worth more than a label, so a first label too long to follow it stops the build
     until it is shortened.
     """
@@ -511,7 +506,7 @@ MEASURED_TAIL_ONE = (
 def measured_description(name: str, sizes: list[int]) -> str:
     """The labelled description without its labels, for a format whose files carry none.
 
-    Every number is the manifest's, so no page needs authoring (docs/05 §1 rule 9), and it
+    Every number is the manifest's, so no page needs authoring, and it
     says "test" because that is the word people search with. A format with no file left to
     count (a takedown of the last one) still gets a sentence instead of stopping the build.
     """
@@ -898,7 +893,7 @@ DateOf = Callable[[str], dt.date | None]
 def start_here(
     fmt: str, entry: dict[str, Any], alias: dict[str, Any] | None = None
 ) -> dict[str, Any]:
-    """What a format page's "Start here" block shows of its default file (docs/05 §8): the
+    """What a format page's "Start here" block shows of its default file: the
     URL to copy, the size and type, and a preview only where a browser draws or plays it.
 
     The URL is the format's `sample.{ext}` alias where it has one, which serves the same bytes
@@ -960,9 +955,6 @@ def format_pages(
         sizes = [e["bytes"] for e in active]
         title = f"{info.seo_title} · loremfile.dev"
         description = measured_description(label(fmt), sizes)
-        # The labelled shape, only where every recommended file has a label (docs/05 §1
-        # rule 9): ogg and arrow keep a labelled title, and the demand formats a labelled
-        # description under the title of `demand_title`.
         labels = page_labels(info, served)
         if labels:
             title = labelled_title(label(fmt), labels)
@@ -1471,7 +1463,7 @@ def replacements_page(root: Path, manifest: Manifest) -> Page:
 
 
 def compat_pages(root: Path) -> list[Page]:
-    """/compat and /compat/{format}, from the committed results alone (docs/20).
+    """/compat and /compat/{format}, from the committed results alone.
 
     Every sentence about a library is generated by `site/compat.py` from `compat/results/`; the
     build fetches nothing, and results that do not hold together stop it.
@@ -1569,7 +1561,7 @@ def llms(
     *,
     full: bool,
 ) -> bytes:
-    """docs/04 §5. Lists fixtures and formats only, never a legal page (ADR-028)."""
+    """docs/04 §5. Lists fixtures and formats only, never a legal page."""
     base = config.BASE_URL
     lines = [
         "# loremfile.dev",
@@ -1680,10 +1672,6 @@ def agent_setup() -> bytes:
     return ("\n".join(lines) + "\n").encode()
 
 
-#: Indexable pages the sitemap leaves out (2026-10-16). Indexed-page count is the RISK-18
-#: tripwire (docs/17), and a sitemap that lists pages nobody wants in search makes that
-#: count wrong by construction. They stay indexable and linked from every footer; this
-#: only stops asking for them. The two operator pages are out anyway, as noindex.
 NOT_IN_SITEMAP = frozenset({"legal", "legal/license", "legal/terms"})
 
 

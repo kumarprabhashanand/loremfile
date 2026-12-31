@@ -1,4 +1,4 @@
-"""Edge-case fixtures — files that are deliberately wrong (docs/05 §3.13).
+"""Edge-case fixtures — files that are deliberately wrong.
 
 Every fixture here declares its defect in the catalog's `edge` block, and the validator
 asserts that defect rather than the format's usual structure. Most of these files exist to

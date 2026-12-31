@@ -1,4 +1,4 @@
-"""Geographic fixtures — geojson, gpx, kml, kmz (docs/05 §3.7).
+"""Geographic fixtures — geojson, gpx, kml, kmz.
 
 Coordinates are generated inside a fixed bounding box over open ocean south-west of
 Africa, so no fixture names or implies a real place. Elevations and timestamps are

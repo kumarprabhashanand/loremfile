@@ -1,4 +1,4 @@
-"""A deploy's outcome as the two `deploy` issues (docs/09 §3.2, docs/11 §7.7).
+"""A deploy's outcome as the two `deploy` issues.
 
 The deploy is the only workflow that writes to production, and until 2026-10-16 it was the
 only one that failed without opening an issue: run `38774620886` went red on a transient

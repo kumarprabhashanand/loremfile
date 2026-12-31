@@ -1,4 +1,4 @@
-"""The "Loremfile Sans" font family (docs/05 §3.9, ADR-018).
+"""The "Loremfile Sans" font family.
 
 Every glyph is a rectangle whose size and advance are computed from its codepoint, so the
 family is generated rather than derived: no outline here is traced from a third-party

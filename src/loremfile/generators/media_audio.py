@@ -1,14 +1,14 @@
-"""Audio fixtures: mp3, wav, flac, ogg, opus, m4a, aac, aiff (docs/05 §3.4).
+"""Audio fixtures: mp3, wav, flac, ogg, opus, m4a, aac, aiff.
 
 Every waveform comes from ffmpeg's `lavfi` sources so that no sample data is copied from
 anywhere: a 440 Hz sine, a stereo pair at 440/880 Hz, digital silence, a linear 20 Hz to
 20 kHz sweep (`aevalsrc`, from a closed-form phase) and seeded white noise (`anoisesrc`).
-The bit-exact flags live in `util.ffmpeg`; the M3.6 spike confirmed every encoder used here
+The bit-exact flags live in `util.ffmpeg`; a spike confirmed every encoder used here
 reproduces byte for byte across processes *and* across invocations minutes apart, which is
-the check that caught openpyxl in M3.5.
+the check that caught openpyxl.
 
 `with-id3v2-tags-3s.mp3` is the one fixture whose bytes are not written by ffmpeg alone:
-mutagen adds the ID3v2 frames afterwards. docs/06 §4 claimed the tags carry no timestamp;
+mutagen adds the ID3v2 frames afterwards. The tags carry no timestamp;
 that is now verified rather than assumed, and the cover art is a published PNG fixture
 read through `ctx.dependency` rather than a regenerated lookalike.
 """
@@ -28,8 +28,6 @@ from loremfile.generators.base import GeneratorContext, generator
 from loremfile.util.ffmpeg import encoder_for, run
 from loremfile.util.sizing import SizingError, fit
 
-#: The waveforms docs/05 §3.4 names. Each maps to a lavfi source and, where the channels
-#: are built separately, the filter that merges them.
 FREQUENCY_HZ = 440
 RIGHT_FREQUENCY_HZ = 880
 #: The sweep rises linearly from the first to the second over the whole file, so its phase is
@@ -228,7 +226,7 @@ def wav_sized(
     bits: int = 16,
     channels: int = 2,
 ) -> bytes:
-    """A WAV of *exactly* ``size`` bytes (docs/05 §6 — an exact class, not approx).
+    """A WAV of *exactly* ``size`` bytes (an exact class, not approx).
 
     The arithmetic is the whole point: a 44-byte canonical header plus ``frames x block``
     bytes of PCM. ffmpeg is asked for slightly more audio than needed and the result is
@@ -302,7 +300,7 @@ def ieee_float_header(data: bytes) -> bytes:
 def wav_float(
     ctx: GeneratorContext, *, duration: float, sample_rate: int = 44100, channels: int = 2
 ) -> bytes:
-    """32-bit float samples behind format tag 3, WAVE_FORMAT_IEEE_FLOAT (docs/05 §3.4).
+    """32-bit float samples behind format tag 3, WAVE_FORMAT_IEEE_FLOAT.
 
     ffmpeg writes float as WAVE_FORMAT_EXTENSIBLE, a header the 24-bit fixture already
     covers, so its samples are kept and its header rewritten (`ieee_float_header`).
@@ -313,7 +311,7 @@ def wav_float(
 
 @generator(parallel_safe=False)
 def mp3_sized(ctx: GeneratorContext, *, size: int) -> bytes:
-    """An MP3 of about ``size`` bytes at a constant 128 kbps (docs/05 §6).
+    """An MP3 of about ``size`` bytes at a constant 128 kbps.
 
     Duration is the free variable: bytes = bitrate x seconds / 8, less a little for the
     Xing frame, so the first guess is analytic and `fit` only has to correct rounding.

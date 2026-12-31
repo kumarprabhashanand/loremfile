@@ -1,11 +1,11 @@
-"""Validators for video, audio and HLS (docs/06 §6 and §13).
+"""Validators for video, audio and HLS.
 
 ffprobe is the independent reader: nothing here trusts the generator's own idea of what
 it produced. What ffprobe cannot answer is asked separately — an MP4 whose `moov` atom
 comes last still probes perfectly and still stalls a progressive player, and a playlist
 whose segment URIs point at a build directory parses as valid HLS.
 
-These validators assert structure, not parseability (docs/06 §13).
+These validators assert structure, not parseability.
 """
 
 from __future__ import annotations

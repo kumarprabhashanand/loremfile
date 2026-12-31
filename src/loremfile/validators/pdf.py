@@ -1,6 +1,6 @@
-"""Validator for PDF fixtures (docs/04 §1.3, docs/06 §6).
+"""Validator for PDF fixtures (docs/04 §1.3).
 
-Two independent readers, as docs/06 §6 requires: **pypdf** for structure and properties,
+Two independent readers: **pypdf** for structure and properties,
 and **qpdf --check** for a stricter opinion on the file's internals. A PDF that pypdf
 tolerates but qpdf rejects is exactly the kind of quietly malformed file that should
 never be published.

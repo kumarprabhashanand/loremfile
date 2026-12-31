@@ -1,6 +1,6 @@
 """Normalise zip-based files so the same input always produces the same bytes.
 
-docs/06 §4. Every zip-based format — docx, xlsx, pptx, epub, kmz and plain zip — goes
+Every zip-based format — docx, xlsx, pptx, epub, kmz and plain zip — goes
 through :func:`normalize` before it is published. Without it, entry order and timestamps
 vary between library versions and runs, and the fixture's sha256 would drift.
 

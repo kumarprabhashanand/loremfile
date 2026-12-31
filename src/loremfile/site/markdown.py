@@ -1,4 +1,4 @@
-"""Markdown for the site: CommonMark and tables, no raw HTML, and a link policy (docs/07 §4).
+"""Markdown for the site: CommonMark and tables, no raw HTML, and a link policy.
 
 A link survives only if it stays on this site or reaches an allowed host. Anything else keeps
 its text and loses its target, so a document can be published without widening the allow-list.

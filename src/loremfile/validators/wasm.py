@@ -1,4 +1,4 @@
-"""Validator for WebAssembly modules (docs/06 §6).
+"""Validator for WebAssembly modules.
 
 The module is parsed section by section rather than instantiated: the toolchain image
 carries no WebAssembly runtime, and a structural read proves what the fixture claims —

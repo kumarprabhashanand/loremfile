@@ -1,4 +1,4 @@
-"""Certificate fixtures — a self-signed Ed25519 certificate and a CSR (docs/05 §3.12).
+"""Certificate fixtures — a self-signed Ed25519 certificate and a CSR.
 
 Two rules shape this module. **The private key is never written to a fixture**: the
 content policy refuses PEM private keys outright, and a published key would be an
@@ -23,8 +23,6 @@ from cryptography.x509.oid import NameOID
 
 from loremfile.generators.base import GeneratorContext, generator
 
-#: docs/06 §4: the seed is public on purpose, so the key is derivable and the signature
-#: checkable. Nothing secret is expressed by it.
 KEY_SEED = b"loremfile:cert:ed25519"
 #: "Loremfile" in ASCII, as the certificate's serial number.
 SERIAL = 0x4C6F72656D66696C65

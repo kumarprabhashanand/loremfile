@@ -1,4 +1,4 @@
-"""Text corpora: Latin lorem ipsum, per-script pseudo-text, and emoji (docs/05 §7).
+"""Text corpora: Latin lorem ipsum, per-script pseudo-text, and emoji.
 
 No third-party sentences are copied. The Latin passage is the public-domain lorem ipsum
 extended by a derived vocabulary; every other script is generated from a fixed character

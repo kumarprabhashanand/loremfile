@@ -1,4 +1,4 @@
-"""Validators for the archive formats (docs/06 §6).
+"""Validators for the archive formats.
 
 An archive is read back with an independent reader and described by what that reader
 finds: how many entries, how they are stored, whether the container needed ZIP64, and how
@@ -106,8 +106,6 @@ def validate_zip(data: bytes, fixture: Fixture, _mime: str) -> dict[str, Any]:
 @register("tar")
 def validate_tar(data: bytes, fixture: Fixture, _mime: str) -> dict[str, Any]:
     kind = _stream_kind(data)
-    # Decompressed here rather than by `tarfile`, whose "r:*" has no zstd mode in this
-    # Python (docs/06 §9): a .tar.zst would be reported as an unreadable tar.
     body = _decompress(data, kind) if kind else data
     try:
         with tarfile.open(fileobj=io.BytesIO(body), mode="r:") as archive:

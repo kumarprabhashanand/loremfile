@@ -1,4 +1,4 @@
-"""/compat: the scoreboard's pages, built only from `compat/results/` (docs/07 §8).
+"""/compat: the scoreboard's pages, built only from `compat/results/`.
 
 Every sentence about a library here is generated from a result file, never written by hand. The
 build stays offline: nothing is fetched, and a results directory that is missing or does not

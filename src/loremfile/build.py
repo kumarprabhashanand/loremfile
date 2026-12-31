@@ -1,4 +1,4 @@
-"""Generate fixtures into ``build/fixtures/`` (docs/06 §4 and §5).
+"""Generate fixtures into ``build/fixtures/``.
 
 Selection, dependency order and the determinism guard live here. What this module does
 *not* do is decide whether the bytes are acceptable — that is the validators' job — or
@@ -50,7 +50,6 @@ GENERATOR_MODULES = (
     "edge",
 )
 
-#: Format groups for `--group`, used to split the CI matrix (docs/06 §5).
 GROUPS: dict[str, frozenset[str]] = {
     "media": frozenset(
         [
@@ -206,7 +205,7 @@ def default_base_ref() -> str:
 
 
 def merge_base_manifest(base_ref: str | None = None) -> Manifest:
-    """The manifest as of the merge base, for ``--new`` (docs/06 §5).
+    """The manifest as of the merge base, for ``--new``.
 
     A fixture counts as new when its path is absent there. If the ref is unavailable —
     a shallow clone, or a repository with no origin — that is reported rather than
@@ -290,12 +289,6 @@ def select(
                 "the caller must pass `in_bucket`"
             )
         live = in_bucket()
-        # `expected_drift` paths are excluded on purpose, not by omission. Their bytes do
-        # not reproduce off the reference fleet (docs/06 §4), so a rebuild here would
-        # produce something the manifest does not describe; the deploy publishes them
-        # from the carry-forward artifact instead (docs/09 §3.2 gate 2). Building them
-        # would not merely be wasted work — `manifest check` would then fail on bytes the
-        # deploy was never going to upload.
         chosen = [f for f in chosen if f.path not in live and not f.expected_drift]
 
     only = set(only)
@@ -382,7 +375,7 @@ def build(
     Generation is sequential. The determinism guard patches process-global state
     (``os.urandom``, the clock, the ``random`` module), so two generators cannot run in
     the same process at the same time without corrupting each other's stream. Parallel
-    workers arrive with the media generators in M3.6, where the wall-clock cost actually
+    workers arrive with the media generators, where the wall-clock cost actually
     matters and process isolation makes the patches safe again.
     """
     load_generators()

@@ -1,4 +1,4 @@
-"""Raw byte fixtures — ``bin/`` (docs/05 §3.10).
+"""Raw byte fixtures — ``bin/``.
 
 The simplest family, and the one people reach for most: upload limits, byte-range
 requests, checksum plumbing. Every pattern is a pure function of the fixture's seed or a

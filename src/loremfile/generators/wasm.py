@@ -1,4 +1,4 @@
-"""WebAssembly fixtures (docs/05 §3.12).
+"""WebAssembly fixtures.
 
 The module is assembled byte by byte rather than compiled: a toolchain would embed its own
 version string and a build path, and the result would neither be reproducible nor small

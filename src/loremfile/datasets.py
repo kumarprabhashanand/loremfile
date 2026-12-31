@@ -1,4 +1,4 @@
-"""The shared synthetic datasets: people, orders, products (docs/05 §2).
+"""The shared synthetic datasets: people, orders, products.
 
 **The prefix property.** Rows come from one RNG stream per dataset, generated in order,
 so ``people-10`` is the first 10 rows of ``people-1000``, which is the first 1000 rows of
@@ -68,7 +68,7 @@ PRODUCT_COLOURS = ("black", "white", "slate", "sand", "olive", "cobalt", "amber"
 
 
 def dataset_seed(name: str) -> bytes:
-    """``sha256("loremfile:dataset:<name>")`` — one stream per dataset (docs/05 §2)."""
+    """``sha256("loremfile:dataset:<name>")`` — one stream per dataset."""
     return hashlib.sha256(f"loremfile:dataset:{name}".encode()).digest()
 
 

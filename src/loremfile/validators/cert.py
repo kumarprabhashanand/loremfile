@@ -1,4 +1,4 @@
-"""Validators for the certificate formats (docs/06 §6).
+"""Validators for the certificate formats.
 
 The certificate is read back with `cryptography`, its self-signature is verified against
 its own public key, and the bytes are checked for the one thing that must never be there:

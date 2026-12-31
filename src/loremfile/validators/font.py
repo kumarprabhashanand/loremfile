@@ -1,4 +1,4 @@
-"""Validators for the font family (docs/06 §6).
+"""Validators for the font family.
 
 A font is read back with fontTools and described by what it contains: outlines in the
 expected flavour, a character map covering printable ASCII, and the metrics a renderer

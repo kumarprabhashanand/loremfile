@@ -1,7 +1,6 @@
-"""Single source of truth for hosts, limits and the fixed build clock (docs/06 §2).
+"""Single source of truth for hosts, limits and the fixed build clock.
 
-Every module reads from here; nothing else hard-codes the host. The owner is
-resolved (Q-03) and so is the contact mailbox (Q-07).
+Every module reads from here; nothing else hard-codes the host.
 """
 
 from __future__ import annotations
@@ -11,18 +10,16 @@ from typing import Final
 
 from loremfile import __version__
 
-OWNER: Final = "kumarprabhashanand"  # Q-03
+OWNER: Final = "kumarprabhashanand"
 SITE_HOST: Final = "loremfile.dev"
 BASE_URL: Final = f"https://{SITE_HOST}/"
 BUCKET: Final = "loremfile-public"
 
-# 2020-01-01T00:00:00Z. Every clock a generator can see is pinned here so that two
-# builds of the same catalog produce identical bytes (docs/05 §1 rule 2).
 SOURCE_DATE_EPOCH: Final = 1577836800
 
-MAX_FIXTURE_BYTES: Final = 100_000_000  # REQ-23
-MAX_TOTAL_BYTES: Final = 8_000_000_000  # REQ-24
-APPROX_TOLERANCE: Final = 0.05  # REQ-12
+MAX_FIXTURE_BYTES: Final = 100_000_000
+MAX_TOTAL_BYTES: Final = 8_000_000_000
+APPROX_TOLERANCE: Final = 0.05
 
 FIXTURE_CACHE_CONTROL: Final = "public, max-age=31536000, immutable, no-transform"
 SITE_CACHE_CONTROL: Final = "public, max-age=300, must-revalidate"
@@ -44,17 +41,8 @@ SCHEMA_URL: Final = f"{BASE_URL}schema/manifest-v{SCHEMA_VERSION}.json"
 #: build could not emit the file and every submission would come back 403.
 INDEXNOW_KEY: Final = "6f5cebccab35f5982434418d5d001e12"
 
-#: How our own monitoring names itself to the zone (docs/08 §5.7), so a reading of the edge's
-#: traffic can leave it out: `verify-live` and the release archive send the first, `probe`
-#: the second. Public, like the rest of this file. **No token of the legal-pages rule may be
-#: a substring of either**, or the two legal pages answer our own checks with 403 and the
-#: deploy fails; `test_legal_pages.py` holds both against the committed rule.
 VERIFY_USER_AGENT: Final = f"loremfile-verify/{__version__} (+{BASE_URL}status)"
 PROBE_USER_AGENT: Final = f"loremfile-probe/{__version__} (+{BASE_URL}status)"
-#: The run behind /compat fetches about ninety published files with it (docs/07 §8). It has its own
-#: version, the harness's, because `compat/` imports nothing from here; `compat/harness/__init__.py`
-#: holds the same string and `test_compat_harness.py` holds the two equal. Held clear of the
-#: refused tokens like the other two.
 COMPAT_VERSION: Final = "1"
 COMPAT_USER_AGENT: Final = f"loremfile-compat/{COMPAT_VERSION} (+{BASE_URL}status)"
 

@@ -1,4 +1,4 @@
-"""HLS fixtures: a playlist and its segments (docs/05 §3.3).
+"""HLS fixtures: a playlist and its segments.
 
 `hls/720p-10s/` is the catalog's only nested path, and its six files are six separate
 fixtures with six separate URLs, because that is how a player fetches them. Each one is
@@ -7,7 +7,7 @@ segment is reproducible on its own without the playlist having to exist first �
 what the immutability contract needs when only one of them is ever rebuilt.
 
 ffmpeg's HLS muxer writes the playlist with absolute-looking names taken from the output
-path, so the playlist is rewritten here to the relative URIs docs/05 §3.3 requires. It is
+path, so the playlist is rewritten here to relative URIs. It is
 also the reason the playlist is read as text rather than trusted: a fixture whose URIs
 point at a build directory would be useless the moment it was published.
 """
@@ -30,8 +30,6 @@ SPS_MARKER = b"\x00\x00\x01\x67"
 #: AAC profile as ffprobe names it → the MPEG-4 audio object type CODECS carries.
 AAC_OBJECT_TYPES = {"LC": 2, "HE-AAC": 5, "HE-AACv2": 29}
 
-#: The x264 settings the rest of M3.6 uses, so an HLS segment and a plain .ts fixture
-#: are encoded the same way.
 X264_ARGS = ("-preset", "medium", "-crf", "23", "-pix_fmt", "yuv420p", "-x264-params", "threads=1")
 
 
