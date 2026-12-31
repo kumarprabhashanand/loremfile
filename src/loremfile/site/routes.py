@@ -1,4 +1,4 @@
-"""Where each site key is served, and with which headers (docs/02 §4, ADR-032).
+"""Where each site key is served, and with which headers.
 
 `key_for` mirrors `infra/rulesets/http_request_transform.json`, so `site serve`,
 `verify-live` and the purge reach the same key the edge does.
@@ -27,7 +27,6 @@ SITE_CSP: Final = (
 #: Registered relation types only: `sitemap` is not one, and robots.txt names the sitemap.
 LINK_HEADER: Final = '</llms.txt>; rel="describedby", </.well-known/api-catalog>; rel="api-catalog"'
 LEGAL_ROBOTS: Final = "noindex, nofollow, nosnippet"
-#: Both edge rules match these exact paths, so the values may live nowhere else (docs/15 M4.1).
 LEGAL_KEYS: Final = ("legal/imprint", "legal/privacy")
 FORMAT_INDEX_DIR: Final = "_formats"
 MCP_INDEX_KEY: Final = "mcp-index.json"
@@ -52,10 +51,6 @@ DAY_CACHED: Final = frozenset(
         ".well-known/security.txt",
     }
 )
-#: Files that exist to be *shown* — a tab icon, a home-screen icon, the social card and the
-#: mark — so search engines and social platforms must be able to index them. They are the
-#: only dotted paths the `files_noindex` header rule excludes (`08` §5.3); a test pins the
-#: rule's paths to this set so the two cannot drift apart.
 DISPLAY_ASSETS: Final = frozenset(
     {"favicon.ico", "apple-touch-icon.png", "assets/og.png", "assets/mark.svg"}
 )
@@ -77,8 +72,6 @@ API_CATALOG_TYPE: Final = (
     'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'
 )
 AGENT_SKILLS_INDEX_KEY: Final = ".well-known/agent-skills/index.json"
-#: The only external hosts a page may link to (docs/07 §4). The package registries and the
-#: MCP Registry are where the clients and the server are published (/docs/mcp, the home page).
 ALLOWED_HOSTS: Final = frozenset(
     {
         "creativecommons.org",
@@ -165,7 +158,7 @@ def absolute_url(key: str) -> str:
 
 
 def key_for(path: str) -> str:
-    """The key the edge serves for a request path: the four rewrites of docs/08 §5.2.
+    """The key the edge serves for a request path: the four rewrites.
 
     The last one is `wildcard_replace(path, "/*/index.*", "/_formats/${1}.${2}")`: each `*` is
     lazy and the match ignores case, so it splits at the first "/index." after the leading slash.

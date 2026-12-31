@@ -1,4 +1,4 @@
-"""Calendar and contact fixtures — ics and vcf (docs/05 §3.11).
+"""Calendar and contact fixtures — ics and vcf.
 
 Both formats are line-based text with their own folding rules, and both normally carry a
 stamp from the machine that wrote them: `DTSTAMP` in a calendar, `REV` in a contact. Those

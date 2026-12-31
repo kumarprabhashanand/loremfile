@@ -1,10 +1,10 @@
-"""Data fixtures — csv, tsv, json, ndjson, xml, yaml, toml, sql (docs/05 §3.7).
+"""Data fixtures — csv, tsv, json, ndjson, xml, yaml, toml, sql.
 
 All of these serialise the **same** shared `people` rows, so the same record can be
 compared across formats — which is most of what makes them useful as fixtures. The
 prefix property holds throughout: `people-10` is the first ten rows of `people-1000`.
 
-Size-named fixtures here are `approx` and use `fit` on the row count (docs/05 §6), so a
+Size-named fixtures here are `approx` and use `fit` on the row count, so a
 1 MB CSV is still a prefix of the same dataset.
 """
 
@@ -139,7 +139,7 @@ def csv_people(
 
 @generator(parallel_safe=False)
 def csv_sized(ctx: GeneratorContext, *, size: int) -> bytes:
-    """A CSV of people rows fitted to ``size`` bytes (docs/05 §6: n = rows)."""
+    """A CSV of people rows fitted to ``size`` bytes (n = rows)."""
 
     def make(row_count: int) -> bytes:
         return _delimited(

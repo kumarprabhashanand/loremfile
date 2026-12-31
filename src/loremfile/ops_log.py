@@ -1,4 +1,4 @@
-"""The ops-log series (docs/09 §4).
+"""The ops-log series.
 
 One commit a week on the unprotected `ops-log` branch, which is also the keep-alive commit
 that stops GitHub disabling the scheduled workflows after 60 quiet days. It goes to that

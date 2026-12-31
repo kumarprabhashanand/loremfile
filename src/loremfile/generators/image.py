@@ -1,4 +1,4 @@
-"""Raster image fixtures (docs/05 §3.2).
+"""Raster image fixtures.
 
 Every image is a test card: colour bars, a centre cross, a one-pixel border and a label
 giving the dimensions and mode. That makes a fixture self-describing — if you open it and
@@ -285,12 +285,6 @@ def animated(
     return buffer.getvalue()
 
 
-#: Sized noise images are a fixed width with a variable height, so bytes scale
-#: *linearly* with the fitted parameter. docs/05 §6 originally said "n = side length of
-#: a square image"; that makes size grow with n², which `fit`'s proportional secant step
-#: systematically overshoots — the 10 MB JPEG exhausted all twelve attempts and failed
-#: the build. Varying one dimension keeps the relationship linear and converges in two
-#: or three steps.
 NOISE_WIDTH = 1024
 
 
@@ -396,7 +390,7 @@ def avif_from_png(
 ) -> bytes:
     """AVIF, encoded by `avifenc` from a PNG test card, an RGBA one with an alpha ramp if `alpha`.
 
-    `--jobs 1 --speed 6` per docs/06 §4: multi-threaded AV1 encoding makes
+    `--jobs 1 --speed 6`: multi-threaded AV1 encoding makes
     timing-dependent choices and would not reproduce byte for byte.
     """
     png = testcard(ctx, width=width, height=height, fmt="PNG", mode="RGBA" if alpha else "RGB")

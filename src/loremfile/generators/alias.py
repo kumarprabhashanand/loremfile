@@ -1,4 +1,4 @@
-"""Aliases: a new permanent path that serves the bytes of an existing one (docs/05 §8).
+"""Aliases: a new permanent path that serves the bytes of an existing one.
 
 An alias is never built from its own recipe. It reads the original through `ctx.dependency`, so
 it is the bytes that were published and not a rebuild that might differ, and the test that holds

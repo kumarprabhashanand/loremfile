@@ -1,4 +1,4 @@
-"""Open, update and close GitHub issues from a report (docs/09 §4).
+"""Open, update and close GitHub issues from a report.
 
 De-duplicated by **label plus title**, so a failure that persists for a week is one
 issue with seven comments rather than seven issues. It closes with a comment on the

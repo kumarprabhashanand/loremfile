@@ -1,6 +1,6 @@
 """Pin every ambient source of nondeterminism for the duration of a generator call.
 
-docs/06 §4. These sources are **patched, not forbidden**: third-party libraries reach
+These sources are **patched, not forbidden**: third-party libraries reach
 for ``os.urandom`` and the clock on their own (pyzipper's AES salt, fpdf2's encryption
 IV, py7zr's timestamps, fastavro's sync marker), and raising would simply make those
 formats ungeneratable. Patching makes them draw from a stream seeded by the fixture's
@@ -59,7 +59,7 @@ class SeededByteStream:
 
 
 def seed_for(path: str) -> bytes:
-    """``sha256("loremfile:" + path)`` — the seed every generator receives (docs/05 §1)."""
+    """``sha256("loremfile:" + path)`` — the seed every generator receives."""
     return hashlib.sha256(f"loremfile:{path}".encode()).digest()
 
 
@@ -102,7 +102,7 @@ def _cryptodome_patches(stream: SeededByteStream) -> list[Any]:
     """Patches for pycryptodomex's own RNG, which never reaches the patched `os.urandom`.
 
     pyzipper takes an AES zip's salt from `Cryptodome.Random.new().read()`, and that RNG
-    reads OS randomness in C. Until M3.7 spiked it, docs/06 §4 claimed the patched
+    reads OS randomness in C. It was claimed the patched
     `os.urandom` covered it and the archive was reproducible; three builds gave three
     different files. Absent library, no patches: the guard must work without it.
     """

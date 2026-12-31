@@ -1,4 +1,4 @@
-"""Archive fixtures — zip, tar and the single-stream compressors (docs/05 §3.8).
+"""Archive fixtures — zip, tar and the single-stream compressors.
 
 Every archive here is byte-stable, which takes more than sorting entries: each container
 stores timestamps, permissions and ownership of its own, and several compressors record
@@ -210,14 +210,14 @@ def gzip_multi_member(ctx: GeneratorContext, *, members: int = 3) -> bytes:
 def zip_aes(
     ctx: GeneratorContext,
     *,
-    password: str = "loremfile",  # noqa: S107 - published on purpose (docs/05 §3.8)
+    password: str = "loremfile",  # noqa: S107
     count: int = 3,
 ) -> bytes:
-    """An AES-256 encrypted zip. The password is published on purpose (docs/05 §3.8).
+    """An AES-256 encrypted zip. The password is published on purpose.
 
     The salt and IV come from `Cryptodome.Random`, not from `os.urandom`, so this archive
-    is reproducible only because `util.determinism` patches that RNG too — spiked in M3.7
-    after three builds produced three different files (docs/06 §4).
+    is reproducible only because `util.determinism` patches that RNG too — spiked
+    after three builds produced three different files.
     """
     out = io.BytesIO()
     with pyzipper.AESZipFile(

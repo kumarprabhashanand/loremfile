@@ -1,4 +1,4 @@
-"""`loremfile site serve`: preview `build/site/` with the edge's routing (docs/06 §10)."""
+"""`loremfile site serve`: preview `build/site/` with the edge's routing."""
 
 from __future__ import annotations
 

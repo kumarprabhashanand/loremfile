@@ -153,7 +153,7 @@ def validate_ndjson(data: bytes, _fixture: Fixture, mime: str) -> dict[str, Any]
 
 @register("xml")
 def validate_xml(data: bytes, _fixture: Fixture, mime: str) -> dict[str, Any]:
-    """Parse with entity resolution and network access off (docs/06 §6 step 2)."""
+    """Parse with entity resolution and network access off."""
     props = text_props(data, mime)
     parser = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False)
     try:

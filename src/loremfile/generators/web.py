@@ -1,8 +1,8 @@
-"""Web fixtures — html, css, js, webmanifest, srt, vtt, ipynb and har (docs/05 §3.6).
+"""Web fixtures — html, css, js, webmanifest, srt, vtt, ipynb and har.
 
 Everything here is inert by design. The one script is a `console.log`, the HTML carries no
 event handlers and no external references, and the edge serves all of it with a sandbox
-CSP (`08` §5.3), so opening a fixture in a browser runs nothing. The notebook and the HAR
+CSP, so opening a fixture in a browser runs nothing. The notebook and the HAR
 are JSON with every timestamp fixed, because both formats normally record when they ran.
 """
 

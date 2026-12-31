@@ -3,7 +3,7 @@
 `site/content/replacements.yaml` is the list and the /replacements page is built from it. A
 reading is only worth writing down if it was taken the way a plain client takes it: no browser
 headers, redirects followed, the certificate checked. `observe` does that, `classify` names what
-it saw, and `check` compares each row with a fresh reading so the monthly pass (docs/11 §3) can
+it saw, and `check` compares each row with a fresh reading so the monthly pass can
 delete the rows that work again and correct the ones that fail differently.
 
 Nothing here runs from a test with a real host: `observe` takes the opener as a parameter.

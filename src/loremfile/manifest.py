@@ -1,4 +1,4 @@
-"""``manifest.json``, ``sha256sums.txt`` and ``formats.json`` (docs/04, docs/06 §7).
+"""``manifest.json``, ``sha256sums.txt`` and ``formats.json`` (docs/04).
 
 The manifest is the lock file for published bytes. Its central rule: once a path is in
 the committed manifest, its ``sha256``, ``bytes`` and ``mime`` can never change. Only
@@ -22,8 +22,6 @@ from loremfile.catalog import ALIAS_GENERATOR, Fixture
 #: whole project promises never to do.
 LOCKED_FIELDS = ("sha256", "bytes", "mime")
 
-#: Top-level fields that legitimately change on every run and are therefore excluded
-#: from the lock comparison, so a digest bump is a two-line diff (docs/06 §7 step 5).
 VOLATILE_TOP_LEVEL = ("generated_at", "toolchain_image")
 
 #: Exactly the fields a tombstone carries (docs/04 §1.5). ``url`` is deliberately absent
@@ -49,7 +47,7 @@ class LockViolation(Exception):
 
 
 def is_alias(entry: dict[str, Any]) -> bool:
-    """A `sample.{format}` alias (docs/05 §8): made by `alias.copy`, which both the catalog and
+    """A `sample.{format}` alias: made by `alias.copy`, which both the catalog and
     every entry already say. The entry carries no field of its own for it, because the
     published schema is `additionalProperties: false` and cannot be edited (docs/04 §1.4)."""
     return entry.get("generator") == ALIAS_GENERATOR
@@ -126,7 +124,7 @@ class Manifest:
     def current(self) -> list[dict[str, Any]]:
         """Active, not superseded and not an alias: what the site lists and counts. A superseded
         path is still served and still active; it is just no longer the one to recommend
-        (docs/03 §7.3). An alias is the same file under a guessable name (docs/05 §8), so it is
+        (docs/03 §7.3). An alias is the same file under a guessable name, so it is
         never a second file to count."""
         return [e for e in self.active if not e.get("supersededBy") and not is_alias(e)]
 
@@ -161,7 +159,7 @@ class Manifest:
     # -- the rules ----------------------------------------------------------
 
     def check_lock(self, regenerated: dict[str, dict[str, Any]]) -> list[LockDiff]:
-        """Compare regenerated entries against the committed ones (docs/06 §7 step 3).
+        """Compare regenerated entries against the committed ones.
 
         ``sha256``, ``bytes`` and ``mime`` must be identical for any path already
         committed. ``props`` are compared only when the bytes actually differ: identical
@@ -224,7 +222,7 @@ class Manifest:
         return []
 
     def touch(self, *, changed: bool) -> None:
-        """Set the volatile top-level fields (docs/06 §7 step 5).
+        """Set the volatile top-level fields.
 
         ``generated_at`` moves only when something actually changed, so an unchanged
         rebuild produces no diff.

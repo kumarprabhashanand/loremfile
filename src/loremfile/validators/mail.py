@@ -1,4 +1,4 @@
-"""Validators for the mail formats (docs/06 §6).
+"""Validators for the mail formats.
 
 A message is parsed back with the standard library's parser and described by what it
 contains: its parts, their content types, any attachments, and whether the headers a

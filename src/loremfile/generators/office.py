@@ -1,4 +1,4 @@
-"""Office and e-book fixtures: docx, xlsx, pptx, rtf, epub (docs/05 §3.5).
+"""Office and e-book fixtures: docx, xlsx, pptx, rtf, epub.
 
 Four things had to be settled by spike before any of this could be catalogued, because
 a nondeterministic fixture that reaches the manifest is frozen there permanently.
@@ -70,7 +70,6 @@ TITLE = "loremfile.dev sample document"
 #: The spreadsheet namespace, for the cached-value injection.
 SHEET_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 
-#: Side of the seeded-noise PNG plates the sized fixtures embed (docs/05 §6).
 PLATE_SIDE = 256
 
 #: Measured size of one PLATE_SIDE plate plus its paragraph, used to pick the first `n`.
@@ -415,7 +414,7 @@ def docx_multilingual(ctx: GeneratorContext, *, scripts: list[str]) -> bytes:
 
 @generator(parallel_safe=False)
 def docx_sized(ctx: GeneratorContext, *, size: int) -> bytes:
-    """One lorem paragraph per embedded noise plate, fitted to ``size`` (docs/05 §6)."""
+    """One lorem paragraph per embedded noise plate, fitted to ``size``."""
 
     def make(plates: int) -> bytes:
         document = _new_document(ctx)
@@ -815,7 +814,7 @@ def xlsx_with_types(ctx: GeneratorContext) -> bytes:
 
 @generator(parallel_safe=False)
 def xlsx_sized(ctx: GeneratorContext, *, size: int) -> bytes:
-    """One people row per embedded noise plate, fitted to ``size`` (docs/05 §6)."""
+    """One people row per embedded noise plate, fitted to ``size``."""
 
     def make(plates: int) -> bytes:
         workbook = _new_workbook(ctx)
@@ -958,7 +957,7 @@ def _pinned_workbook(ctx: GeneratorContext, blob: bytes) -> bytes:
 
     XlsxWriter, which python-pptx writes chart data through, stamps the wall clock into
     `docProps/core.xml` from below the layer the determinism guard patches: two builds a
-    minute apart differed there and nowhere else (docs/06 §4, found by the 1.10.0 spike).
+    minute apart differed there and nowhere else (found by the 1.10.0 spike).
     """
     stamp = _epoch(ctx).strftime("%Y-%m-%dT%H:%M:%SZ")
     with zipfile.ZipFile(io.BytesIO(blob)) as source:
@@ -976,7 +975,7 @@ def _pinned_workbook(ctx: GeneratorContext, blob: bytes) -> bytes:
 
 @generator(parallel_safe=False)
 def pptx_sized(ctx: GeneratorContext, *, size: int) -> bytes:
-    """One slide per embedded noise plate, fitted to ``size`` (docs/05 §6)."""
+    """One slide per embedded noise plate, fitted to ``size``."""
 
     def make(plates: int) -> bytes:
         presentation = _new_presentation(ctx)

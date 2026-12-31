@@ -1,4 +1,4 @@
-"""Mail fixtures — RFC 822 messages and an mbox (docs/05 §3.11).
+"""Mail fixtures — RFC 822 messages and an mbox.
 
 A message carries more clock and machine identity than almost anything else here: a
 `Date`, a `Message-ID` usually built from the hostname, and a MIME boundary that Python
@@ -15,7 +15,6 @@ from email.policy import SMTP
 from loremfile.generators.base import GeneratorContext, generator
 from loremfile.util import lorem
 
-#: docs/05 §3.11: one fixed date for every message.
 DATE = "Wed, 01 Jan 2020 00:00:00 +0000"
 DOMAIN = "example.com"  # RFC 2606 reserves it: these addresses can never be delivered
 SENDER = f"Alex Fixture <alex@{DOMAIN}>"

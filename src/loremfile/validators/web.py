@@ -1,4 +1,4 @@
-"""Validators for the web formats (docs/06 §6).
+"""Validators for the web formats.
 
 Every fixture here is read back and then checked for the things that would make it unsafe
 or unstable to publish: an event-handler attribute, a `javascript:` URL, a reference to a

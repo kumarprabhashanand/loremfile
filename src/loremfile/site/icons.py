@@ -1,4 +1,4 @@
-"""Browser icons and the social card, drawn in pure Python (docs/07 §4).
+"""Browser icons and the social card, drawn in pure Python.
 
 No imaging library: the daily integrity rebuild must reproduce these bytes exactly, and a PNG
 written row by row through zlib depends on nothing else.
@@ -11,9 +11,6 @@ import zlib
 
 Color = tuple[int, int, int]
 
-#: INK and BACKDROP are the light theme's --fg and --code-bg in site/static/site.css. MARK is
-#: not --accent: the mark must clear 3:1 on both themes' backgrounds (docs/07 §2). mark.svg
-#: draws with the same colours, and a test keeps the three files in step.
 INK: Color = (28, 26, 23)
 PAPER: Color = (255, 255, 255)
 MARK: Color = (24, 136, 126)
@@ -145,8 +142,6 @@ def favicon_ico() -> bytes:
     return struct.pack("<HHH", 0, 1, len(images)) + entries + b"".join(images)
 
 
-#: What the card says beside the mark: the tagline and one URL a visitor can paste. The URL is
-#: the home page's example, which a test holds to the manifest (docs/05 §8).
 OG_TAGLINE = "sample files you can hotlink"
 OG_URL = "loremfile.dev/pdf/sample.pdf"
 

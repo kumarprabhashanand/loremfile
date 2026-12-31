@@ -1,7 +1,6 @@
-"""Load and validate ``catalog/{format}.yaml`` (docs/06 §3, docs/05 §1).
+"""Load and validate ``catalog/{format}.yaml``.
 
-The YAML is what the pipeline reads. ``docs/05-fixture-catalog.md`` is the prose copy of
-the same information; if the two disagree, both are fixed in the same pull request.
+The YAML is what the pipeline reads.
 """
 
 from __future__ import annotations
@@ -40,8 +39,6 @@ MAX_DESCRIPTION_CHARS = 300
 #: by chance, which a lone "Lorem" would (docs/04 §1.3.2).
 MIN_CONTAINED_CHARS = 8
 
-#: Types that must carry an explicit charset even though they are not ``text/*``
-#: (docs/06 §6). The loader appends ``; charset=utf-8`` when the catalog omits it.
 CHARSET_BEARING_APPLICATION_TYPES = frozenset(
     {
         "application/json",
@@ -177,14 +174,12 @@ class Edge(BaseModel):
 MAX_LABEL_CHARS = 24
 
 
-#: The stem of an alias's name, `{format}/sample.{format}`, which no other fixture may use
-#: (docs/05 §8). The alias is a new permanent path with the bytes of the format's default file.
 ALIAS_STEM = "sample"
 ALIAS_GENERATOR = "alias.copy"
 
 
 class Fixture(BaseModel):
-    """One row of ``catalog/{format}.yaml``. Field rules are docs/06 §3."""
+    """One row of ``catalog/{format}.yaml``."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -204,18 +199,7 @@ class Fixture(BaseModel):
     status: Status = Status.ACTIVE
     removed: Removed | None = None
     notes: str | None = None
-    #: Why this fixture is known not to reproduce byte for byte off the reference fleet
-    #: (docs/06 §4). Set only for paths whose encoder dispatches on CPU features. The
-    #: monthly audit reports these separately from real drift, because an alert that
-    #: fires on expected behaviour every quarter is how alerting dies. A typed field
-    #: rather than a marker inside `notes`: the audit has to classify on it, and prose
-    #: that has to be parsed goes wrong the first time someone rewords it.
     expected_drift: str | None = Field(default=None, min_length=1)
-    #: Catalogued, deliberately **not** in the manifest yet, and why. An
-    #: `expected_drift` fixture may only enter the manifest in a run that also publishes
-    #: its bytes, because those bytes cannot be rebuilt afterwards (docs/06 §4). Until
-    #: the uploader exists the row stays here and the manifest stays silent — an entry
-    #: describing bytes that exist nowhere is worse than no entry at all.
     awaiting_publication: str | None = Field(default=None, min_length=1)
     policy_exceptions: list[str] = Field(default_factory=list)
     edge: Edge | None = None
@@ -225,15 +209,7 @@ class Fixture(BaseModel):
     #: The path that replaces this one (docs/03 §7.3). This path stays served, frozen; its
     #: entry gains `supersededBy` and `deprecated`, and the site lists the replacement.
     superseded_by: str | None = Field(default=None, min_length=1)
-    #: A few words naming what sets this file apart on its page, for the page title and
-    #: description (docs/05 §1 rule 9). Authored, not measured: it may hold a number only
-    #: if a validator measures that number, which tests/unit/test_labels.py checks against
-    #: the manifest. A format page switches to the labelled description once every file has one.
     label: str | None = Field(default=None, min_length=2, max_length=MAX_LABEL_CHARS)
-    #: Set on an alias only: the path whose bytes this path serves under a name that is easy to
-    #: guess (docs/05 §8). Aliases are not written in `catalog/{format}.yaml`; the loader makes
-    #: each from a row of `catalog/_aliases.yaml`. The manifest entry has no field for it: its
-    #: `generator` is `alias.copy` and its original is `generator_params.of` (docs/04 §1.4).
     alias_of: str | None = Field(default=None, min_length=1)
 
     # The owning format, injected by the loader so a Fixture can compute its own path.
@@ -333,8 +309,6 @@ class Fixture(BaseModel):
                 else "lowercase kebab-case followed by one or more extensions"
             )
             raise ValueError(f"name '{self.name}' does not match the grammar: {hint}")
-        # The edge answers some URLs from the site's own files (docs/08 §5.2): a fixture at
-        # one of them would never be served, and a published name cannot change later.
         served = routes.key_for(f"/{self.path}")
         if served != self.path:
             raise ValueError(
@@ -409,7 +383,7 @@ class FormatCatalog(BaseModel):
 
         The per-fixture override wins. Otherwise the format default is used, and
         ``; charset=utf-8`` is appended when the type is text-like and carries no
-        charset already (docs/05 §1 rule 7, docs/06 §6 "text hygiene"). Anything not in
+        charset already. Anything not in
         that set — ``application/xhtml+xml`` among them — states its charset explicitly
         in the catalog rather than relying on a rule that would have to guess.
         """
@@ -445,7 +419,7 @@ class Catalog:
 
     @staticmethod
     def _attach_aliases(formats: list[FormatCatalog], path: Path) -> None:
-        """Add each `sample.{format}` named by `_aliases.yaml` to its format (docs/05 §8)."""
+        """Add each `sample.{format}` named by `_aliases.yaml` to its format."""
         if not path.is_file():
             return
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -509,7 +483,7 @@ class Catalog:
     def _check_aliases(self) -> None:
         """An alias names an ordinary, current file that is not itself an alias, and no file
         the CI reference fleet alone reproduces: the most-copied URL must not have that
-        property (docs/05 §8)."""
+        property."""
         by_path = self.by_path
         seen: set[str] = set()
         for fixture in self.fixtures():

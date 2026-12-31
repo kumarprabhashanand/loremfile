@@ -1,4 +1,4 @@
-"""The generator contract: context, decorator and registry (docs/06 §4).
+"""The generator contract: context, decorator and registry.
 
 A generator is a pure function of ``(ctx, params)``. It receives everything it may read
 through ``ctx`` — the seed, an RNG, the shared datasets, its dependencies, tool paths and
@@ -35,7 +35,7 @@ GeneratorFunc = TypeVar("GeneratorFunc", bound=Callable[..., GeneratorResult])
 class DependencyResolver(Protocol):
     """How a context fetches a fixture this one is built from.
 
-    The build supplies the real implementation (docs/06 §4): use ``build/fixtures`` if
+    The build supplies the real implementation: use ``build/fixtures`` if
     the fixture was made in this run, otherwise download the **published** bytes and
     check them against the manifest, otherwise generate it first. It never regenerates
     something already published — that is what keeps a derived fixture stable when its
@@ -86,7 +86,7 @@ class GeneratorContext:
         return random.Random(self.seed)  # noqa: S311 - reproducibility, not crypto
 
     def dataset(self, name: str, count: int) -> list[dict[str, Any]]:
-        """Rows from a shared dataset (docs/05 §2). Smaller counts are prefixes."""
+        """Rows from a shared dataset. Smaller counts are prefixes."""
         return self._dataset(name, count)
 
     def dependency(self, path: str) -> bytes:

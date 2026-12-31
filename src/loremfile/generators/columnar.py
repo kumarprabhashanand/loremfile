@@ -1,4 +1,4 @@
-"""Columnar and database fixtures — parquet, avro, arrow, sqlite (docs/05 §3.7).
+"""Columnar and database fixtures — parquet, avro, arrow, sqlite.
 
 These are the formats where determinism is hardest to get, because each writer embeds
 metadata of its own: Parquet records a ``created_by`` version string, Avro writes a
@@ -183,7 +183,6 @@ def arrow_people(
 
 #: Words for the string-valued columns of the all-types table: Lorem Ipsum, never data.
 LOREM = ("lorem", "ipsum", "dolor", "sit", "amet", "consectetur", "adipiscing", "elit")
-#: 2020-01-01T00:00:00Z, the clock every generator sees (docs/05 §1 rule 2).
 EPOCH_US = 1_577_836_800_000_000
 
 
@@ -250,10 +249,10 @@ def avro_people(ctx: GeneratorContext, *, rows: int) -> bytes:
 
     The sync marker is passed explicitly rather than left to fastavro.
 
-    docs/06 §4 assumed the marker would come from the patched ``random``. It does not:
+    It was assumed the marker would come from the patched ``random``. It does not:
     ``fastavro._write`` is a compiled C extension, so it draws its randomness below the
     Python layer where ``util.determinism`` cannot reach, and two builds produced
-    different bytes. That is the exact failure mode docs/06 §4 anticipates, and its
+    different bytes. That is the exact failure mode, and its
     prescribed remedy — "pass an explicit IV/salt where the library API allows it" —
     is what this does. The marker is derived from the fixture's own seed, so it is
     stable for this path and differs from every other fixture's.

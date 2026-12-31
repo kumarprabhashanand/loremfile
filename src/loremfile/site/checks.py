@@ -1,4 +1,4 @@
-"""Checks on a built site (docs/07 §4 step 5, docs/12 §3).
+"""Checks on a built site.
 
 `site build` runs them before anything can be published, and `tests/site` runs them in CI.
 Each returns problems as text; an empty list is a pass.

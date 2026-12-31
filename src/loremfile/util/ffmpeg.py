@@ -1,11 +1,11 @@
-"""ffmpeg and ffprobe wrappers that produce bit-exact output (docs/06 §4).
+"""ffmpeg and ffprobe wrappers that produce bit-exact output.
 
 Every media generator goes through :func:`run`. ffmpeg otherwise stamps its own version
 into the container, threads work nondeterministically, and encoders make
 timing-dependent choices — all of which would make a fixture's sha256 drift between
 builds and break the immutability promise.
 
-Encoder names are the ones the pinned image actually provides, verified in M1.2:
+Encoder names are the ones the pinned image actually provides:
 the Theora encoder is ``libtheora`` (not ``theora``) and ProRes means ``prores_ks``.
 """
 
@@ -46,7 +46,6 @@ OUTPUT_FLAGS = (
     "encoder=",
 )
 
-#: The encoder names the pinned image provides for each codec (verified in M1.2).
 ENCODERS = {
     "h264": "libx264",
     "hevc": "libx265",

@@ -1,4 +1,4 @@
-"""The one file a format's page starts with, and the one a visitor can preview (docs/05 §8).
+"""The one file a format's page starts with, and the one a visitor can preview.
 
 A pure function of the manifest and the catalog's `expected_drift` marks, so the page's
 "Start here" block and the `sample.{ext}` aliases read the same answer from one place.
@@ -24,8 +24,6 @@ MEDIA_FAMILIES = frozenset({"audio", "video"})
 MEDIA_LIMIT = 2_000_000
 ONLY_MEDIA_FILE_LIMIT = 4_000_000
 
-#: Where "the smallest ordinary valid file" lands on something that is a case rather than a
-#: baseline. Each is the plainest file of its format, and the reason is printed in docs/05 §8.
 OVERRIDES: Mapping[str, tuple[str, str]] = {
     "gif": ("gif/static-256x256.gif", "the smallest, `gif/1x1.gif`, is one pixel"),
     "gz": (

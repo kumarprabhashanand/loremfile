@@ -1,4 +1,4 @@
-"""Hitting a target byte size, and checking the size classes (docs/05 §4 and §6).
+"""Hitting a target byte size, and checking the size classes.
 
 Some fixtures promise a size in their name. ``bin/10mb.bin`` must be exactly
 10,000,000 bytes; ``pdf/1mb.pdf`` must be within 5 %. For formats where size is not a
@@ -50,7 +50,7 @@ def parse_size_token(token: str) -> int | None:
 
 
 def size_matches(actual: int, size_class: str, nominal: int | None) -> bool:
-    """Does ``actual`` satisfy the class the catalog claims? (docs/06 §6 step 4)"""
+    """Does ``actual`` satisfy the class the catalog claims?"""
     if size_class == "free":
         return True
     if nominal is None:
@@ -67,7 +67,7 @@ def size_matches(actual: int, size_class: str, nominal: int | None) -> bool:
 def pad_to(
     payload: bytes, target: int, *, filler: bytes = b" ", terminator: bytes = b"\n"
 ) -> bytes:
-    """Pad to exactly ``target`` bytes, keeping a trailing newline (docs/05 §6).
+    """Pad to exactly ``target`` bytes, keeping a trailing newline.
 
     Text fixtures with an exact size are cut at a word or line boundary, then padded
     with spaces to ``target - 1`` and ended with a newline, so the file still reads as

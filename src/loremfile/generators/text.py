@@ -1,8 +1,8 @@
-"""Text fixtures — ``txt/``, ``md/``, ``log/``, ``ini/`` (docs/05 §3.6).
+"""Text fixtures — ``txt/``, ``md/``, ``log/``, ``ini/``.
 
 Sizes here are **exact**, not approximate: a size-named text fixture is cut at a word or
 line boundary and padded with spaces before the final newline, so the file still reads as
-text and still weighs precisely what its name claims (docs/05 §6).
+text and still weighs precisely what its name claims.
 """
 
 from __future__ import annotations
@@ -263,7 +263,7 @@ def markdown_long(
 
 @generator()
 def markdown_all_elements(ctx: GeneratorContext) -> bytes:
-    """Markdown exercising every element docs/05 §3.6 lists for this fixture.
+    """Markdown exercising every element for this fixture.
 
     The image points at a published fixture by site path rather than embedding it, so
     this file has no dependency and a renderer still has something real to fetch.

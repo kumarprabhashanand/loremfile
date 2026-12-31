@@ -1,12 +1,12 @@
-"""Validators for docx, xlsx, pptx, rtf and epub (docs/06 §6 and §13).
+"""Validators for docx, xlsx, pptx, rtf and epub.
 
-Two independent readers, as docs/06 §6 requires. The writing library is never the only
+Two independent readers. The writing library is never the only
 opinion: every OOXML fixture is also read as a **zip archive** and checked against what
 the format actually mandates — `[Content_Types].xml` present, the package relationships
 present, the media parts really there. A file python-docx happily reopens can still be a
 package Word refuses, because python-docx reads back its own conventions.
 
-These validators assert **structure, not parseability** (docs/06 §13): that a table has
+These validators assert **structure, not parseability**: that a table has
 the rows it claims, that a formula cell carries a cached value a non-calculating reader
 can use, that an EPUB's `mimetype` entry is first and stored uncompressed. Any of those
 can be wrong in a file that opens without complaint.
