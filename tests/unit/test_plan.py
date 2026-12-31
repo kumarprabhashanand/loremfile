@@ -127,16 +127,16 @@ def total_problems(
     paths: list[str], families: dict[str, tuple[list[str], int]], grand: int
 ) -> list[str]:
     found = [
-        f"format not in any §5 family: {p}" for p in paths if p.split("/")[0] not in FORMAT_FAMILY
+        f"format not in any family: {p}" for p in paths if p.split("/")[0] not in FORMAT_FAMILY
     ]
     for family, (formats, stated) in families.items():
         count = sum(1 for p in paths if p.split("/")[0] in formats)
         if count != stated:
-            found.append(f"{family}: the index has {count}, §5 says {stated}")
+            found.append(f"{family}: the index has {count}, the totals say {stated}")
     if len(paths) != grand:
-        found.append(f"the index has {len(paths)}, §5's total says {grand}")
+        found.append(f"the index has {len(paths)}, the grand total says {grand}")
     if sum(stated for _, stated in families.values()) != grand:
-        found.append("§5's family totals do not sum to its own total")
+        found.append("the family totals do not sum to the grand total")
     return found
 
 
@@ -165,7 +165,7 @@ def catalog_problems(
         if p in rows and rows[p][0] != 1 and p not in phase_2:
             found.append(f"plan row catalogued as phase {rows[p][0]}: {p}")
         if p in rows and rows[p][1] != FORMAT_FAMILY.get(p.split("/")[0]):
-            found.append(f"{p}: the catalog says family {rows[p][1]}, §5 says another")
+            found.append(f"{p}: the catalog says family {rows[p][1]}, the totals say another")
     for p in phase_2:
         if p not in planned or p not in rows or rows[p][0] != 2:
             found.append(f"PLAN_ROWS_CATALOGUED_AS_PHASE_2 is stale for {p}")
@@ -219,7 +219,7 @@ def test_the_index_is_well_formed() -> None:
     assert shape_problems(PLAN) == []
 
 
-def test_every_family_total_of_section_5_is_reproduced_and_they_sum_to_416() -> None:
+def test_every_family_total_is_reproduced_and_they_sum_to_416() -> None:
     assert total_problems(PATHS, FAMILIES, GRAND_TOTAL) == []
     assert len(PATHS) == 416
 
@@ -227,22 +227,22 @@ def test_every_family_total_of_section_5_is_reproduced_and_they_sum_to_416() -> 
 def test_a_row_missing_from_the_index_is_a_family_total_that_does_not_reproduce() -> None:
     short = paths_of(without(PLAN, "pdf/minimal.pdf"))
     assert total_problems(short, FAMILIES, GRAND_TOTAL) == [
-        "documents: the index has 53, §5 says 54",
-        "the index has 415, §5's total says 416",
+        "documents: the index has 53, the totals say 54",
+        "the index has 415, the grand total says 416",
     ]
 
 
 def test_an_invented_row_is_counted_and_an_unlisted_format_is_named() -> None:
     more = [*PATHS, "mp4/invented.mp4", "heic/invented.heic"]
     found = total_problems(more, FAMILIES, GRAND_TOTAL)
-    assert "format not in any §5 family: heic/invented.heic" in found
-    assert "video: the index has 33, §5 says 32" in found
+    assert "format not in any family: heic/invented.heic" in found
+    assert "video: the index has 33, the totals say 32" in found
 
 
 def test_a_total_that_the_families_do_not_sum_to_is_refused() -> None:
     off = copy.deepcopy(FAMILIES)
     off["edge"] = (off["edge"][0], 39)
-    assert "§5's family totals do not sum to its own total" in total_problems(PATHS, off, 416)
+    assert "the family totals do not sum to the grand total" in total_problems(PATHS, off, 416)
 
 
 def test_a_malformed_or_repeated_row_is_refused() -> None:
@@ -318,12 +318,12 @@ def test_a_plan_row_catalogued_as_phase_2_is_named_or_it_fails() -> None:
     assert stale == [f"PLAN_ROWS_CATALOGUED_AS_PHASE_2 is stale for {row}"]
 
 
-def test_a_catalog_family_that_section_5_does_not_give_the_format_fails() -> None:
+def test_a_catalog_family_that_the_totals_do_not_give_the_format_fails() -> None:
     moved = {**CATALOG_ROWS, "mp4/720p-5s.mp4": (1, "audio")}
     found = catalog_problems(
         PATHS, moved, OUTSIDE_THE_PLAN, PLAN_ROWS_CATALOGUED_AS_PHASE_2, COMPLETE_FAMILIES
     )
-    assert found == ["mp4/720p-5s.mp4: the catalog says family audio, §5 says another"]
+    assert found == ["mp4/720p-5s.mp4: the catalog says family audio, the totals say another"]
 
 
 def test_a_complete_family_with_an_uncatalogued_row_fails_and_others_may_have_them() -> None:
