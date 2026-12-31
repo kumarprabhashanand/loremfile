@@ -1,4 +1,3 @@
-# WebAssembly (docs/05 §3.12). Launch-set rows only.
 format: wasm
 family: binary
 mime: application/wasm

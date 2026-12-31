@@ -1,4 +1,3 @@
-# Tar archives (docs/05 §3.8). Launch-set rows only; the rest are P1b.
 format: tar
 family: archives
 mime: application/x-tar

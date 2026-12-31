@@ -1,4 +1,3 @@
-# Rich Text Format (docs/05 §3.5). Every phase-1 row; the phase-2 rows follow.
 format: rtf
 family: documents
 mime: application/rtf

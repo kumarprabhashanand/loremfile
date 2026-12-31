@@ -1,4 +1,3 @@
-# HTTP Archives (docs/05 §3.6). Launch-set rows only.
 format: har
 family: web
 mime: application/json

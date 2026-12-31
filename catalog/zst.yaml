@@ -1,4 +1,3 @@
-# Single-stream zstd compression (docs/05 §3.8). Launch-set rows only.
 format: zst
 family: archives
 mime: application/zstd

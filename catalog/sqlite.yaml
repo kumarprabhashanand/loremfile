@@ -1,4 +1,3 @@
-# sqlite fixtures (docs/05 §3.7). Launch-set rows only; the rest are P1b.
 format: sqlite
 family: data
 mime: application/vnd.sqlite3

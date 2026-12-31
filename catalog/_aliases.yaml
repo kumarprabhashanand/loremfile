@@ -1,6 +1,3 @@
-# One alias per format: /{format}/sample.{format}, the bytes of the file the format's page starts with
-# (docs/05 §8). The loader makes each alias from its row; nothing is copied by hand. A path here is
-# permanent once published, so a row changes only by a decision, never by the rule moving on.
 aliases:
   7z: 7z/3-text-files.7z
   aac: aac/adts-30s.aac

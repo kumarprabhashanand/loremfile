@@ -1,4 +1,3 @@
-# arrow fixtures (docs/05 §3.7). Launch-set rows only; the rest are P1b.
 format: arrow
 family: data
 mime: application/vnd.apache.arrow.file

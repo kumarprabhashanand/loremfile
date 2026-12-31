@@ -1,4 +1,3 @@
-# EPUB e-books (docs/05 §3.5). Every phase-1 row; the phase-2 rows follow.
 format: epub
 family: documents
 mime: application/epub+zip
@@ -7,7 +6,7 @@ description: >-
   navigation document and XHTML chapters, not a renamed zip. The `mimetype` entry is
   first and stored uncompressed, as the container format requires.
 seo_title: "Sample EPUB files for testing, free, CC0 and hotlinkable"
-related: [pdf, docx, txt]  # zip joins in M3.7
+related: [pdf, docx, txt]
 fixtures:
   - name: epub3-3chapters.epub
     phase: 1

@@ -1,4 +1,3 @@
-# Unix mbox (docs/05 §3.11). Launch-set rows only.
 format: mbox
 family: calendar-mail
 mime: application/mbox

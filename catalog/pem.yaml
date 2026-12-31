@@ -1,4 +1,3 @@
-# PEM certificates (docs/05 §3.12). Launch-set rows only.
 format: pem
 family: certificates
 mime: application/x-pem-file

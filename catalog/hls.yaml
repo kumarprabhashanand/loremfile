@@ -1,4 +1,3 @@
-# HLS (docs/05 §3.3). The catalog's only nested paths: a playlist and its segments.
 format: hls
 family: video
 mime: application/vnd.apple.mpegurl

@@ -1,4 +1,3 @@
-# toml fixtures (docs/05 §3.7). Launch-set rows only; the rest are P1b.
 format: toml
 family: data
 mime: application/toml

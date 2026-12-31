@@ -1,4 +1,3 @@
-# tsv fixtures (docs/05 §3.7). Launch-set rows only; the rest are P1b.
 format: tsv
 family: data
 mime: text/tab-separated-values

@@ -1,4 +1,3 @@
-# WAV audio (docs/05 §3.4). Launch-set rows only; the rest are P1b.
 format: wav
 family: audio
 mime: audio/wav

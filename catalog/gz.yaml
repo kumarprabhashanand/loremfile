@@ -1,4 +1,3 @@
-# Single-stream gzip compression (docs/05 §3.8). Launch-set rows only.
 format: gz
 family: archives
 mime: application/gzip

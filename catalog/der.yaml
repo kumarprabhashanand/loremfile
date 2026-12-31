@@ -1,4 +1,3 @@
-# DER certificates (docs/05 §3.12). Launch-set rows only.
 format: der
 family: certificates
 mime: application/pkix-cert
