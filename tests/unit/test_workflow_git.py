@@ -1,4 +1,4 @@
-"""Every containerised step that runs git trusts the checkout first (docs/09 §3.5).
+"""Every containerised step that runs git trusts the checkout first.
 
 actions/checkout marks the repository safe only in a temporary global git config it creates
 for its own step ("Temporarily overriding HOME=… before making global git config changes").

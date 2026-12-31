@@ -87,7 +87,7 @@ def test_no_manifest_entry_carries_an_alias_field_and_an_alias_says_what_it_is_b
 
 
 def test_a_deploy_purges_the_schema_even_though_it_should_never_change() -> None:
-    """The edge once held a copy that no longer matched (docs/09 §6); one operation in a batch of
+    """The edge once held a copy that no longer matched; one operation in a batch of
     100 is cheap insurance, and the old exemption has no reader left to keep it alive."""
     _, files = purge.site_targets(["pdf"])
     assert "https://loremfile.dev/schema/manifest-v1.json" in files

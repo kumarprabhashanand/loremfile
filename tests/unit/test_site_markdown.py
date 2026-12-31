@@ -1,4 +1,4 @@
-"""The site's Markdown: no raw HTML, one H1 from the template, and a link policy (docs/07 §4)."""
+"""The site's Markdown: no raw HTML, one H1 from the template, and a link policy."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
-"""M3.5 office: generators, validators, negative tests, determinism tests.
+"""Office: generators, validators, negative tests, determinism tests.
 
-The interesting one here is openpyxl. docs/06 §4 used to claim that these three
+The interesting one here is openpyxl. It used to be claimed that these three
 libraries were safe because their internal *part names* are deterministic. The spike
 that preceded this milestone showed the claim was aimed at the wrong thing: openpyxl
 spools each worksheet to a temporary file and adds it with ``ZipFile.write``, so that
@@ -291,7 +291,7 @@ def test_every_cell_type_survives_the_round_trip() -> None:
 
 
 def test_the_people_sheet_is_a_prefix_of_the_bigger_one() -> None:
-    """docs/05 §2's prefix property, at the spreadsheet level."""
+    """The prefix property, at the spreadsheet level."""
     small = load_workbook(io.BytesIO(build("xlsx/1sheet-10rows.xlsx")))["People"]
     large = load_workbook(io.BytesIO(build("xlsx/1sheet-1000rows.xlsx")))["People"]
     for row in range(1, 12):

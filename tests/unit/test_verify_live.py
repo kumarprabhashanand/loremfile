@@ -1,4 +1,4 @@
-"""M4.3: the live contract checks, and the retry that must not reach the probe.
+"""The live contract checks, and the retry that must not reach the probe.
 
 `verify-live` and `probe` sit on opposite sides of the same header. The probe *provokes*
 the rate limit and treats a 429 as its result; `verify-live` is checking published bytes
@@ -58,7 +58,7 @@ def good_headers(length: int, mime: str = MIME, path: str = PATH) -> dict[str, s
 def test_verify_live_retries_a_429_and_the_probe_does_not() -> None:
     """The documented difference between the two tools, asserted on both at once.
 
-    docs/12 §4 says verify-live retries our own rate limit; `probe.fetch` must not, or
+    verify-live retries our own rate limit; `probe.fetch` must not, or
     the rate-limit check can never observe a 429. If these ever share an implementation,
     this test is what notices.
     """
@@ -189,7 +189,7 @@ def test_purge_never_targets_a_fixture_prefix() -> None:
 
 
 def test_purge_covers_both_forms_of_a_format_page() -> None:
-    """ADR-006 stores `/pdf` and `/pdf/index.html`; a stale copy of either is a stale page."""
+    """`/pdf` and `/pdf/index.html` are stored; a stale copy of either is a stale page."""
     _prefixes, files = purge.site_targets(["pdf"])
     assert "https://loremfile.dev/pdf" in files
     assert "https://loremfile.dev/pdf/" in files
@@ -199,9 +199,6 @@ def test_purge_covers_both_forms_of_a_format_page() -> None:
 def test_purge_batches_at_the_free_plan_limit() -> None:
     assert purge.BATCH == 100
     assert len(purge._batched(list(range(250)))) == 3  # type: ignore[arg-type]
-
-
-# --- M4.4: the values, not just the names -----------------------------------
 
 
 def test_a_header_with_the_right_name_and_the_wrong_value_is_caught() -> None:
@@ -250,9 +247,6 @@ def test_the_contract_table_matches_the_metadata_the_uploader_writes() -> None:
     assert verify_live.expected_disposition("pdf/a4-3pages.pdf") == (
         'inline; filename="a4-3pages.pdf"'
     )
-
-
-# --- what `daily` downloads (docs/12 §4) -------------------------------------------------
 
 
 def catalogue(count: int = 100, *, added_in: str = "1.0.0") -> list[dict[str, Any]]:
@@ -335,9 +329,6 @@ def test_the_day_comes_from_the_date_so_two_runs_agree() -> None:
     assert verify_live.rotation_day(monday + dt.timedelta(days=10)) == verify_live.rotation_day(
         monday
     )
-
-
-# --- the agent our own checks send (docs/08 §5.7) ----------------------------------------
 
 
 class Recorder(http.server.BaseHTTPRequestHandler):

@@ -1,5 +1,5 @@
 """HSTS: the zone's `security_header` setting, how apply and audit converge it, and the
-header verify-live reads off production (docs/08 §3).
+header verify-live reads off production.
 
 The setting is the first nested one in `zone-settings.json`. Cloudflare's object also holds
 `nosniff`, which the desired state does not declare; these tests pin that an undeclared

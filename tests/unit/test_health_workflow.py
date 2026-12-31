@@ -65,7 +65,7 @@ def test_every_check_the_verdict_reads_records_its_state() -> None:
 
 def test_the_health_check_hashes_everything_weekly_and_a_share_daily() -> None:
     """`full` reads 595 MB; running it every day is what this replaced. The contract is
-    still checked on every fixture every day — only the downloads rotate (docs/12 §4)."""
+    still checked on every fixture every day — only the downloads rotate."""
     mode = next(s for s in steps() if s.get("id") == "mode")
     assert "date -u +%u" in mode["run"], "the day of the week decides"
     assert '= "1" ]' in mode["run"], "Monday, the audit's day"

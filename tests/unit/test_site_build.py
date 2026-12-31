@@ -1,4 +1,4 @@
-"""M4.1: the site, built from this repository (docs/07, docs/12 §2)."""
+"""The site, built from this repository."""
 
 from __future__ import annotations
 
@@ -135,7 +135,7 @@ def test_the_built_site_passes_every_post_build_check(site: Path) -> None:
 
 
 def test_building_twice_from_one_commit_gives_identical_bytes(site: Path, tmp_path: Path) -> None:
-    """The daily defacement check compares production with a rebuild (docs/09 §3.3)."""
+    """The daily defacement check compares production with a rebuild."""
     again = tmp_path / "site"
     build.build(again, root=ROOT, committed=WHEN)
     first, second = routes.site_files(site), routes.site_files(again)
@@ -168,7 +168,7 @@ def test_the_legal_pages_stay_out_of_every_index(site: Path) -> None:
 
 
 def test_the_sitemap_asks_only_for_pages_meant_to_be_indexed(site: Path) -> None:
-    """Indexed-page count is the RISK-18 tripwire; listing pages nobody wants indexed would
+    """Indexed-page count is the tripwire; listing pages nobody wants indexed would
     make it wrong by construction. Indexable and linked, but not asked for."""
     sitemap = text(site, "sitemap.xml")
     for key in ("legal", "legal/license", "legal/terms"):
@@ -183,7 +183,7 @@ def test_the_sitemap_asks_only_for_pages_meant_to_be_indexed(site: Path) -> None
 def test_every_page_links_impressum_and_privacy_in_its_footer(
     site: Path, keys: dict[str, Path]
 ) -> None:
-    """One click from every page, labelled exactly "Impressum" (docs/07 §2, 2026-09-21).
+    """One click from every page, labelled exactly "Impressum" (2026-09-21).
 
     The header copies were dropped; this pins what § 18 Abs. 1 MStV
     and BGH I ZR 228/03 depend on — a permanent link, reachable in one step, with the exact
@@ -215,7 +215,7 @@ def _contrast(fg: str, bg: str) -> float:
 def test_the_footer_link_keeps_the_size_and_contrast_the_law_depends_on() -> None:
     """The case-law risk (OLG Frankfurt) is a link in very small or pale type, not its
     position — so a restyle that shrinks or fades the footer link must fail CI here, not
-    pass silently. Values computed from the 2026-10 palette tokens (docs/07 §2)."""
+    pass silently. Values computed from the 2026-10 palette tokens."""
     css = (ROOT / "site" / "static" / "site.css").read_text(encoding="utf-8")
     light = css.split("@media (prefers-color-scheme: dark)", 1)[0]
     dark = css.split("@media (prefers-color-scheme: dark)", 1)[1].split("}\n}", 1)[0]
@@ -537,9 +537,6 @@ def theme_tokens() -> tuple[dict[str, str], dict[str, str]]:
     )
 
 
-#: The mark's square, deliberately not --accent: one colour has to clear 3:1 on both themes'
-#: backgrounds and on browser chrome, while link text needs 4.5:1 on one known background
-#: (docs/07 §2). Matching it to the accent would bring back 2.42:1 in dark mode.
 MARK_SQUARE = "#18887e"
 
 
@@ -792,7 +789,6 @@ def test_the_changelog_is_a_tech_article(site: Path) -> None:
     assert types == ["TechArticle", "BreadcrumbList"]
 
 
-#: ADR-028: no person or organization in public markup.
 PARTY = re.compile(r'"(creator|publisher|author)"|"Organization"')
 
 
@@ -1075,7 +1071,7 @@ def test_search_index_adds_the_catalogue_edge_case_flag_without_breaking_old_con
 def test_a_demand_page_leads_with_what_people_type_and_its_description_with_its_labels(
     site: Path,
 ) -> None:
-    """docs/05 §1 rule 9: ogg and arrow keep a labelled title; the sixteen demand formats lead
+    """ogg and arrow keep a labelled title; the sixteen demand formats lead
     with `{Name} test files: free sample downloads` and the manifest's size range since
     2026-11-13, and their descriptions keep the labels; every other page keeps its title."""
     ogg = text(site, "ogg")
@@ -1105,7 +1101,7 @@ def test_a_demand_page_leads_with_what_people_type_and_its_description_with_its_
 
 
 def test_the_status_page_names_the_agents_our_own_checks_send(site: Path) -> None:
-    """docs/08 §5.7: the agents point at /status, so it has to say what they are. The page
+    """The agents point at /status, so it has to say what they are. The page
     reads them from config, and this holds that it shows them whole."""
     status = text(site, "status")
     assert config.VERIFY_USER_AGENT in status and config.PROBE_USER_AGENT in status

@@ -1,4 +1,4 @@
-"""M1.7: the determinism guard actually pins what it claims to (docs/06 §4)."""
+"""The determinism guard actually pins what it claims to."""
 
 from __future__ import annotations
 
@@ -145,17 +145,6 @@ def test_environment_matches_the_image() -> None:
     assert not problems, "; ".join(problems)
 
 
-# --- docs/06 §4's library determinism claims -------------------------------
-#
-# Every claim in that table is an assumption about a third-party library's internals.
-# One of them was simply wrong — fastavro draws its sync marker from a compiled C
-# extension, below the layer this guard patches — so the table is only worth anything
-# if each verified row has a run-twice test standing behind it. These two tests make the
-# document and the suite check each other: a verified claim with no proving fixture in
-# the parametrisation fails, and a proving fixture that is not in the table fails too.
-
-#: Proving fixtures for the rows docs/06 §4 marks verified. Adding a row to that table
-#: without adding its path here fails `test_every_verified_claim_has_a_proving_test`.
 PROVING_FIXTURES = [
     "avro/people-1000.avro",
     "avif/640x480.avif",
@@ -171,9 +160,7 @@ PROVING_FIXTURES = [
     "ogg/vorbis-cover-art-10s.ogg",
     "arrow/people-1000-zstd.arrow",
     "mp4/360p-5s.mp4",
-    # M3.7: the AES salt comes from Cryptodome, which the guard now patches too.
     "zip/aes256-password-loremfile.zip",
-    # M3.7: 7z stores a timestamp per entry; the generator stages files at the epoch.
     "7z/3-text-files.7z",
     # Catalog 1.5.0: x265 through heif-enc, and pypdf as a writer for the first time.
     "heic/640x480.heic",

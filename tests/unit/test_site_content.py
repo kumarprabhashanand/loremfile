@@ -1,4 +1,4 @@
-"""M4.2: the written pages say only what the catalog says (docs/07 §5)."""
+"""The written pages say only what the catalog says."""
 
 from __future__ import annotations
 
@@ -246,8 +246,6 @@ def test_the_legal_dash_check_finds_one() -> None:
 
 # --- selection guides: every sentence names a file, every number is measured ----------------
 
-#: Format pages written as "which of these files do I need, and what breaks without it?"
-#: (2026-10-22, docs/07 §5): every demand format, the set `build.py` keeps.
 GUIDES = tuple(sorted(build.DEMAND_FORMATS))
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[`A-Z])")
 NUMBER = re.compile(r"\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?")
@@ -383,8 +381,6 @@ def test_control_the_guide_rule_catches_each_way_to_break_it() -> None:
     assert guide_problems(f"{sixteen} has 8-bit samples.", entries), "8 is measured for other files"
 
 
-#: Leads added from the 23 October export to pages that are not selection guides: the one
-#: sentence still follows the guide rule (docs/07 §5).
 NEW_LEADS = ("der", "json", "webm")
 
 

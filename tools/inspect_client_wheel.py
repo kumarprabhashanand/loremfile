@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What must be true of the client wheel *before* it is uploaded (docs/09 §3.7).
+"""What must be true of the client wheel *before* it is uploaded.
 
 Three assertions, and the order they run in does not matter because any one of them
 failing stops the upload:

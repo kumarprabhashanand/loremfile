@@ -1,4 +1,4 @@
-"""The legal pages' values and their count-only guards (ADR-028, docs/13 §3b).
+"""The legal pages' values and their count-only guards (docs/13 §3b).
 
 Every value in this file is invented. The point of these tests is that no report, message or
 error ever contains a value, whatever goes wrong.

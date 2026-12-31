@@ -80,8 +80,7 @@ def test_the_entry_is_the_npm_version_and_no_package_names_a_release_its_tree_ha
     names a release of its own, which no longer has to match: Python 0.3.1 and npm 0.2.1 are one
     change, and 0.2.1 does not exist on PyPI. Each is the release an MCP client installs from its
     registry, so each must be the one that carries the server's current behaviour. The publish
-    workflow checks that every version the entry names is live and claims the name (docs/09
-    §3.9)."""
+    workflow checks that every version the entry names is live and claims the name."""
     npm = json.loads((ROOT / "client-js" / "package.json").read_text())["version"]
     pypi = tomllib.loads((ROOT / "client" / "pyproject.toml").read_text())["project"]["version"]
     assert entry_problems(server_json(), npm, pypi) == []

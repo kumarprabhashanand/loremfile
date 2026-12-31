@@ -1,6 +1,6 @@
-"""M3.7 fonts: the generated family, its four flavours, and what must never drift.
+"""Fonts: the generated family, its four flavours, and what must never drift.
 
-The family is generated rather than derived (ADR-018), so these tests check two things at
+The family is generated rather than derived, so these tests check two things at
 once: that each file is a complete, loadable font, and that nothing in it comes from the
 machine that built it — `head.created` and `head.modified` are the fields a font library
 fills from the clock, and they are the reason a font fixture's hash would otherwise move.

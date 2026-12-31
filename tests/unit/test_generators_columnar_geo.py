@@ -1,8 +1,8 @@
-"""M3.2b: parquet, arrow, avro, sqlite, geojson, gpx, kml, kmz.
+"""parquet, arrow, avro, sqlite, geojson, gpx, kml, kmz.
 
 Determinism gets the most attention here. These are the formats where writers embed
 metadata of their own — a version string, a sync marker, a database header — and where
-docs/06 §4's warning applies: an assumption about a library's internals is only ever
+the warning applies: an assumption about a library's internals is only ever
 proved by running it twice.
 """
 
@@ -101,7 +101,7 @@ def test_running_twice_gives_identical_bytes(path: str) -> None:
 
 
 def test_avro_sync_marker_is_explicit_and_seed_derived() -> None:
-    """docs/06 §4 assumed the patched `random` covered this. It does not.
+    """It was assumed the patched `random` covered this. It does not.
 
     fastavro._write is a compiled C extension, so it draws randomness below the Python
     layer where the determinism guard cannot reach. The marker is therefore passed in

@@ -1,9 +1,9 @@
-"""M4.3: the operational trio — gh_issue, ops_log and release.
+"""The operational trio — gh_issue, ops_log and release.
 
 `release` is the one to read carefully. It assembles the restore archive from the bytes
 **production served**, and nothing is published yet, so `fetch` has never been called
 against a real object. These tests drive it against a fake: **a green suite here is not
-end-to-end verification**, and the first real run is the M5.5 restore drill.
+end-to-end verification**, and the first real run is the restore drill.
 """
 
 from __future__ import annotations
@@ -115,7 +115,7 @@ def day(date: str, missing: int, class_b: int | None = None) -> dict[str, Any]:
 
 
 def test_the_log_carries_one_row_per_day_oldest_first(tmp_path: Path) -> None:
-    """The number is only useful as a series, so the resolution is the day (docs/19 §3.2)."""
+    """The number is only useful as a series, so the resolution is the day."""
     report = tmp_path / "usage.json"
     report.write_text(
         json.dumps(usage_report(daily=[day("2026-09-10", 1404), day("2026-09-08", 382)]))

@@ -4,7 +4,7 @@ The image installs it with ``pip install --require-hashes``, which fails the who
 build if a single requirement is unpinned or unhashed. These tests assert the file is
 installable *before* it reaches CI.
 
-They exist because of a concrete incident in M1.2: a verified lock was silently
+They exist because of a concrete incident: a verified lock was silently
 overwritten by a stale background process and the unverified file was committed. The
 build only failed later, in CI. Checking the artifact itself is cheaper than trusting
 that the command that produced it was the last one to write.

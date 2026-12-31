@@ -118,7 +118,7 @@ def test_the_rule_on_entries_a_smaller_drifting_or_broken_file_is_never_chosen()
 
 
 def test_the_order_is_popular_whatever_its_size_then_the_smallest_and_media_has_limits() -> None:
-    """docs/05 §8: the Popular file, then the smallest ordinary file; a media file chosen as the
+    """The Popular file, then the smallest ordinary file; a media file chosen as the
     smallest is under 2 MB, or under 4 MB when it is the format's only ordinary file."""
     big, small = entry("mp3/big.mp3", 3_000_000), entry("mp3/small.mp3", 1_900_000)
     assert defaults.default_choice("mp3", "audio", [big, small], set(), ()) == (

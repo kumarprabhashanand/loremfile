@@ -6,10 +6,10 @@ whole catalog would fail on everything the pull request did not touch. Equally, 
 `validate` that found nothing and reported success would be a green check proving
 nothing. Both were real: the first failed CI, the second is what the guard here prevents.
 
-The third case was also real, and cost a red check on the M0 infrastructure pull request:
+The third case was also real, and cost a red check on the infrastructure pull request:
 a build that *correctly* selects nothing, because the branch touches no catalog entry.
 That is indistinguishable from "no build ran" if all you have is an empty directory, so
-`build` leaves `build/selection.json` behind and `validate` reads it (docs/06 §5).
+`build` leaves `build/selection.json` behind and `validate` reads it.
 """
 
 from __future__ import annotations

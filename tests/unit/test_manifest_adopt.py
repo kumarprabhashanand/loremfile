@@ -1,6 +1,6 @@
 """`manifest adopt` takes CI's bytes without letting anything published change.
 
-M3.6 found that four media fixtures hash differently on GitHub's runners than on the
+Four media fixtures hash differently on GitHub's runners than on the
 author's machine: libx264, libvpx and libopus each dispatch on the CPU features they
 find, and no ffmpeg flag reaches that choice (`-cpuflags 0` changes nothing). CI is the
 authority because CI builds the bytes the deploy uploads, so its entries have to be
@@ -8,7 +8,7 @@ committable — and AGENTS.md forbids hand-editing manifest.json.
 
 The refusal in `test_adopting_over_a_published_fixture_is_refused` is the reason this
 command can exist at all. Without it, "take CI's answer" would be a way to rewrite the
-bytes of something already published, which REQ-2 forbids forever.
+bytes of something already published.
 """
 
 from __future__ import annotations
@@ -110,7 +110,7 @@ def test_the_catalog_and_manifest_still_agree_after_adopting() -> None:
     """Adopting changes bytes, never the fixture list.
 
     The manifest holds every active fixture *except* those withheld until a run can
-    publish them (docs/03 §7.1) — five of them at M3.6.
+    publish them (docs/03 §7.1) — five of them.
     """
     loaded = Catalog.load()
     expected = {

@@ -1,6 +1,6 @@
 """Catalogue 1.11.0: VP9 and Opus in general Matroska, the one 1.10.0 file that drifts.
 
-It shipped alone (docs/11 §7.9b) because libvpx and libopus choose SIMD kernels from the
+It shipped alone because libvpx and libopus choose SIMD kernels from the
 CPU, so CI's bytes are the published ones. What sets it apart on its page is the codecs;
 what sets it apart from `webm/720p-5s-vp9.webm` is the container, read from the EBML header.
 """

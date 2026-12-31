@@ -1,4 +1,4 @@
-"""The /compat pages (docs/07 §8): generated from the results, every figure traceable to them."""
+"""The /compat pages: generated from the results, every figure traceable to them."""
 
 from __future__ import annotations
 

@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# The hash of everything that goes *into* the toolchain image (docs/09 §4).
-#
 # An image build is not reproducible: rebuilding identical inputs produces a different
 # digest, and toolchain.yml used to read that as "the image changed" and open a digest
 # bump pull request after every unrelated change to tools/. This hash is what actually

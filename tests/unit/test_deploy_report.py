@@ -1,4 +1,4 @@
-"""The deploy's two issues: which one a run opens, and what closes them (docs/11 §7.7).
+"""The deploy's two issues: which one a run opens, and what closes them.
 
 Run `38774620886` went red on a transient edge error and opened nothing, because the only
 workflow that writes to production was the only one without an issue step. These tests hold

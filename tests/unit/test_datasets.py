@@ -1,4 +1,4 @@
-"""M1.7: the shared datasets and their prefix property (docs/05 §2).
+"""The shared datasets and their prefix property.
 
 The prefix property is load-bearing: cross-format tests assert that the same row
 appears identically in CSV, JSON, Parquet, Avro and SQLite, and the published bytes of
@@ -26,7 +26,7 @@ def test_prefix_property(name: str, small: int, large: int) -> None:
 
 
 def test_people_prefix_chain_matches_the_published_sizes() -> None:
-    """people-10 ⊂ people-1000 ⊂ people-100k, as docs/05 §2 promises."""
+    """people-10 ⊂ people-1000 ⊂ people-100k."""
     thousand = datasets.rows("people", 1000)
     assert datasets.rows("people", 10) == thousand[:10]
     assert thousand[:100] == datasets.rows("people", 100)

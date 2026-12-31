@@ -1,4 +1,4 @@
-"""M1.7: size tokens, size classes and the fit search (docs/05 §4 and §6)."""
+"""Size tokens, size classes and the fit search."""
 
 from __future__ import annotations
 

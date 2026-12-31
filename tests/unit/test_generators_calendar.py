@@ -1,4 +1,4 @@
-"""M3.7 calendars and contacts: ics and vcf, and the stamps that would otherwise drift.
+"""Calendars and contacts: ics and vcf, and the stamps that would otherwise drift.
 
 Both formats normally record when they were written — `DTSTAMP` in a calendar, `REV` in a
 contact — and both fold long lines at 75 octets with CRLF endings. The generators pin the

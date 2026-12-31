@@ -1,4 +1,4 @@
-"""M1.7: the generator contract — context, decorator, registry (docs/06 §4)."""
+"""The generator contract — context, decorator, registry."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""M4.3: the upload plan, and the two gates that stop a deploy rather than shape it.
+"""The upload plan, and the two gates that stop a deploy rather than shape it.
 
 The plan is a pure function so these run without a bucket. What they are really testing
 is refusal: an uploader that is merely *usually* right about immutability is an uploader
@@ -94,7 +94,7 @@ def test_a_missing_object_with_no_bytes_fails() -> None:
 
 
 def test_uploading_to_a_prefix_with_no_lock_rule_is_blocked(tmp_path: Path) -> None:
-    """The gate that stops M3's deferral outliving its reason (docs/08 §2)."""
+    """The gate that stops the deferral outliving its reason."""
     plan = upload.plan_fixtures(
         [entry("brandnew/thing.bin")],
         live={},
@@ -223,9 +223,6 @@ def test_the_plan_reports_what_it_would_do(tmp_path: Path) -> None:
     assert "png/1x1.png" in rendered
 
 
-# --- M4.4: where the bytes come from, and whether they are the right ones ----
-
-
 def plain_path() -> str:
     return next(f.path for f in CATALOG.fixtures() if not f.expected_drift)
 
@@ -241,7 +238,7 @@ def test_an_expected_drift_path_is_never_read_from_the_build_directory(tmp_path:
     """The rebuild sitting in build/fixtures/ is the wrong bytes, not a fallback.
 
     On the deploy runner that file was produced by whichever CPU drew the job, while the
-    manifest describes what a different runner produced (docs/06 §4). Offering it would
+    manifest describes what a different runner produced. Offering it would
     make `carry_forward_gate` unreachable: the gate only fires on a *missing* key.
     """
     build_dir = tmp_path / "build"
@@ -329,9 +326,6 @@ def test_a_published_object_with_no_sha256_metadata_fails_rather_than_skipping(
     assert [s.action for s in plan.steps] == [Action.FAIL]
     assert "no sha256 metadata" in plan.steps[0].reason
     assert not plan.ok
-
-
-# --- site gates (ADR-032, docs/13 §3b) ----------------------------------------
 
 
 def test_a_site_key_under_a_locked_prefix_blocks_the_site_upload(tmp_path: Path) -> None:

@@ -1,4 +1,4 @@
-"""`upload --restore`: the disaster path puts back only verified, active fixtures (docs/09 §5).
+"""`upload --restore`: the disaster path puts back only verified, active fixtures.
 
 Restore writes to production from bytes that came from elsewhere — a GitHub release asset
 or a local directory — so each way it could publish the wrong thing is pinned here: a

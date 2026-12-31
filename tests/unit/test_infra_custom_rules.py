@@ -1,8 +1,8 @@
-"""WAF custom rules are written one at a time, and only ours (ADR-030).
+"""WAF custom rules are written one at a time, and only ours.
 
-`http_request_firewall_custom` is the phase an incident adds rules to from the dashboard
-(docs/11 §7.4). A PUT of its entry point removes every rule the request does not carry, so
-ADR-008's pattern would delete an incident's rule on the next apply. These tests pin the
+`http_request_firewall_custom` is the phase an incident adds rules to from the dashboard.
+A PUT of its entry point removes every rule the request does not carry, so
+it would delete an incident's rule on the next apply. These tests pin the
 exception: rules whose ref starts with `loremfile_` are compared by ref and written by id,
 every other rule is a warning and is never deleted, and the phase is never PUT.
 """
@@ -32,7 +32,6 @@ def ok(result: Any) -> Response:
     return Response(200, {"success": True, "result": result})
 
 
-#: What the zone answered for the managed phase (docs/08 §5.6): no entry point, code 10003.
 NO_ENTRY = Response(
     404,
     {
@@ -80,7 +79,7 @@ def deployed(*rules: dict[str, Any]) -> Response:
 
 
 def incident_rule() -> dict[str, Any]:
-    """Shaped as docs/11 §7.4 step 3: added in the dashboard, with no ref of ours."""
+    """Added in the dashboard, with no ref of ours."""
     return {
         "description": "incident: block one ASN",
         "expression": "ip.src.asnum eq 64496",
@@ -113,7 +112,7 @@ def test_the_phase_fits_the_free_plan() -> None:
         assert rule["action"] != "log"
 
 
-def test_the_phase_is_outside_adr_008() -> None:
+def test_the_phase_is_applied_but_never_put_whole() -> None:
     assert CUSTOM_PHASE in NEVER_PUT_PHASES
     assert CUSTOM_PHASE not in apply_module.WRITTEN_PHASES
     assert CUSTOM_PHASE in apply_module.PHASES
@@ -127,7 +126,6 @@ def test_a_put_of_the_entry_point_is_refused_before_it_is_sent() -> None:
     with pytest.raises(PhaseWriteRefused, match="one at a time"):
         zone.put(ENTRY, {"rules": committed()})
     assert zone.writes == []
-    # Negative control: the same client still PUTs a phase ADR-008 owns.
     transform = f"/zones/{ZONE}/rulesets/phases/http_request_transform/entrypoint"
     zone.put(transform, {"rules": []})
     assert zone.writes == [("PUT", transform, {"rules": []})]

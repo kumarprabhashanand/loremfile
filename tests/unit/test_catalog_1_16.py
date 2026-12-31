@@ -7,7 +7,7 @@ directories and must match themselves; the 100 MB WAV is built once and held to 
 difference and watches the validator refuse it for the property that difference carries.
 
 The four new WAV rows get one more check than the others (owner, 2026-11-14): the standard
-libraries' scoreboard (`compat/`, docs/07 §8) compares their `channels`, `sample_rate`, `bit_depth`
+libraries' scoreboard (`compat/`) compares their `channels`, `sample_rate`, `bit_depth`
 and `duration_ms` with five libraries, and a disagreement it publishes has to be the library's.
 So the four props are read here from the file's own header by `struct`, with no ffprobe, and held
 to the manifest; and what the readers are expected to say about the two rows where readers differ

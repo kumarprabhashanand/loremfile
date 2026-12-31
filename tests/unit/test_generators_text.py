@@ -1,4 +1,4 @@
-"""M3.1 text formats: generators, validator, negative tests, determinism tests."""
+"""Text formats: generators, validator, negative tests, determinism tests."""
 
 from __future__ import annotations
 

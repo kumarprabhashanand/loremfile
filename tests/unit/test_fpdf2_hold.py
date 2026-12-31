@@ -1,9 +1,9 @@
-"""The fpdf2 hold: tools/requirements.in, .github/dependabot.yml, docs/06 §4 (#134).
+"""The fpdf2 hold: tools/requirements.in, .github/dependabot.yml (#134).
 
 fpdf2 2.9.0 writes a Letter page's MediaBox as `612 792` where 2.8.9 wrote `612.00 792.00`,
 so it changes the bytes of the published `pdf/letter-1page.pdf` and, in the fleet audit,
 nothing else. Published bytes are frozen, so the library waits below 2.9 until that file is
-superseded by a new path. This is the pyarrow hold's shape (docs/06 §4).
+superseded by a new path. This is the pyarrow hold's shape.
 
 What is pinned is mechanical: the specifier, the locked version, the manifest's
 `supersededBy`, and the Dependabot ignore. Whether the reason is well put is for review.

@@ -109,7 +109,7 @@ def test_daily_and_full_check_expiry_and_smoke_and_only_do_not(
 
 
 def test_the_statuses_are_the_documented_vocabulary() -> None:
-    """docs/06 §10 names them; the health issue and runbook §7.1 key off the strings."""
+    """The health issue keys off the strings."""
     assert {Status.RDAP_EXPIRY.value, Status.TLS_EXPIRY.value} == {"rdap_expiry", "tls_expiry"}
     assert Status.DOMAIN_WATCH.value == "domain_watch"
 

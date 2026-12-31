@@ -1,4 +1,4 @@
-"""verify-live's legal checks: the pages' values on production, never shown (ADR-028).
+"""verify-live's legal checks: the pages' values on production, never shown.
 
 Driven with the real site build, filled with invented values, so the patterns are pinned to
 the markup the build writes; then with every answer they exist to catch. Every scenario

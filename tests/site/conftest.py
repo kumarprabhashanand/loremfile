@@ -1,4 +1,4 @@
-"""tests/site checks the site `loremfile site build` just wrote (docs/12 §3)."""
+"""tests/site checks the site `loremfile site build` just wrote."""
 
 from __future__ import annotations
 

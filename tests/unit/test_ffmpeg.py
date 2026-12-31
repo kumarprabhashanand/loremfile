@@ -1,6 +1,6 @@
-"""M1.7: the ffmpeg wrapper's flags and encoder map (docs/06 §4).
+"""The ffmpeg wrapper's flags and encoder map.
 
-The encoder names were verified against the pinned image in M1.2. The tests that shell
+The encoder names were verified against the pinned image. The tests that shell
 out are marked ``container`` because they are only meaningful inside that image.
 """
 
@@ -79,7 +79,7 @@ def test_run_needs_an_output_path() -> None:
     ],
 )
 def test_encoder_names_match_what_the_image_provides(codec: str, expected: str) -> None:
-    """M1.2 found the docs said 'theora' and 'prores'; the real names differ."""
+    """The docs said 'theora' and 'prores'; the real names differ."""
     assert ffmpeg.encoder_for(codec) == expected
 
 

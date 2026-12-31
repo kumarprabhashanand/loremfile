@@ -1,4 +1,4 @@
-"""M3.2a data formats: generators, validators, negative tests, determinism tests.
+"""Data formats: generators, validators, negative tests, determinism tests.
 
 The cross-format property matters most here: every `people-N` fixture, in every format,
 must serialise the *same* rows. A test that only checked each format in isolation would

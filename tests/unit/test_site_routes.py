@@ -1,4 +1,4 @@
-"""ADR-032: which key a URL reaches, mirrored from the committed edge rules."""
+"""Which key a URL reaches, mirrored from the committed edge rules."""
 
 from __future__ import annotations
 
@@ -160,7 +160,7 @@ def test_the_rewrite_check_fires_on_a_json_only_rule_and_on_a_greedy_mirror() ->
         ("sitemap.xml", "application/xml", config.SITE_CACHE_CONTROL),
     ],
 )
-def test_content_type_and_cache_control_follow_docs_02(key: str, mime: str, cache: str) -> None:
+def test_each_key_gets_its_content_type_and_cache_control(key: str, mime: str, cache: str) -> None:
     assert routes.content_type(key) == mime
     assert routes.cache_control(key) == cache
 

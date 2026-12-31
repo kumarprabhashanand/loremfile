@@ -1,4 +1,4 @@
-"""M3.8 edge cases: each fixture's declared defect, asserted and negatively controlled.
+"""Edge cases: each fixture's declared defect, asserted and negatively controlled.
 
 These files exist to be rejected, so the tests are the mirror image of every other
 generator test: the positive case is that the defect is really there, and the negative

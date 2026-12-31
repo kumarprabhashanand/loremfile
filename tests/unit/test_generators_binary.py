@@ -1,6 +1,6 @@
-"""M3.1 `bin/`: generator, validator, negative test and determinism test.
+"""`bin/`: generator, validator, negative test and determinism test.
 
-docs/06 §13 requires all four in the same pull request, so they live together here.
+All four are required in the same pull request, so they live together here.
 """
 
 from __future__ import annotations
