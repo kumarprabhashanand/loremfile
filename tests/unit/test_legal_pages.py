@@ -236,7 +236,7 @@ def test_the_waf_rule_refuses_the_robots_tokens_that_send_requests() -> None:
     for token in ROBOTS_ONLY:
         assert token not in expression
     assert set(re.findall(r'http\.request\.uri\.path eq "([^"]+)"', expression)) == RULE_PATHS
-    assert "lower(" not in expression, "tokens are matched in the vendor's casing (ADR-030)"
+    assert "lower(" not in expression, "tokens are matched in the vendor's casing"
     assert ai_agent_rule()["action"] == "block"
 
 
@@ -522,4 +522,4 @@ def test_each_dated_page_opens_with_its_date_in_prose_and_markup() -> None:
             assert node["@type"] == "TechArticle" and node["dateModified"] == day.isoformat()
             assert crumbs["@type"] == "BreadcrumbList"
     assert "Last updated" not in body(pages["legal/imprint"])
-    assert not pages["legal/privacy"].jsonld, "privacy carries no JSON-LD (ADR-028)"
+    assert not pages["legal/privacy"].jsonld, "privacy carries no JSON-LD"

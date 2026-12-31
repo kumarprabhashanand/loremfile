@@ -74,7 +74,7 @@ def test_the_batch_is_fifteen_files_in_four_formats() -> None:
     assert counts == {"wav": 4, "mkv": 3}
     assert {path.split("/")[0] for path in PATHS} == {"wav", "mkv", "parquet", "pptx"}
     vp9 = CATALOG.by_path["mkv/vp9-opus-720p-5s.mkv"]
-    assert vp9.expected_drift and vp9.path not in PATHS, "it shipped alone in 1.11.0 (§7.9b)"
+    assert vp9.expected_drift and vp9.path not in PATHS, "it shipped alone in 1.11.0"
 
 
 @pytest.mark.container

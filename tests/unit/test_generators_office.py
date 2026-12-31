@@ -112,7 +112,7 @@ def test_zipnorm_is_what_makes_xlsx_reproducible() -> None:
         raw = {info.date_time for info in archive.infolist()}
     assert raw != {zipnorm.ZIP_EPOCH}, (
         "openpyxl now writes zipnorm's epoch by itself. If that is a real change in the "
-        "pinned openpyxl, this test and docs/06 §4's row should both be revisited."
+        "pinned openpyxl, this test should be revisited."
     )
 
 

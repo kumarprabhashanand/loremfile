@@ -84,7 +84,7 @@ def test_the_cache_rule_ignores_the_query_string() -> None:
     """Without this every `?x=1` is a separate cache entry and a separate R2 read."""
     rule = load("rulesets/http_request_cache_settings.json")["rules"][0]
     key = rule["action_parameters"]["cache_key"]["custom_key"]["query_string"]
-    assert key == {"exclude": "*"}, "docs/08 §5.4: M2.3 confirms the literal the API takes"
+    assert key == {"exclude": "*"}, "the literal the API takes"
 
 
 def test_the_sandbox_csp_never_allows_script() -> None:
@@ -134,7 +134,7 @@ def test_every_format_prefix_has_a_lock_rule() -> None:
     """A format added without its rule is a prefix a leaked T2 could overwrite."""
     assert locks.diff(Catalog.load()) == []
     prefixes = {rule["prefix"] for rule in load("r2-locks.json")["rules"]}
-    assert locks.LOCKTEST_PREFIX in prefixes, "M2.4 needs a prefix holding no fixture"
+    assert locks.LOCKTEST_PREFIX in prefixes, "the lock probe needs a prefix holding no fixture"
     for fixture_format in {f.format for f in Catalog.load().fixtures()}:
         assert f"{fixture_format}/" in prefixes
 

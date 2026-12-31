@@ -498,7 +498,7 @@ def test_no_token_is_unreadable_never_ok(monkeypatch: pytest.MonkeyPatch) -> Non
     """An audit that could not look has learned nothing; reporting that as clean is the bug."""
     report = locks_audit(monkeypatch, response({"rules": []}), [lock_rule("pdf/")], token="")
     assert finding(report).state == UNREADABLE
-    assert report.ok, "unreadable is a warning, not a failure (docs/09 §3.4)"
+    assert report.ok, "unreadable is a warning, not a failure"
 
 
 def test_a_refused_token_is_unreadable_not_ok(monkeypatch: pytest.MonkeyPatch) -> None:
