@@ -6,8 +6,8 @@ names the pages a deploy actually wrote, read from the site upload's own report,
 and Amazon take part; Google does not.
 
 Three things are never sent. Fixtures: they are files, not pages, and the site upload never
-writes one. A page the sitemap leaves out: the two operator pages are kept out of every index
-(ADR-028), and announcing them would contradict their `noindex` header and the WAF rule that
+writes one. A page the sitemap leaves out: the two operator pages are kept out of every index,
+and announcing them would contradict their `noindex` header and the WAF rule that
 refuses AI agents on them; the three `NOT_IN_SITEMAP` pages are not asked for anywhere. And
 more than `MAX_URLS`: a deploy that changed more announces the home page and the sitemap.
 

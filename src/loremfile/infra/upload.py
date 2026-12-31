@@ -1,16 +1,16 @@
-"""Publish fixtures and the site to R2 (docs/09 §5).
+"""Publish fixtures and the site to R2.
 
 The plan is a pure function of (manifest, what is live, what bytes are available), so
 every rule below is testable without a bucket. Two of them are gates that stop the
 deploy rather than shaping it:
 
-**No upload to an unlocked prefix.** Locks were deferred through M3 so that
+**No upload to an unlocked prefix.** Locks were deferred so that
 pre-publication mistakes stayed correctable, and that argument expires at the first
-deploy (`docs/08` §2). A first deploy onto an unlocked bucket leaves published fixtures
-mutable by a leaked T2, which is the threat ADR-023 exists to close.
+deploy. A first deploy onto an unlocked bucket leaves published fixtures
+mutable by a leaked T2.
 
 **Never rebuild an `expected_drift` path.** Those bytes do not reproduce on other
-hardware (`docs/06` §4), so the manifest describes bytes that exist only in the
+hardware, so the manifest describes bytes that exist only in the
 carry-forward artifact until they are published. A rebuild would produce *different*
 bytes that fail the hash comparison — or, worse, be uploaded if the comparison were ever
 relaxed. The deploy fails when the artifact is missing rather than substituting a
@@ -37,7 +37,6 @@ from loremfile.site import legal, routes
 #: the two things went wrong.
 UNVERIFIABLE = "<no sha256 metadata>"
 
-#: Multipart above this, per docs/09 §5.
 MULTIPART_THRESHOLD = 16 * 1024 * 1024
 MULTIPART_CHUNK = 16 * 1024 * 1024
 MULTIPART_THREADS = 8
@@ -100,7 +99,7 @@ def unlocked_prefixes(keys: list[str], lock_rules: list[dict[str, Any]]) -> list
 
     Checked against the **committed** `infra/r2-locks.json`, not against the rules R2
     holds: reading the applied set needs an account-scoped R2 read the deploy's token does
-    not have and must not be given (`docs/08` §6). So this gate proves a rule was written
+    not have and must not be given. So this gate proves a rule was written
     down for the prefix, not that the bucket enforces it. `audit.py`'s `audit_bucket_locks`
     is what compares committed against applied, with `R2_READ_TOKEN`, and it reports drift
     when they differ.
@@ -148,8 +147,8 @@ def sources(
     The split is the whole point. An `expected_drift` key is resolved **only** against the
     carry-forward directory, never against `build/fixtures/`, even when a file is sitting
     there: on the deploy runner that file is a *rebuild*, produced by whichever CPU drew
-    this job, and the manifest describes the bytes some other runner produced (`docs/06`
-    §4). Reading it would be the exact substitution `carry_forward_gate` exists to refuse,
+    this job, and the manifest describes the bytes some other runner produced.
+    Reading it would be the exact substitution `carry_forward_gate` exists to refuse,
     except silent — the gate only fires on absence, so if this function offered the
     rebuild the gate would never see a missing key at all.
     """
@@ -297,7 +296,7 @@ def plan_removals(entries: list[dict[str, Any]], live: dict[str, str]) -> Plan:
 
 
 def site_files(site_dir: Path) -> dict[str, tuple[Path, str]]:
-    """Key -> (file, sha256) for a built site; pages are `{key}.html` on disk (ADR-032)."""
+    """Key -> (file, sha256) for a built site; pages are `{key}.html` on disk."""
     if not site_dir.is_dir():
         return {}
     return {key: (path, sha256_of(path)[0]) for key, path in routes.site_files(site_dir).items()}

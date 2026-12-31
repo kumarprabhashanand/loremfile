@@ -1,4 +1,4 @@
-"""Verify that the CI credentials work, without ever printing them (docs/08 §2).
+"""Verify that the CI credentials work, without ever printing them.
 
 Each token is checked twice: that Cloudflare considers it active, and that it can
 actually do the one thing the project needs it for. An active token with the wrong
@@ -95,8 +95,6 @@ def verify_analytics_token(token: str, zone_id: str, report: Report) -> None:
     active = payload.get("result", {}).get("status") == "active"
     report.add("T4 token is active", active, "" if active else f"HTTP {status}: {_errors(payload)}")
     status, payload = _get(f"/zones/{zone_id}/settings", token)
-    # Read-only analytics must NOT be able to read zone settings. If it can, the token
-    # is wider than docs/10 §4 says it is, and that is worth knowing.
     too_wide = payload.get("success", False)
     report.add(
         "T4 is read-only analytics, not a zone token",
@@ -166,7 +164,6 @@ def verify_all() -> Report:
     return report
 
 
-#: docs/08 §6: `health.yml` opens a `rotation-due` issue this far ahead of expiry.
 ROTATION_WARNING_DAYS = 30
 
 

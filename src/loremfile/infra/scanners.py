@@ -1,4 +1,4 @@
-"""The scanner paths the `loremfile_scanner_paths` custom rule blocks (docs/08 §5.7).
+"""The scanner paths the `loremfile_scanner_paths` custom rule blocks.
 
 One list, three readers: the committed rule's expression, which a test generates from it;
 the probe, which requests these paths after an apply; and `usage`, which counts the requests
@@ -16,9 +16,6 @@ from __future__ import annotations
 from typing import Any, Final
 
 RULE_REF: Final = "loremfile_scanner_paths"
-#: What a scanner dictionary asks of a commercial site (2026-11-08): sign-up, quote, booking
-#: and contact pages this site has never had, all 404 before the rule. Each is matched whole,
-#: so `/contact` cannot catch a later `/contacts-something` (docs/08 §5.7).
 COMMERCIAL: Final = (
     "/register",
     "/quote",

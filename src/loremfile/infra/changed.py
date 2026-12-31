@@ -1,4 +1,4 @@
-"""Did `infra/` change since the zone last converged? (ADR-029)
+"""Did `infra/` change since the zone last converged?
 
 `deploy.yml` applies `infra/` only when it changed, and "changed" used to mean "changed in
 this commit": a `HEAD~1..HEAD` diff. That misses a deploy that never ran. The zone's
@@ -15,8 +15,8 @@ dispatch may have been a dry run. With no such run at all, `infra/` counts as ch
 missing from the checkout, or a base that is not an ancestor of the commit being deployed
 raises `Undecided`, and the step fails. "Could not tell" read as unchanged skips an apply
 that was needed; read as changed, it applies on every broken lookup — and an apply is not
-free: it converges `security_level`, which switches off an operator's Under Attack Mode
-(`docs/11` §7.4). Applying on every deploy was rejected for the same reason.
+free: it converges `security_level`, which switches off an operator's Under Attack Mode.
+Applying on every deploy was rejected for the same reason.
 """
 
 from __future__ import annotations

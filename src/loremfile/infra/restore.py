@@ -1,7 +1,7 @@
-"""Put fixtures back into R2 from release archives or a directory (docs/09 §5, docs/11 §7.6).
+"""Put fixtures back into R2 from release archives or a directory.
 
 The disaster path: the bucket lost objects, or holds wrong bytes, and the release archives
-(ADR-007) are the copy. It writes to production from bytes that came from somewhere else,
+are the copy. It writes to production from bytes that came from somewhere else,
 so three rules make it safe to run:
 
 **Every byte is verified against the manifest before it can be written.** An archive part
@@ -9,7 +9,7 @@ is fetched from GitHub or read from a local file, so each member is untrusted in
 its hash and length match — the same stance as the carry-forward artifact
 (`upload.verify_sources`). A member whose bytes do not match stops the restore.
 
-**A tombstone is never restored.** A fixture removed by a takedown (docs/11 §7.8) can still
+**A tombstone is never restored.** A fixture removed by a takedown can still
 sit in an older archive; restoring it would undo the takedown.
 
 **Only this repository's release assets, or local files.** From the network, `--restore`
@@ -17,10 +17,10 @@ accepts `https://github.com/<repository>/releases/download/<tag>/<name>.tar` and
 else.
 
 Unlike a deploy, restore **attempts** to replace a live object whose hash differs from the
-manifest (docs/09 §5): that object is wrong by definition, and putting it right is the
+manifest: that object is wrong by definition, and putting it right is the
 point. Under an intact bucket lock R2 refuses the write, and each refusal is reported with
-the ceremony that lifts the lock (docs/11 §7.8). No lock gate applies either: on a fresh
-account the lock rules are applied only after the restore (docs/11 §7.6 step 4).
+the ceremony that lifts the lock. No lock gate applies either: on a fresh
+account the lock rules are applied only after the restore.
 """
 
 from __future__ import annotations
@@ -229,7 +229,7 @@ def files_from_dir(
 ) -> Available:
     """Fixtures at their manifest paths under `directory`, verified in place.
 
-    For when GitHub is gone too (docs/11 §7.6 step 4). A path that resolves outside the
+    For when GitHub is gone too. A path that resolves outside the
     directory — a symlink, say — is refused rather than followed.
     """
     root = directory.resolve()

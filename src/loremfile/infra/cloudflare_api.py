@@ -1,4 +1,4 @@
-"""Cloudflare API client: auth, retry, pagination — and zone scoping (docs/08 §6).
+"""Cloudflare API client: auth, retry, pagination — and zone scoping.
 
 The scoping guard is the reason this module exists as a class rather than a handful of
 functions. This account holds two unrelated production zones, and `apply.py` writes
@@ -8,7 +8,7 @@ where a mistake reaches something that is not ours.
 
 So the zone id is verified against the hostname before any write is permitted, once per
 client, and every write additionally asserts that the path it is about to send addresses
-that verified zone. `docs/10` §3 states the intent; :meth:`Client.verify_zone` is the
+that verified zone. :meth:`Client.verify_zone` is the
 part that cannot be forgotten under time pressure.
 """
 
@@ -41,9 +41,6 @@ BACKOFF_SECONDS = 2.0
 #: Methods that change state. Every one of them goes through the scoping assertion.
 WRITE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
-#: Phases whose entry point is never written whole (ADR-030). Incident rules go into
-#: `http_request_firewall_custom` from the dashboard (docs/11 §7.4), and a PUT of an entry
-#: point removes every rule the request does not carry. Its rules are written one at a time.
 NEVER_PUT_PHASES = frozenset({"http_request_firewall_custom"})
 
 
@@ -55,14 +52,14 @@ class ReadOnlyError(CloudflareError):
     """A write was attempted through a client that promised not to make any.
 
     `audit.yml` runs with T1 because Cloudflare tokens cannot be split read/write per
-    call (`docs/09` §3.4), so "the audit never writes" was a property of the code being
+    call, so "the audit never writes" was a property of the code being
     read correctly. This makes it a property of the client instead: an audit that grew a
     write would raise here rather than quietly converge the drift it was sent to report.
     """
 
 
 class PhaseWriteRefused(CloudflareError):
-    """A whole-phase PUT on a phase that also holds rules written elsewhere (ADR-030)."""
+    """A whole-phase PUT on a phase that also holds rules written elsewhere."""
 
 
 class ZoneScopeError(CloudflareError):

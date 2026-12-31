@@ -1,6 +1,6 @@
-"""Remove a taken-down fixture from the GitHub Release archives (docs/09 §10, ADR-031).
+"""Remove a taken-down fixture from the GitHub Release archives.
 
-A takedown deletes the object from R2 (docs/11 §7.8), but the bytes also sit in every release
+A takedown deletes the object from R2, but the bytes also sit in every release
 archive that shipped the path. This rebuilds those parts from the released bytes without it,
 replaces them in place, and notes the redaction. `sha256sums.txt` and `manifest.json` stay as
 released: the recorded hash is the tombstone a restore relies on.

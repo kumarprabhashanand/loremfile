@@ -1,4 +1,4 @@
-"""A weekly look at the AI crawlers nobody here has decided about yet (docs/09 §3.4).
+"""A weekly look at the AI crawlers nobody here has decided about yet.
 
 This **never** edits a rule. It reads a public list of AI agents, subtracts the tokens the
 edge and robots.txt already name and the ones already considered, and reports what is left.
@@ -10,7 +10,7 @@ Two failure modes are handled deliberately:
 
 - **The fetch fails.** That is not a finding about crawlers, so the command says so and the
   workflow leaves the advisory issue exactly as it found it. A run that learned nothing must
-  not close an issue (`11` §7.2).
+  not close an issue.
 - **The expression grows past what Cloudflare accepts.** A rule expression may be at most
   4,096 characters (Cloudflare's rules documentation), and every token added here lengthens
   one. Past the limit the rule cannot be created or updated at all, so the guard fails the

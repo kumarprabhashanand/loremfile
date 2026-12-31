@@ -1,4 +1,4 @@
-"""Compare the zone against `infra/` and report differences (docs/09 §3.4).
+"""Compare the zone against `infra/` and report differences.
 
 **`apply` reports the write. `audit` reports the state.** They are not the same function
 with a flag, and the distinction is the whole reason this module exists.
@@ -7,8 +7,8 @@ with a flag, and the distinction is the whole reason this module exists.
 difference. Until 2026-09-15 it wrote the five ruleset phases and the tiered-cache topology
 unconditionally and said `updated` for all six on every run; an audit that had reused those
 outcomes would have opened an `infra-drift` issue every week, and **a label that fires every
-run stops meaning anything** — the failure avoided for `fonts`/`speed_brain` (`docs/08` §8)
-and for `expected_drift` (`docs/06` §8). `apply` compares before it writes now, with the
+run stops meaning anything** — the failure avoided for `fonts`/`speed_brain`
+and for `expected_drift`. `apply` compares before it writes now, with the
 function below, but the audit still reports from its own reads, never from `apply`'s outcomes.
 
 So every check here **reads**, and the client is constructed read-only: a write raises
@@ -63,10 +63,7 @@ from loremfile.infra.r2 import bucket_name
 OK = "ok"
 DRIFT = "drift"
 UNREADABLE = "unreadable"
-#: A custom rule that is not ours (ADR-030): reported, never drift, never deleted.
 WARNING = "warning"
-#: A setting this plan does not offer, read as such from the API: neither ok nor drift,
-#: because there is nothing it could be right or wrong about (docs/08 §9).
 NOT_APPLICABLE = "not-applicable"
 
 
@@ -104,7 +101,7 @@ class AuditReport:
 
     @property
     def ok(self) -> bool:
-        """Unreadable is a **warning**, not a failure (docs/09 §3.4).
+        """Unreadable is a **warning**, not a failure.
 
         A permission that cannot read a setting says nothing about whether the setting is
         right, and failing on it would make the audit useless on the days it matters.
@@ -176,7 +173,7 @@ def audit_rulesets(client: Client, report: AuditReport) -> None:
 
 
 def audit_custom_rules(client: Client, report: AuditReport) -> None:
-    """Our custom rules, by ref. Anyone else's are a warning, never drift (ADR-030)."""
+    """Our custom rules, by ref. Anyone else's are a warning, never drift."""
     desired = custom_rules_desired()
     response = client.get(f"/zones/{client.zone_id}/rulesets/phases/{CUSTOM_PHASE}/entrypoint")
     if no_entry_point(response):
@@ -291,7 +288,7 @@ def audit_tiered_cache(client: Client, report: AuditReport) -> None:
     """Tiered Cache first, then its topology; never borrowed from `apply`'s outcome.
 
     The smart-topology flag only means something while Tiered Cache itself is on. On this
-    zone Tiered Cache is off and not editable (docs/08 §9), so the flag reads `on` and does
+    zone Tiered Cache is off and not editable, so the flag reads `on` and does
     nothing; reporting that as `ok` passed on something the check could not observe. Off and
     not editable is `not-applicable`. Off and editable is drift: the plan now offers it.
     """
@@ -334,14 +331,14 @@ def audit_bucket_locks(client: Client, report: AuditReport) -> None:
     """Compare the lock rules R2 actually holds with `infra/r2-locks.json`.
 
     Until now nothing read the applied rules: the deploy gate reads the committed file,
-    while four places — two docstrings, `08` §2 and the deploy's gate comment — described
+    while three places — two docstrings and the deploy's gate comment — described
     a comparison that did not exist. The bucket is the storage-layer
-    half of immutability (ADR-023), so a rule silently removed, disabled or narrowed is
+    half of immutability, so a rule silently removed, disabled or narrowed is
     drift, not a warning — a published prefix would be overwritable by a leaked T2 with
     nothing anywhere saying so.
 
     Needs an account-scoped R2 read, which the zone token does not have and must not be
-    given (`08` §6), so it uses `R2_READ_TOKEN`. No token, or a token the API refuses, is
+    given, so it uses `R2_READ_TOKEN`. No token, or a token the API refuses, is
     **unreadable** — never `ok`: an audit that could not look has learned nothing, and
     reporting that as clean is the failure this check was added to prevent.
     """

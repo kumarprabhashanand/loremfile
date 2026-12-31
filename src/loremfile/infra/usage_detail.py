@@ -1,6 +1,6 @@
 """`python -m loremfile.infra.usage_detail usage.json`: every row of a usage report.
 
-health.yml runs it when R2 reads cross the cost threshold (docs/19 §3).
+health.yml runs it when R2 reads cross the cost threshold.
 """
 
 from __future__ import annotations

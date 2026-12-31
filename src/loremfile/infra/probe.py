@@ -1,4 +1,4 @@
-"""Behavioural probes against production (docs/15 M2.4, docs/08 §6).
+"""Behavioural probes against production.
 
 **Every assertion here can pass vacuously, and the framework exists to stop that.**
 The clearest case: "the sandbox CSP is present on `/_probe/basic%2Ehtml`". If that
@@ -37,7 +37,6 @@ BASE = f"https://{SITE_HOST}"
 PROBE_PREFIX = "_probe/"
 LOCKTEST_KEY = "_locktest/probe"
 
-#: docs/08 §5.3: markup gets the sandbox CSP, files get nosniff and friends.
 PROBE_OBJECTS: dict[str, tuple[str, bytes]] = {
     f"{PROBE_PREFIX}basic.html": ("text/html", b"<!doctype html><title>probe</title><p>probe"),
     f"{PROBE_PREFIX}file.bin": ("application/octet-stream", b"probe"),
@@ -46,10 +45,6 @@ PROBE_OBJECTS: dict[str, tuple[str, bytes]] = {
     f"{PROBE_PREFIX}dir/index.html": ("text/html", b"<!doctype html><title>dir index</title>"),
 }
 
-#: How long a rule may take to reach every edge after `infra.yml apply` (docs/11 §7.2b).
-#: Bounded and stated on purpose: a generous deadline would turn the settle into the
-#: vacuous pass it exists to catch, so it is short enough that a genuinely broken zone
-#: still fails the run.
 SETTLE_DEADLINE_SECONDS = 180
 SETTLE_INTERVAL_SECONDS = 5
 
@@ -318,7 +313,7 @@ def check_markup_sandbox_csp() -> str:
 
     Two things at once, which is why the precondition matters: the header rule fires on
     a `.html` suffix, and it only sees that suffix because URL normalization decodes
-    `%2E` before the rules run (docs/08 §5.3). A 404 here means neither was tested.
+    `%2E` before the rules run. A 404 here means neither was tested.
     """
     encoded = f"/{PROBE_PREFIX}basic%2Ehtml"
     response = settle(
@@ -341,9 +336,9 @@ def check_markup_sandbox_csp() -> str:
 def check_url_normalization_is_on() -> str:
     """The encoded and decoded paths must be the same object to the rules engine.
 
-    If normalization is off, `%2E` reaches the rules as a literal and the suffix tests in
-    docs/08 §5.3 silently stop matching — markup fixtures would be served without the
-    sandbox CSP. ADR-011 depends on this being on.
+    If normalization is off, `%2E` reaches the rules as a literal and the suffix tests
+    silently stop matching — markup fixtures would be served without the
+    sandbox CSP.
     """
     plain = fetch(f"/{PROBE_PREFIX}basic.html")
     encoded = fetch(f"/{PROBE_PREFIX}basic%2Ehtml")
@@ -450,7 +445,7 @@ def check_www_redirects_to_apex() -> str:
 
 
 def check_query_strings_share_one_cache_entry() -> str:
-    """docs/08 §5.4 / ADR-013: `?anything` must hit the entry the bare path populated.
+    """`?anything` must hit the entry the bare path populated.
 
     **Measured with `Age`, not `cf-cache-status`.** The status is unreliable for this:
     the check passed on run 3 and failed on run 4 unchanged, because edge nodes within a
@@ -528,7 +523,7 @@ def deployed_rate_limit_rule() -> dict[str, Any] | None:
 
 
 def check_rate_limit_rule_is_deployed() -> str:
-    """The rule exists, with the characteristics docs/08 §5.5 specifies.
+    """The rule exists, with the expected characteristics.
 
     Separated from the burst deliberately: this half is a fact about configuration and
     can be asserted whatever load the runner can generate. A missing rule here is a real
@@ -641,10 +636,10 @@ def check_rate_limit_blocks_a_burst() -> str:
     (b) **Identity is consistent and still no 429.** The branch that matters: the limit is
         *approximate* at these rates rather than a hard bound. Cloudflare's rate-limiting
         counters are distributed, and approximate enforcement is a documented property of
-        that design rather than a defect. If this is the answer, RISK-22 changes
-        materially — **neither** cost control is a hard bound, and docs/19 §3's scenarios
-        rest only on the manual escalations in the runbook §7.4 (ASN blocks, Under Attack,
-        disabling the custom domain). That must be explicit before M5.1, and M4.4's deploy
+        that design rather than a defect. If this is the answer,
+        **neither** cost control is a hard bound, and the scenarios
+        rest only on the manual escalations (ASN blocks, Under Attack,
+        disabling the custom domain). That must be explicit, and the deploy
         gate should reference it.
 
     (c) **Identity is consistent and a 429 fires.** One pass does not establish
@@ -727,7 +722,7 @@ def _recover() -> None:
 def check_404s_are_cached() -> str:
     """404s **are** served from cache, and this fires if that stops being true.
 
-    Measured M2.4 runs 7-9: a non-zero `Age` on the first sample of every run
+    Measured runs 7-9: a non-zero `Age` on the first sample of every run
     (`Age 3s after 1 sample(s)`, three times). That is **pre-registered branch (a)** —
     3/3 runs positive with `K <= 2` — decided before any of the runs were read, with the
     full three-branch matrix and its thresholds recorded on old issue #20 so the standard is
@@ -782,14 +777,14 @@ def ai_agent_rule_terms() -> tuple[list[str], list[str]]:
 
 def agent_request(path: str, token: str) -> Fetched:
     """A request that identifies itself by `token` — our rule's matching, not any vendor's
-    header string (docs/08 §5.7)."""
+    header string."""
     return fetch(path, extra_headers={"User-Agent": f"Mozilla/5.0 (compatible; {token}/1.0)"})
 
 
 def check_legal_pages_refuse_ai_agents() -> str:
     """Self-identifying AI agents get 403 on the two legal pages, and nowhere else.
 
-    **Settles first** (runbook §7.2b): `infra.yml apply` returns before a new rule reaches
+    **Settles first**: `infra.yml apply` returns before a new rule reaches
     every edge, so the first agent request on the first page is polled until it is refused.
     That predicate is a single refusal. Every token on both pages and both controls are
     asserted afterwards, once each, so the wait cannot mask a wrong rule — and a rule that
@@ -864,8 +859,8 @@ def legal_noindex_terms() -> tuple[list[str], str]:
 def check_legal_pages_are_noindex() -> str:
     """Every form of the two legal pages carries the noindex directive; other pages do not.
 
-    The trailing-slash form is the reason this check exists: ADR-032 rewrites
-    `/legal/imprint/` to the page, so the same bytes answer at a path neither rule saw
+    The trailing-slash form is the reason this check exists: `/legal/imprint/` is
+    rewritten to the page, so the same bytes answer at a path neither rule saw
     before. Whether the header phase reads the rewritten path is undocumented, so both
     forms are named in the rule and both are requested here.
     """
@@ -915,7 +910,7 @@ SCANNER_CONTROLS: Final = ("/.well-known/security.txt", "/wp-admin", "/.gitignor
 
 
 def check_scanner_paths_are_refused() -> str:
-    """The scanner rule refuses every path it names and none of the controls (docs/08 §5.7).
+    """The scanner rule refuses every path it names and none of the controls.
 
     **Settles first**, as the legal-pages check does: the first exact path is polled until it
     is refused, so a rule still propagating reads "never appeared", not as a wrong rule. Then
@@ -1040,7 +1035,7 @@ def check_probe_prefix_is_writable() -> str:
 
 
 def check_locked_prefix_refuses_overwrite_and_delete() -> str:
-    """The real test of the 53 lock rules applied in M2.3.
+    """The real test of the 53 lock rules applied.
 
     Locks block overwrite and delete, never creation — so the first write must succeed
     and the second must not. `_locktest/probe` is written once and stays forever; that is
