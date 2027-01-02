@@ -1,12 +1,6 @@
 #!/usr/bin/env bash
-# Smoke test for the pinned toolchain image (docs/06 §9).
-#
 #   docker build -f tools/Dockerfile -t loremfile-toolchain:local .
 #   docker run --rm -v "$PWD/tools:/t:ro" loremfile-toolchain:local bash /t/smoke.sh
-#
-# Run by toolchain.yml on every image build (M1.3) and by hand after any change to
-# tools/Dockerfile, tools/apt-versions.txt or tools/requirements.lock. It fails on the
-# first problem, so a green run means every check below passed.
 set -euo pipefail
 
 fail() { echo "SMOKE FAIL: $*" >&2; exit 1; }
@@ -21,7 +15,6 @@ done < <(sed 's/[[:space:]]*#.*//' /t/apt-versions.txt | grep '=')
 
 echo "== ffmpeg encoders =="
 encoders="$(ffmpeg -hide_banner -encoders 2>/dev/null | awk '{print $2}')"
-# P1 codecs, then the P2 ones (libx265/libsvtav1) confirmed present in M1.2.
 for e in libx264 libvpx libvpx-vp9 libopus libvorbis libmp3lame aac flac libtheora \
          prores_ks libx265 libsvtav1; do
   grep -qx "$e" <<<"$encoders" || fail "ffmpeg encoder '$e' is missing"
