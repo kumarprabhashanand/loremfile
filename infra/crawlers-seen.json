@@ -239,6 +239,24 @@
         "Written in robots.txt on 2026-11-10, not blocked: the group is `Allow: /` with /legal/imprint and /legal/privacy disallowed, so the site states a preference in favour of AI training on everything else and against it on the two pages that carry the operator's name and address. It states cross-vendor what the 45 request-sending tokens of the AI group state one operator at a time. The reasoning and the risk taken (an individual draft at -00) are in docs/04 section 6."
       ],
       "reopen": "If a crawler is documented to send it as a User-Agent, weigh that crawler. If the draft renames the token or the AI Preferences working group adopts a different one, the robots.txt group follows the new name; the WAF rule never carries it, because no request carries the name."
+    },
+    "ClarityBot": {
+      "weighed": "2027-01-02",
+      "issue": "#184",
+      "reasons": [
+        "Same product token: seoClarity's SEO crawler sends Mozilla/5.0 (compatible; ClarityBot/9.0; +https://www.seoclarity.net/bot.html) (the public crawler-user-agents list, pattern ClarityBot\\/, read 2027-01-02), so both a contains \"ClarityBot\" clause and a User-agent: ClarityBot group would reach a crawler this group is not aimed at (docs/04 section 6, first guard).",
+        "The exception is not usable yet: Clarity publishes its user agent, ClarityBot/0.1 (+https://clarity.surf/bot), in its own source (github.com/OxyHQ/Clarity, packages/backend/src/search/site-icons.ts, read 2027-01-02), but the rule holds only contains clauses, and robots.txt groups match product tokens, so robots.txt cannot tell the two crawlers apart."
+      ],
+      "reopen": "When the rule takes an exact-match clause: block Clarity with http.user_agent eq on the user agent it publishes, re-read from its source first, since the string carries a version."
+    },
+    "Scout": {
+      "weighed": "2027-01-02",
+      "issue": "#184",
+      "reasons": [
+        "Substring: a case-sensitive contains \"Scout\" also matches ScoutJet, which the public crawler-user-agents list describes as \"ScoutJet web crawler for content discovery\" (Mozilla/5.0 (compatible; ScoutJet; +http://www.scoutjet.com/)), and TactiScout (TactiScout/recruit (+http://find-it.world/TempCrawl/Crawltheque.php)), both read 2027-01-02, so the clause would reach crawlers this group is not aimed at (docs/04 section 6, first guard).",
+        "No published user agent: Project Scout (scout.killjoyai.com) publishes none, so the first guard's exception, an exact match on the operator's published string, has nothing to match. https://scout.killjoyai.com/, /robots.txt, /bot and /llms.txt answer Cloudflare 530, error 1033, and https://killjoyai.com/ is a \"Coming soon\" page (all read 2027-01-02). The one user agent on record, Scout/2.0 (+https://scout.killjoyai.com/), is the upstream reporter's observation in ai-robots-txt/ai.robots.txt issue #338, not the operator's publication."
+      ],
+      "reopen": "When Project Scout publishes an exact user-agent string: block it with an exact match on that string (http.user_agent eq) rather than contains."
     }
   }
 }

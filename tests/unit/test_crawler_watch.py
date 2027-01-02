@@ -165,6 +165,35 @@ def test_the_name_184_reported_later_is_blocked_and_no_longer_reported() -> None
     assert [agent.name for agent in without_clauses] == list(REPORTED_184_LATER)
 
 
+DEFERRED_2027_01_02 = {
+    "ClarityBot": "https://www.seoclarity.net/bot.html",
+    "Scout": "ScoutJet",
+}
+
+
+@pytest.mark.parametrize(("name", "collides_with"), sorted(DEFERRED_2027_01_02.items()))
+def test_each_name_deferred_on_2027_01_02_is_seen_under_the_first_guard(
+    name: str, collides_with: str
+) -> None:
+    deferred = json.loads((ROOT / crawlers.SEEN_FILE).read_text(encoding="utf-8"))["deferred"]
+    entry = deferred[name]
+    assert (entry["weighed"], entry["issue"]) == ("2027-01-02", "#184")
+    assert len(entry["reasons"]) == 2
+    assert "first guard" in entry["reasons"][0]
+    assert collides_with in entry["reasons"][0]
+    assert "http.user_agent eq" in entry["reopen"]
+    blocked, seen = crawlers.blocked_tokens(ROOT), crawlers.seen_names(ROOT)
+    assert name.lower() in seen
+    assert name.lower() not in blocked
+    assert crawlers.unreviewed(known(name), blocked, seen) == []
+
+
+@pytest.mark.parametrize("name", sorted(DEFERRED_2027_01_02))
+def test_control_without_the_deferral_each_of_the_two_would_be_reported(name: str) -> None:
+    [agent] = crawlers.unreviewed(known(name), crawlers.blocked_tokens(ROOT), set())
+    assert agent.name == name
+
+
 def test_the_policy_token_record_carries_its_date_issue_reasons_and_what_reopens_it() -> None:
     deferred = json.loads((ROOT / crawlers.SEEN_FILE).read_text(encoding="utf-8"))["deferred"]
     entry = deferred["__usage_ai-training"]
