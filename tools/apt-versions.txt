@@ -11,11 +11,6 @@
 # every package they pull in resolve to the same versions on every build, whatever the
 # live mirrors have published since.
 #
-# Move the timestamp only on purpose, when a package here must change or a new one is
-# needed that the snapshot does not hold: set a later DEBIAN_SNAPSHOT, re-pin here and in
-# the Dockerfile, bump tools/TOOLCHAIN_DIGEST in the same pull request, and run the
-# determinism audit on the branch (docs/09 section 3.4).
-#
 # Debian bookworm (snapshot.debian.org)
 git=1:2.39.5-0+deb12u3
 ca-certificates=20250419~deb12u1
