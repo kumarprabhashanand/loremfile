@@ -1,4 +1,4 @@
-"""`build --audit` must separate expected drift from real drift (docs/06 §8).
+"""`build --audit` must separate expected drift from real drift.
 
 Four media fixtures do not reproduce off the CI reference fleet: libx264, libvpx and
 libopus each choose SIMD kernels from the CPU features they find, and no ffmpeg flag
@@ -25,7 +25,6 @@ from loremfile.catalog import Catalog
 from loremfile.cli import _names_a_path, _report_audit
 from loremfile.manifest import Manifest
 
-#: The paths M3.6 found; docs/06 §4 records why.
 KNOWN_SENSITIVE = {
     "mp4/1080p-10s.mp4",
     "mp4/10mb.mp4",
@@ -33,7 +32,6 @@ KNOWN_SENSITIVE = {
     "opus/30s.opus",
     "opus/cbr-32k-30s.opus",
     "webm/720p-5s-vp9.webm",
-    # 1.11.0: the same VP9 and Opus encode in Matroska, marked before CI saw it (docs/11 §7.9b).
     "mkv/vp9-opus-720p-5s.mkv",
     # 1.14.0: libvpx again, on CI's AMD EPYC 9V45 against the author's Intel i5-8210Y.
     "webm/1080p-10s-vp9.webm",
@@ -69,7 +67,7 @@ def manifest_including(path: str) -> Manifest:
     return loaded
 
 
-def test_the_marked_paths_are_exactly_the_ones_m36_found() -> None:
+def test_the_marked_paths_are_exactly_the_known_sensitive_ones() -> None:
     """A new marker is a decision, not a detail: it should fail this test first."""
     marked = {f.path for f in Catalog.load().fixtures() if f.expected_drift}
     assert marked == KNOWN_SENSITIVE, (
@@ -142,7 +140,7 @@ def test_audit_is_reachable_from_the_command_line() -> None:
 def test_manifest_check_downgrades_a_marked_path_but_not_its_neighbours() -> None:
     """`manifest check` reports expected drift and keeps failing on everything else.
 
-    Measured in M3.6: two attempts of the same commit on the same runner label produced
+    Measured: two attempts of the same commit on the same runner label produced
     different bytes for `opus/30s.opus` and `webm/720p-5s-vp9.webm`. A check that cannot
     pass twice in a row is a check that someone eventually deletes — but downgrading it
     must not reach any other path, which is what the second half asserts.
@@ -159,7 +157,7 @@ def test_manifest_check_downgrades_a_marked_path_but_not_its_neighbours() -> Non
 
 def test_the_marked_paths_are_in_the_manifest_and_none_is_withheld() -> None:
     """They entered the manifest only with entries from the run whose artifact holds their
-    bytes (docs/11 §7.9b). Withholding a file before publication leaves no tombstone
+    bytes. Withholding a file before publication leaves no tombstone
     (docs/03 §7.1)."""
     manifest = Manifest.load()
     active = {entry["path"] for entry in manifest.active}

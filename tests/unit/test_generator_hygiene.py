@@ -1,6 +1,6 @@
 """Generators must draw from ctx, not from ambient randomness or the clock.
 
-docs/06 §4 promises this test exists: ``util/determinism`` patches those sources so
+``util/determinism`` patches those sources so
 third-party libraries keep working, but our own generator code has no excuse — it is
 handed ``ctx.rng``, ``ctx.stream`` and ``ctx.epoch``. A generator reading the real clock
 would produce different bytes on every build and break the immutability guarantee.

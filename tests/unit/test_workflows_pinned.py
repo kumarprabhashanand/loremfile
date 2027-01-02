@@ -1,11 +1,11 @@
-"""M1.4: no floating action tags, and no floating container images, in any workflow.
+"""No floating action tags, and no floating container images, in any workflow.
 
 A tag like ``actions/checkout@v7`` is mutable — whoever controls the tag controls what
 runs with this repository's ``GITHUB_TOKEN``. Every third-party step must name a commit
 SHA, and every job container must name an image digest.
 
 This is a test rather than a one-time review so the rule keeps holding as workflows are
-added in M3.1, M4.4 and M5.
+added.
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ def test_container_images_come_from_the_digest_file(workflow: Path) -> None:
     """A job container names the `setup` output, never a literal image.
 
     The claim being made checkable is **"tools/TOOLCHAIN_DIGEST is the only place the
-    digest lives"**. It was not true until M2: `ci.yml` and `infra.yml` each carried a
+    digest lives"**. It was not true: `ci.yml` and `infra.yml` each carried a
     copy, `toolchain.yml` kept them in step with a `sed` over `.github/workflows/*.yml`,
     and that rewrite is what required `workflows: write` — which `GITHUB_TOKEN` does not
     have, so every digest bump was rejected with *"refusing to allow a GitHub App to
@@ -61,7 +61,7 @@ def test_container_images_come_from_the_digest_file(workflow: Path) -> None:
     until the automation that depended on it ran.
 
     Without this test a future workflow reintroduces a literal and the next bump misses
-    it silently — the same shape of failure as the stale `docs/09` artifact listing.
+    it silently — the same shape of failure as the stale artifact listing.
     """
     offenders = []
     for number, line in enumerate(workflow.read_text(encoding="utf-8").splitlines(), start=1):
@@ -141,7 +141,7 @@ def test_the_guard_would_catch_a_reintroduced_literal() -> None:
 def test_a_push_trigger_always_names_its_branches_or_tags() -> None:
     """`paths:` alone matches a tag push as well. `toolchain.yml` had exactly that shape and
     built and published an image on both release tags, on `action-v1` and on a Dependabot
-    branch (docs/09 §3.6)."""
+    branch."""
     triggered = {}
     for path in WORKFLOWS:
         document = yaml.safe_load(path.read_text(encoding="utf-8"))

@@ -1,4 +1,4 @@
-"""What the public run logs and issue bodies may show (docs/09 §4).
+"""What the public run logs and issue bodies may show.
 
 Three rules, each with a control that watches it fire:
 
@@ -201,7 +201,7 @@ def test_a_failed_usage_read_prints_every_r2_row_and_still_no_traffic(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A read that failed keeps the whole R2 breakdown, which is cost data, in the log; the
-    zone's request counts stay out of it all the same (docs/11 §2 step 3)."""
+    zone's request counts stay out of it all the same."""
     stderr = run_usage(monkeypatch, series_fails=True).stderr
     assert "HeadObject" in stderr
     assert "GetObject" in stderr

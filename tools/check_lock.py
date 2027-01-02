@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Is `tools/requirements.lock` the faithful resolution of `tools/requirements.in`?
 
-Two questions, both about the artifacts rather than about the diff (docs/09 §4):
+Two questions, both about the artifacts rather than about the diff:
 
 1. **Is every constraint satisfied by what is pinned?** A floor nobody honoured is the
    failure the old rule was reaching for, and this asks it directly.

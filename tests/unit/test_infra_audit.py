@@ -1,4 +1,4 @@
-"""M4.4: the audit reports state, and `apply` reports the write.
+"""The audit reports state, and `apply` reports the write.
 
 The distinction is the whole point. `apply` used to PUT every ruleset phase unconditionally
 and say `updated` on every run whether or not anything differed; an audit that reused those
@@ -132,7 +132,7 @@ def test_a_phase_that_matches_reports_ok_not_updated() -> None:
 
 
 def test_an_unreadable_resource_is_a_warning_not_a_failure() -> None:
-    """docs/09 §3.4. A permission that cannot read a setting says nothing about whether
+    """A permission that cannot read a setting says nothing about whether
     the setting is right; failing on it makes the audit useless on the days it matters."""
     report = AuditReport()
     report.add("bot-management", UNREADABLE, "403")
@@ -265,10 +265,6 @@ def test_no_audit_check_calls_a_write_method() -> None:
     assert offenders == [], f"audit.py calls {offenders}; the audit reports, it does not converge"
 
 
-#: Audited but never applied by `apply.py`. Bucket locks are applied by the owner with an
-#: admin token via wrangler (`08` §2, T3) — CI holds no credential that can write them —
-#: so this one check has no `apply_` counterpart. Named explicitly rather than letting the
-#: guard below soften into a subset test, which would stop catching a dropped check.
 AUDIT_ONLY = {"bucket_locks"}
 
 
@@ -331,7 +327,7 @@ def test_an_audit_that_could_not_run_exits_two(monkeypatch: pytest.MonkeyPatch) 
 def test_unreadable_resources_alone_do_not_make_it_exit_non_zero(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """A 403 on one setting is a warning (docs/09 §3.4); it is not "could not run"."""
+    """A 403 on one setting is a warning; it is not "could not run"."""
     report = AuditReport(zone_id="z", hostname="loremfile.dev")
     report.add("bot-management", UNREADABLE, "403")
     report.add("setting:ssl", OK)
@@ -509,7 +505,7 @@ def test_a_refused_token_is_unreadable_not_ok(monkeypatch: pytest.MonkeyPatch) -
 def test_the_check_reads_the_account_path_with_the_r2_token(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The zone token must not be used here: it is zone-scoped on purpose (docs/08 §6)."""
+    """The zone token must not be used here: it is zone-scoped on purpose."""
     client = fake_account(monkeypatch, response({"rules": [lock_rule("pdf/")]}))
     monkeypatch.setattr(audit.locks, "committed_rules", lambda: [lock_rule("pdf/")])
     monkeypatch.setenv("R2_READ_TOKEN", R2_TOKEN)

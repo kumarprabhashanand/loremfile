@@ -1,4 +1,4 @@
-"""M3.3 images: generators, validators, negative tests, determinism tests.
+"""Images: generators, validators, negative tests, determinism tests.
 
 SVG gets the most negative tests of any format in the catalog, because it is the only
 one that renders as active content in a browser. A published SVG carrying a script

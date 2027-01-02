@@ -1,6 +1,6 @@
 """The scanner-paths custom rule, its probe, and the measurement of what it removes.
 
-docs/08 §5.7. The rule must block the paths it names and never anything under
+The rule must block the paths it names and never anything under
 `/.well-known/`. Both are asserted against the **committed** expression through a small
 evaluator of its own, so these tests do not only compare the module with itself.
 """
@@ -174,7 +174,7 @@ def collisions(paths: Iterable[str], taken: set[str]) -> list[str]:
 
 
 def published_names() -> set[str]:
-    """The first path segment of everything the site serves: a format is one (docs/00 G3), so
+    """The first path segment of everything the site serves: a format is one, so
     are the pages and the keys the build reserves, and so is each fixture's."""
     fixtures = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))["fixtures"]
     pages = json.loads((ROOT / "page-dates.json").read_text(encoding="utf-8"))
@@ -187,9 +187,9 @@ def published_names() -> set[str]:
 
 
 def test_no_blocked_path_begins_where_a_published_url_does() -> None:
-    """G3, never break a published URL: a blocked path can never be served later, so it must
+    """Never break a published URL: a blocked path can never be served later, so it must
     not begin with a format, a page or a reserved key. Plausible future formats are not
-    mechanical; docs/08 §5.7 records the reading made on 2026-11-08."""
+    mechanical."""
     taken = published_names()
     assert {"pdf", "avi", "sqlite", "docs", "legal", "status", "testing"} <= taken, "control"
     assert collisions([*scanners.EXACT, *scanners.PREFIXES], taken) == []

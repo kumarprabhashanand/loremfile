@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What must be true of the npm client's tarball *before* it is published (docs/09 §3.8).
+"""What must be true of the npm client's tarball *before* it is published.
 
 The sibling of `inspect_client_wheel.py`, and for the same reason: npm does not allow
 publishing a version twice, so a tarball that reaches it carrying the deploy tooling, an

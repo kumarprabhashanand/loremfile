@@ -1,4 +1,4 @@
-"""What `publish-npm.yml` may do with the tarball (docs/09 §3.8).
+"""What `publish-npm.yml` may do with the tarball.
 
 The trusted publisher allows `npm stage publish` only, so a workflow that drifted back to
 `npm publish` would fail at the registry — on a tag, after the inspection had passed. This

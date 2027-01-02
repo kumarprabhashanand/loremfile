@@ -1,4 +1,4 @@
-"""M1.7: text corpora — Latin lorem, per-script pseudo-text, emoji (docs/05 §7)."""
+"""Text corpora — Latin lorem, per-script pseudo-text, emoji."""
 
 from __future__ import annotations
 

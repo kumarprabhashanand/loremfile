@@ -1,10 +1,10 @@
-"""M3.6 media: generators, validators, negative tests, determinism tests.
+"""Media: generators, validators, negative tests, determinism tests.
 
 The spike that preceded this milestone ran every encoder twice in separate processes and
 again in a later invocation minutes apart — the second check being the one that caught
-openpyxl in M3.5, where same-invocation runs agreed and different invocations did not.
+openpyxl, where same-invocation runs agreed and different invocations did not.
 All fifteen recipes reproduced byte for byte, so ffmpeg's bit-exact flags and mutagen
-both hold, and docs/06 §4 now says so with dates.
+both hold.
 
 What the encoders cannot be trusted about is what a *player* needs, which is what the
 tests below check: that `moov` precedes `mdat`, that an HLS playlist names its segments

@@ -1,6 +1,6 @@
-"""M3.4 PDF: generators, validators, negative tests, determinism tests.
+"""PDF: generators, validators, negative tests, determinism tests.
 
-The encrypted fixture is the interesting one. docs/06 §4 claims fpdf2's encryption IV
+The encrypted fixture is the interesting one. fpdf2's encryption IV
 comes from the patched ``os.urandom`` — a Python-level call the determinism guard does
 reach. That claim is *plausible*, which is exactly what made fastavro's equivalent claim
 dangerous, so it is proved here rather than assumed.
@@ -28,8 +28,6 @@ CATALOG = Catalog.load()
 load_generators()
 load()
 
-# S105: this password is published on purpose — docs/05 §3.1 puts it in the
-# fixture description, because an encrypted fixture nobody can open is useless.
 USER_PASSWORD = "loremfile"  # noqa: S105
 
 
@@ -152,7 +150,7 @@ def test_encrypted_pdf_password_is_in_the_description() -> None:
 
 
 def test_encryption_is_deterministic() -> None:
-    """docs/06 §4 claims the IV comes from the patched os.urandom. Prove it."""
+    """The IV comes from the patched os.urandom. Prove it."""
     assert build("pdf/a4-encrypted-1page.pdf") == build("pdf/a4-encrypted-1page.pdf")
 
 
@@ -232,8 +230,8 @@ def test_the_form_has_six_fields_and_three_are_filled() -> None:
 def test_pypdf_draws_no_file_identifier_for_the_form(monkeypatch: pytest.MonkeyPatch) -> None:
     """pypdf 7.0.0 made the identifiers `generate_file_identifiers` writes random
     (`secrets.token_bytes`, where 6.21.4 took an md5). The form's /ID is fpdf2's, cloned with
-    the page, and `encrypt()` is the only other caller, which nothing here calls (docs/06 §4,
-    2026-11-09). A spy watches the real build; the control encrypts, so the spy can fire."""
+    the page, and `encrypt()` is the only other caller, which nothing here calls (2026-11-09).
+    A spy watches the real build; the control encrypts, so the spy can fire."""
     calls: list[int] = []
     original = pypdf.PdfWriter.generate_file_identifiers
 

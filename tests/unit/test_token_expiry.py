@@ -2,7 +2,7 @@
 
 It holds dates only — never a secret. A stale or malformed date here means the
 `rotation-due` issue never opens and a token expires silently, taking deploy, infra and
-health with it (docs/08 §6, docs/11 §7.3).
+health with it.
 """
 
 from __future__ import annotations
@@ -19,7 +19,6 @@ from loremfile.infra import tokens
 EXPIRY = Path(__file__).resolve().parents[2] / "infra" / "token-expiry.json"
 EXPECTED = {"T1", "T2", "T4", "T5", "T6"}
 
-#: The secret names docs/09 §2 says must exist in the `production` environment.
 SECRET_NAMES = {
     "CLOUDFLARE_API_TOKEN",
     "R2_ACCESS_KEY_ID",
@@ -74,9 +73,6 @@ def test_expiry_dates_are_in_the_future() -> None:
         if dt.date.fromisoformat(v["expires"]) < dt.date.today()
     ]
     assert not stale, "rotate these and update the file: " + "; ".join(stale)
-
-
-# --- rotation lead time (M4.3) ----------------------------------------------
 
 
 def test_every_recorded_token_reports_days_left() -> None:

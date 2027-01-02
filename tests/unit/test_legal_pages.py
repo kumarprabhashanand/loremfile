@@ -1,6 +1,6 @@
 """The two legal pages that name the operator: out of search, AI crawlers and every index.
 
-`/legal/imprint` carries the operator's name and address, `/legal/privacy` the name (ADR-028). The
+`/legal/imprint` carries the operator's name and address, `/legal/privacy` the name. The
 values never enter the repository, so nothing here can test them; these tests guard the
 parts that do live here — the edge header rule, the robots.txt specification, and the
 placeholder hygiene of the templates.
@@ -21,7 +21,6 @@ from loremfile.site import build, legal, routes
 
 ROOT = Path(__file__).resolve().parents[2]
 LEGAL_PAGES = {"/legal/imprint", "/legal/privacy"}
-#: ADR-032 rewrites `/legal/imprint/` to the page, so each rule names both forms.
 RULE_PATHS = LEGAL_PAGES | {f"{page}/" for page in LEGAL_PAGES}
 DIRECTIVE = "noindex, nofollow, nosnippet"
 AI_TOKENS = {
@@ -116,7 +115,6 @@ def ai_agent_rule() -> dict[str, Any]:
 def test_the_legal_rule_targets_exactly_the_two_pages_in_both_forms() -> None:
     expression = rule("legal_pages_noindex")["expression"]
     assert set(re.findall(r'http\.request\.uri\.path eq "([^"]+)"', expression)) == RULE_PATHS
-    # Negative control: the other legal pages stay indexable (ADR-016).
     assert "/legal/license" not in expression
     assert "/legal/terms" not in expression
 
@@ -221,9 +219,6 @@ def test_no_rule_anywhere_matches_the_policy_token_because_nothing_sends_it() ->
     for found in ruleset("http_response_headers_transform"):
         assert TRAINING_PREFERENCE not in str(found), found.get("ref")
     assert "Claude-Agent" in str(ai_agent_rule()), "control: a request-sending token is there"
-
-
-# --- the WAF rule that refuses what robots.txt only asks (ADR-030) -------------------
 
 
 def test_the_waf_rule_refuses_the_robots_tokens_that_send_requests() -> None:
@@ -363,8 +358,6 @@ def test_the_policy_token_the_watch_defers_is_not_a_waf_clause() -> None:
     assert "__usage_ai-training" not in waf
     assert "__usage_ai-training" not in AI_TOKENS
 
-
-# --- the trap: our own checks against the rule that guards the legal pages (docs/08 §5.7) ---
 
 OWN_AGENTS = {
     "verify": config.VERIFY_USER_AGENT,

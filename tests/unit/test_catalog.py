@@ -1,4 +1,4 @@
-"""M1.6 DoD: catalog schema and cross-file validation (docs/06 §3, docs/05 §1)."""
+"""Catalog schema and cross-file validation."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def test_loads_a_valid_catalog(catalog_dir: Path) -> None:
 
 
 def test_empty_catalog_directory_is_valid(catalog_dir: Path) -> None:
-    """Before M3 there are no catalog files; that is not an error."""
+    """There are no catalog files; that is not an error."""
     assert list(load(catalog_dir).fixtures()) == []
 
 
@@ -98,8 +98,8 @@ def test_invalid_hls_names_are_rejected(name: str) -> None:
 
 @pytest.mark.parametrize(("fmt", "name"), [("json", "index.json"), ("md", "index.md")])
 def test_a_name_the_index_rewrite_claims_is_reserved(fmt: str, name: str) -> None:
-    """`/{x}/index.json` and `/{x}/index.md` are rewritten to the site's own files (docs/08
-    §5.2), so a fixture with either name would be unreachable at its own URL."""
+    """`/{x}/index.json` and `/{x}/index.md` are rewritten to the site's own files,
+    so a fixture with either name would be unreachable at its own URL."""
     with pytest.raises(ValidationError, match=f"name '{name}' is reserved: the edge serves"):
         Fixture.model_validate(minimal_fixture(name=name, format=fmt))
 
@@ -136,9 +136,6 @@ def test_ext_is_everything_after_the_first_dot_of_the_last_segment(
     fmt: str, name: str, expected: str
 ) -> None:
     assert Fixture.model_validate(minimal_fixture(name=name, format=fmt)).ext == expected
-
-
-# --- required-field rules (docs/06 §3) ------------------------------------
 
 
 def test_expect_required_unless_edge_case() -> None:
@@ -339,9 +336,6 @@ def test_a_dependency_chain_is_fine(catalog_dir: Path) -> None:
     assert len(list(load(catalog_dir).fixtures())) == 3
 
 
-# --- charset rule (docs/05 §1 rule 7) -------------------------------------
-
-
 def test_text_mime_gets_utf8_appended() -> None:
     fmt = FormatCatalog.model_validate(
         minimal_format(
@@ -385,7 +379,7 @@ def test_binary_mime_is_left_alone() -> None:
     ],
 )
 def test_text_like_application_types_also_get_a_charset(mime: str) -> None:
-    """docs/06 §6 text hygiene: these are not text/* but must still carry a charset."""
+    """Text hygiene: these are not text/* but must still carry a charset."""
     fmt = FormatCatalog.model_validate(
         minimal_format(
             format="json", mime=mime, fixtures=[minimal_fixture(name="a.json", format="json")]
@@ -395,7 +389,7 @@ def test_text_like_application_types_also_get_a_charset(mime: str) -> None:
 
 
 def test_xhtml_is_not_auto_charset() -> None:
-    """docs/05 §1 rule 7 lists xhtml as an explicit override, so the loader leaves it."""
+    """xhtml is an explicit override, so the loader leaves it."""
     fmt = FormatCatalog.model_validate(
         minimal_format(
             format="xhtml",
@@ -410,7 +404,7 @@ def test_xhtml_is_not_auto_charset() -> None:
 
 
 def test_shipped_tag_vocabulary_loads() -> None:
-    """catalog/_tags.yaml must stay loadable and match docs/05 §4's list."""
+    """catalog/_tags.yaml must stay loadable."""
     catalog = Catalog.load()
     # Named, not counted: a count says nothing about which tag arrived or left, and the
     # vocabulary grows a term at a time with the family that needs it.

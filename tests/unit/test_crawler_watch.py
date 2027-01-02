@@ -1,8 +1,8 @@
-"""The weekly crawler watch: what it reports, and what it must never do (docs/09 §3.4).
+"""The weekly crawler watch: what it reports, and what it must never do.
 
 Two properties carry the weight. A run that could not read the list must leave the advisory
-issue alone — reporting `ok` there would close a real advisory on a run that learned nothing
-(`11` §7.2) — and the watch never edits a rule, because blocking an agent is a decision.
+issue alone — reporting `ok` there would close a real advisory on a run that learned nothing —
+and the watch never edits a rule, because blocking an agent is a decision.
 """
 
 from __future__ import annotations
@@ -307,8 +307,8 @@ def test_control_the_budget_scan_reads_the_committed_rule(monkeypatch: pytest.Mo
 
 def test_the_budget_is_one_rule_at_a_time_not_a_ruleset_total(tmp_path: Path) -> None:
     """Cloudflare limits one rule's expression ("The maximum length of a rule expression is
-    4,096 characters"), so two rules that together pass the line are both fine (docs/08 §5.7,
-    2026-11-08). The control below it is the same figures in one rule."""
+    4,096 characters"), so two rules that together pass the line are both fine (2026-11-08).
+    The control below it is the same figures in one rule."""
     each = crawlers.BUDGET_CHARACTERS // 2 + 1
     rules = tmp_path / "infra" / "rulesets"
     rules.mkdir(parents=True)
@@ -330,7 +330,7 @@ def test_the_budget_is_one_rule_at_a_time_not_a_ruleset_total(tmp_path: Path) ->
 def test_the_budget_scan_reads_the_scanner_rule_as_well_as_the_ai_rule(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The scan covers every committed rule, not the AI rule alone (docs/08 §5.7): with the
+    """The scan covers every committed rule, not the AI rule alone: with the
     line below both lengths it names both."""
     monkeypatch.setattr(crawlers, "BUDGET_CHARACTERS", 500)
     found = " ".join(crawlers.over_budget_expressions(ROOT))

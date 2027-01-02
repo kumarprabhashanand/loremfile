@@ -1,4 +1,4 @@
-"""M2.4: the probe must fail loudly rather than pass vacuously.
+"""The probe must fail loudly rather than pass vacuously.
 
 Every assertion in `probe.py` can pass for the wrong reason, and this file is mostly
 about that. The clearest case is the sandbox CSP on `/_probe/basic%2Ehtml`: if the
@@ -260,7 +260,7 @@ def test_fetch_has_no_retry_logic() -> None:
 
     Checked against the AST rather than the text. The first version of this test grepped
     the source and failed on `fetch`'s own docstring, which explains the rule it was
-    testing — exactly the false positive that moved the M3.4 generator-hygiene guard from
+    testing — exactly the false positive that moved the generator-hygiene guard from
     grep to AST. A prose mention is not a retry; a loop or a sleep is.
     """
     tree = ast.parse(textwrap.dedent(inspect.getsource(probe.fetch)))
@@ -459,7 +459,7 @@ def test_the_404_check_passes_when_a_non_zero_age_appears(
 
 
 def test_the_404_check_fires_if_caching_stops(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The direction that matters: docs/19 §3's cost model counts on this caching.
+    """The direction that matters: the cost model counts on this caching.
 
     Inverted twice now — once when the evidence said uncached, back again when better
     evidence said otherwise. It asserts the measured behaviour either way, so it reports a
@@ -669,9 +669,6 @@ def test_a_rate_inside_the_band_is_not_a_precondition_failure(
     assert "no 429" in detail
 
 
-# --- legal-pages-ai-agents (ADR-030) -------------------------------------------------
-
-
 def _refuses(tokens: list[str], paths: set[str]) -> Any:
     """The edge as the rule describes it: 403 for these tokens on these paths, and only there."""
 
@@ -690,7 +687,6 @@ def _legal_check() -> probe.ProbeReport:
 def test_the_legal_pages_check_reads_paths_and_tokens_from_the_committed_rule() -> None:
     """Empty-set control: every assertion below iterates these lists."""
     paths, tokens = probe.ai_agent_rule_terms()
-    # Both forms: ADR-032 rewrites `/legal/imprint/` to the page, so the rule names both.
     assert set(paths) == {"/legal/imprint", "/legal/imprint/", "/legal/privacy", "/legal/privacy/"}
     assert "OAI-AdsBot" in tokens
     assert "Google-Extended" not in tokens
@@ -741,7 +737,7 @@ def test_the_check_fails_when_one_token_is_not_refused(monkeypatch: pytest.Monke
 def test_the_check_waits_for_a_rule_that_is_still_propagating(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Runbook §7.2b: a probe straight after an apply sees the old edge for a while."""
+    """A probe straight after an apply sees the old edge for a while."""
     paths, tokens = probe.ai_agent_rule_terms()
     live = _refuses(tokens, set(paths))
     stale = {"left": 3}
@@ -808,7 +804,7 @@ class Answered:
 def test_the_probe_names_itself_and_the_agents_it_spoofs_go_as_written(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """docs/08 §5.7. The probe's own requests carry its agent; `agent_request` and the browser
+    """The probe's own requests carry its agent; `agent_request` and the browser
     control carry the strings they exist to send, because the legal-pages rule has to see
     them. The opener is replaced below `fetch`, so the header read is the one that is sent."""
     sent: list[str | None] = []

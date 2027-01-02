@@ -1,4 +1,4 @@
-"""The committed results of /compat (compat/results, docs/07 §8).
+"""The committed results of /compat (compat/results).
 
 Written by the workflow, never by hand; this holds that what is committed is whole: every
 in-scope file and reader pair has a cell, every path is in the manifest with its bytes, and the
@@ -246,7 +246,7 @@ def test_the_translations_are_visible_in_the_results(fmt: str) -> None:
 
 def test_the_namespaced_file_reads_in_every_xml_reader_on_every_version() -> None:
     """The first run read ElementTree's Clark notation as five `differs`; the adapter now
-    reports the local name, as the manifest and the other readers do (docs/07 §8)."""
+    reports the local name, as the manifest and the other readers do."""
     rows = {row["path"]: row for row in document("xml")["files"]}
     row = rows["xml/with-namespaces.xml"]
     assert row["expect"] == {"root_element": "catalogue"}

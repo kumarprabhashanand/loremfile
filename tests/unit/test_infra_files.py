@@ -1,8 +1,6 @@
-"""M2.1: `infra/` must be exactly what docs/08 specifies, and stay that way.
+"""`infra/` must be exactly what is specified, and stay that way.
 
-The files were generated from docs/08's own JSON blocks, so they cannot have been
-mistranscribed. This test keeps them that way: it re-parses the document and compares.
-That is the rule M3.6 settled — make a claim checkable when a future decision rests on
+That is the rule — make a claim checkable when a future decision rests on
 it. The desired state *is* the claim, and `apply.py` PUTs it into a live zone.
 """
 
@@ -45,7 +43,7 @@ def test_every_owned_phase_has_a_file_and_no_others_exist() -> None:
 
 
 def test_every_rule_has_a_stable_ref() -> None:
-    """docs/08 §5: refs are how an audit diffs rules; a missing one makes drift invisible."""
+    """Refs are how an audit diffs rules; a missing one makes drift invisible."""
     for name in SPEC:
         if not name.startswith("rulesets/"):
             continue
@@ -70,7 +68,7 @@ def test_the_settings_that_would_rewrite_response_bodies_are_off() -> None:
 
 
 def test_the_rate_limit_matches_the_free_plan_constraints() -> None:
-    """docs/08 §5.5: one rule, 10 s period, and cf.colo.id is mandatory in every rule."""
+    """One rule, 10 s period, and cf.colo.id is mandatory in every rule."""
     rules = load("rulesets/http_ratelimit.json")["rules"]
     assert len(rules) == 1
     limit = rules[0]["ratelimit"]
@@ -143,7 +141,6 @@ def test_site_keys_are_outside_every_locked_prefix() -> None:
     """The site is rewritten on every deploy; locking it would break deployment."""
     prefixes = {rule["prefix"] for rule in load("r2-locks.json")["rules"]}
     keys = ("index.html", "docs/", "legal/", "assets/", "manifest.json", "_probe/", "_formats/")
-    # `pdf` is the format page and `pdf/` the locked prefix: ADR-032 keeps them apart.
     for key in (*keys, ".well-known/", "schema/", "formats", "pdf"):
         assert not any(key.startswith(prefix) for prefix in prefixes), key
 
@@ -200,7 +197,7 @@ def test_every_other_file_keeps_exactly_the_headers_it_had() -> None:
 
 
 def test_no_two_header_rules_set_the_same_header_on_the_same_path_family() -> None:
-    """`08` §5.3's invariant: X-Robots-Tag is set by `files_noindex` on dotted paths and by
+    """The invariant: X-Robots-Tag is set by `files_noindex` on dotted paths and by
     `legal_pages_noindex` on extensionless ones, never both on one path."""
     rules = _header_rules()
     legal = set(EQ_PATH.findall(rules["legal_pages_noindex"]["expression"]))

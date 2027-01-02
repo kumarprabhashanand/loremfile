@@ -1,8 +1,8 @@
-"""Every `loremfile …` a workflow runs must be a command that exists (docs/09 §3).
+"""Every `loremfile …` a workflow runs must be a command that exists.
 
 This guard is written from two incidents, not from theory. `tokens-due` was named by
-`09` §4's `health.yml` block and had never been implemented; `infra audit` was named by
-§3.2 and §3.4 and had never been written. Both were caught by reading, which works right
+the `health.yml` block and had never been implemented; `infra audit` was named
+and had never been written. Both were caught by reading, which works right
 up until the week nobody reads. A workflow that invokes a command that does not exist
 fails at 04:17 on a Sunday, and the first symptom is a scheduled job that has been red
 for a month.

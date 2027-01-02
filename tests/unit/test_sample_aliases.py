@@ -1,4 +1,4 @@
-"""One guessable URL per format: `/{format}/sample.{format}` (docs/05 §8, catalogue 1.15.0).
+"""One guessable URL per format: `/{format}/sample.{format}` (catalogue 1.15.0).
 
 An alias is a new permanent path with the bytes of the file a format's page starts with. What has
 to hold: it equals its original byte for byte, it never names a file that only the CI reference

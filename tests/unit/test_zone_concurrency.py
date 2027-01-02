@@ -1,4 +1,4 @@
-"""Every job that reads or writes the zone's desired state runs one at a time (ADR-029).
+"""Every job that reads or writes the zone's desired state runs one at a time.
 
 Old issue #58 was a race, not drift: audit run 34905539807 read `http_response_headers_transform` at
 22:44:46 and saw three rules, while deploy run 34905529591 applied the fourth at 22:45:16-21.
@@ -43,7 +43,7 @@ def test_they_share_one_group_and_never_cancel_a_run_in_progress() -> None:
 
 
 def test_every_zone_job_queues_rather_than_replacing_a_pending_run() -> None:
-    """ADR-029: without `queue: max`, a third arrival cancels the one pending run, silently.
+    """Without `queue: max`, a third arrival cancels the one pending run, silently.
     GitHub accepts the key and honours it: the probe on 2026-10-17 queued three runs and all
     completed, while its control without the key cancelled the middle one. actionlint 1.7.12
     does not know the key; .github/actionlint.yaml silences that diagnostic alone."""
@@ -76,7 +76,7 @@ def test_the_determinism_job_and_health_stay_outside_the_group() -> None:
 
 
 def test_every_infra_apply_runs_inside_the_group() -> None:
-    """ADR-030: the custom-rule writer is `infra apply`, and it must stay serialised with
+    """The custom-rule writer is `infra apply`, and it must stay serialised with
     every other job that reads or writes the zone."""
     found: list[tuple[str, str, object]] = []
     for path in sorted(WORKFLOWS.glob("*.yml")):

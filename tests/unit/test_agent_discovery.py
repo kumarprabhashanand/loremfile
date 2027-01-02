@@ -2,7 +2,7 @@
 
 Checked against the specs as read on 2026-09-21 — contentsignals.org, RFC 8288 with the IANA
 link relation registry, RFC 9727, and Agent Skills Discovery v0.2.0 — and against one rule
-of this site's own: none of them may list or link a legal page (ADR-028).
+of this site's own: none of them may list or link a legal page.
 """
 
 from __future__ import annotations

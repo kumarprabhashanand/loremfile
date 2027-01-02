@@ -1,6 +1,6 @@
-"""release.yml's archive: the right tag, the right members, the published bytes (docs/09 §3.5).
+"""release.yml's archive: the right tag, the right members, the published bytes.
 
-The archive is the restore path when the bucket is gone (docs/11 §7.6), so every way of
+The archive is the restore path when the bucket is gone, so every way of
 getting it wrong without an error is pinned here: a tag that does not name the manifest's
 version; a previous release chosen wrongly, which makes a delta silently omit fixtures; a
 member fetched from anywhere but production; and release notes that never existed.

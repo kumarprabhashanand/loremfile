@@ -1,4 +1,4 @@
-"""M3.7 archives: generators, validators, negative tests, determinism tests.
+"""Archives: generators, validators, negative tests, determinism tests.
 
 The property that matters here is byte stability. Every container in this group stores
 something the machine knows and the fixture must not — a timestamp, an owner, a source
@@ -134,7 +134,7 @@ def test_the_aes_archive_opens_with_its_published_password() -> None:
 
 
 def test_the_aes_salt_comes_from_the_patched_crypto_rng() -> None:
-    """The control for the M3.7 correction (docs/06 §4).
+    """The control for the correction.
 
     pyzipper draws its salt from `Cryptodome.Random`, not `os.urandom`. Without the guard
     two builds differ, which is what the original claim missed; with it they are identical.

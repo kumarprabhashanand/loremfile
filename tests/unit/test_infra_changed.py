@@ -1,4 +1,4 @@
-"""`deploy.yml` applies `infra/` when it changed since the zone last converged (ADR-029).
+"""`deploy.yml` applies `infra/` when it changed since the zone last converged.
 
 Not since `HEAD~1`. The concurrency group keeps one pending run and a newer arrival replaces
 it, so a replaced deploy's commit is never deployed by its own run; an `infra/` change in it
@@ -229,7 +229,7 @@ def git(repo: Path, *args: str) -> str:
 @pytest.fixture
 def history(tmp_path: Path) -> dict[str, Any]:
     """deployed → replaced (changes infra/; its deploy was replaced while pending) → head
-    (touches nothing in infra/). The history ADR-029's leftover risk describes."""
+    (touches nothing in infra/)."""
     repo = tmp_path / "repo"
     repo.mkdir()
     git(repo, "init", "-q")
@@ -283,7 +283,7 @@ def test_it_can_also_say_unchanged(
     monkeypatch: pytest.MonkeyPatch, history: dict[str, Any]
 ) -> None:
     """Negative control: a `decide` that always said changed would pass the test above — and
-    would be "apply on every deploy", which ADR-029 rejects."""
+    would be "apply on every deploy"."""
     serve(monkeypatch, [run(12, history["replaced"]), run(11, history["deployed"])])
     decision = decide(
         repository="owner/loremfile", exclude_run=CURRENT, head=history["head"], cwd=history["repo"]

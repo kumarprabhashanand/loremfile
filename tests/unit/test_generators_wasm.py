@@ -1,4 +1,4 @@
-"""M3.7 WebAssembly: a module assembled byte by byte, and what makes it valid.
+"""WebAssembly: a module assembled byte by byte, and what makes it valid.
 
 The module is not compiled, so there is no toolchain version or build path in it and the
 bytes are the same everywhere. These tests read it back the way the validator does —

@@ -1,4 +1,4 @@
-"""M3.7 certificates: a self-signed Ed25519 certificate, its DER form, and a CSR.
+"""Certificates: a self-signed Ed25519 certificate, its DER form, and a CSR.
 
 Two properties matter more than the parsing. The key is derived from a **published** seed,
 so anyone can rebuild it and check the signature — that is what makes the fixture useful

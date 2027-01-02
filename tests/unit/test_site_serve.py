@@ -1,4 +1,4 @@
-"""`site serve` routes a request the way the edge does (ADR-032)."""
+"""`site serve` routes a request the way the edge does."""
 
 from __future__ import annotations
 

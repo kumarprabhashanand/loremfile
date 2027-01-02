@@ -1,4 +1,4 @@
-"""M3.7 mail: messages, an mbox, and the three fields that would otherwise drift.
+"""Mail: messages, an mbox, and the three fields that would otherwise drift.
 
 A message records more of the machine that wrote it than anything else in the catalog: a
 `Date`, a `Message-ID` usually built from the hostname, and a MIME boundary Python picks at

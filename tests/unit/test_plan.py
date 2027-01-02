@@ -1,7 +1,7 @@
-"""The phase-1 plan index, `catalog/_plan.yaml`, held against docs/05 and the catalog.
+"""The phase-1 plan index, `catalog/_plan.yaml`, held against the catalog.
 
-The index is written by hand from §3, so it can be wrong in two ways: it can disagree with
-§5's family totals (a row missed or invented), and it can disagree with the catalog (a
+The index is written by hand, so it can be wrong in two ways: it can disagree with
+the family totals (a row missed or invented), and it can disagree with the catalog (a
 built row it does not know, or a name that was never the catalog's). Each check below is a
 function over plain data so that every one can be shown to fire on a deliberately broken
 copy; a guard that has not been watched failing is not evidence about anything.
@@ -23,10 +23,6 @@ PLAN = yaml.safe_load((ROOT / "catalog" / "_plan.yaml").read_text(encoding="utf-
 MANIFEST = {e["path"]: e for e in Manifest.load().active}
 CATALOG = Catalog.load()
 
-#: Rows with phase 1 in their own catalog file that are not among §5's 416: each was added
-#: by a catalog release after the plan was written, and the value is that release, which
-#: the manifest's `added_in` must agree with. A new row with phase 1 and no place in §3's
-#: plan has to be added here by name, which is the point.
 OUTSIDE_THE_PLAN = {
     "vcf/vcard3-single-v2.vcf": "1.17.0",
     "vcf/vcard4-single-v2.vcf": "1.17.0",
@@ -57,8 +53,6 @@ OUTSIDE_THE_PLAN = {
     "mkv/vp9-opus-720p-5s.mkv": "1.11.0",
 }
 
-#: Plan rows whose own catalog file says phase 2. The manifest carries `phase`, so a
-#: published row's cannot be edited; §3 lists this one under "all P1" and §5 counts it.
 PLAN_ROWS_CATALOGUED_AS_PHASE_2 = ("wav/sine-440hz-3s-48k-24bit-stereo.wav",)
 
 #: Families with every plan row catalogued. A family joins when its last row does, so a
@@ -210,9 +204,6 @@ def test_the_parses_find_what_they_are_known_to_hold() -> None:
     assert {"png/640x480.png", "mkv/720p-5s.mkv", "mp4/720p-5s.mp4"} <= {
         p for p, (phase, _) in CATALOG_ROWS.items() if phase == 1
     }
-
-
-# -- the index against §5 ---------------------------------------------------------------
 
 
 def test_the_index_is_well_formed() -> None:

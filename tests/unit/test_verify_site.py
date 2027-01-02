@@ -1,4 +1,4 @@
-"""M4.1: the defacement check and the header rules' branches on site pages (docs/09 §3.2-3.3)."""
+"""The defacement check and the header rules' branches on site pages."""
 
 from __future__ import annotations
 
@@ -29,7 +29,6 @@ FILES = {
 }
 
 
-#: The zone's `security_header` setting (docs/08 §3), which the edge adds to every response.
 ZONE_HSTS = "max-age=31536000; includeSubDomains"
 
 
@@ -39,7 +38,6 @@ class Edge:
     def __init__(self) -> None:
         self.bodies = {routes.public_path(key): body for key, body in FILES.items()}
         self.bodies |= {"/pdf/": FILES["pdf"], "/docs/": FILES["docs"]}
-        # ADR-032 makes the trailing-slash form reach the same page.
         self.bodies |= {f"/{key}/": FILES[key] for key in routes.LEGAL_KEYS}
         self.overrides: dict[str, Response] = {}
         self.calls: list[str] = []
@@ -91,7 +89,7 @@ def test_a_site_that_matches_its_build_passes_and_every_key_was_fetched(
 
 
 def test_a_zone_that_stopped_sending_hsts_is_reported(site: Path, edge: Edge) -> None:
-    """The site check reads the header off the home page it already fetched (docs/08 §3)."""
+    """The site check reads the header off the home page it already fetched."""
     home = edge("/")
     edge.overrides["/"] = verify_live.Response(
         status=200,
@@ -182,7 +180,7 @@ def test_file_headers_on_a_page_mean_the_index_html_exclusion_broke(site: Path, 
 def test_a_legal_page_reached_with_a_trailing_slash_must_still_be_noindex(
     site: Path, edge: Edge
 ) -> None:
-    """The rewrite feeds both the header rule and the WAF rule (docs/08 §5.3, ADR-032)."""
+    """The rewrite feeds both the header rule and the WAF rule."""
     headers = {"content-type": "text/html; charset=utf-8", **verify_live.EXPECTED_PAGE_HEADERS}
     edge.overrides["/legal/imprint/"] = Response(
         status=200, headers=headers, body=FILES["legal/imprint"]
@@ -201,7 +199,7 @@ def test_a_missing_slash_rewrite_is_reported(site: Path, edge: Edge) -> None:
 
 def test_a_broken_index_rewrite_fails_the_site_check(site: Path, edge: Edge) -> None:
     """The public `/{format}/index.json`, not the `_formats/` key behind it, is what the site
-    check fetches, so a rewrite that stops reaching the key fails the deploy (docs/08 §5.2)."""
+    check fetches, so a rewrite that stops reaching the key fails the deploy."""
     assert "/pdf/index.json" in {routes.public_path(key) for key in FILES}
     del edge.bodies["/pdf/index.json"]
     found = failures(verify_live.site_findings(site))
@@ -210,7 +208,7 @@ def test_a_broken_index_rewrite_fails_the_site_check(site: Path, edge: Edge) -> 
 
 
 def test_a_twin_is_fetched_at_its_index_md_url_and_compared(site: Path, edge: Edge) -> None:
-    """Twins are verified like every other key, through the rewrite (docs/08 §5.2)."""
+    """Twins are verified like every other key, through the rewrite."""
     edge.bodies["/pdf/index.md"] = b"# defaced\n"
     found = failures(verify_live.site_findings(site))
     mismatched = [path for path, status, _ in found if status is Status.HASH_MISMATCH]

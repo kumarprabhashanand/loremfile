@@ -1,4 +1,4 @@
-"""The five snippets on /docs/languages, and the job that runs them (docs/07 §5).
+"""The five snippets on /docs/languages, and the job that runs them.
 
 The page includes the files rather than quoting them, so page and code cannot drift. What
 *can* drift is the set: a sixth snippet added to the page and never run, or a file quietly

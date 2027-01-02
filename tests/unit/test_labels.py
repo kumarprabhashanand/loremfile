@@ -1,4 +1,4 @@
-"""Labels are authored, and a number in one must be measured (docs/05 §1 rule 9).
+"""Labels are authored, and a number in one must be measured.
 
 A label names what sets a file apart on its page, for the page title and description. It is
 written by a person, so it can say "16-bit big-endian" only because a validator measured
@@ -215,7 +215,7 @@ def test_the_labelled_titles_and_descriptions_fit_and_say_test() -> None:
 
 
 def test_tiffs_description_leads_with_its_big_endian_file() -> None:
-    """The catalog's order is the label order (docs/05 §1 rule 9). tiff lists its big-endian
+    """The catalog's order is the label order. tiff lists its big-endian
     fixture first so the description's labels open with it; a demand title carries no labels
     since 2026-11-13, so the order now reaches the description alone."""
     info = CATALOG.format_by_name["tiff"]
@@ -301,7 +301,7 @@ def test_jpg_and_sqlite_are_titled_as_people_type_them_and_the_label_would_lose_
 
 
 def test_a_labelled_title_that_cannot_fit_its_first_label_stops_the_build() -> None:
-    """ogg and arrow keep the labelled title (docs/05 §1 rule 9): shorten a label before
+    """ogg and arrow keep the labelled title: shorten a label before
     dropping a keyword, and the head is never cut."""
     wide = "Sample PDF file: "
     fits = "x" * (TITLE_LIMIT - len(wide))

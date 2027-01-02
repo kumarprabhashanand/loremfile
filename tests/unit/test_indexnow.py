@@ -79,7 +79,7 @@ def test_changed_pages_become_absolute_urls_on_this_host() -> None:
 
 
 def test_the_legal_pages_are_never_announced() -> None:
-    """ADR-028: kept out of every index; announcing them would contradict the noindex header
+    """Kept out of every index; announcing them would contradict the noindex header
     and the WAF rule. The control is the page beside them, which is announced."""
     uploaded = [*routes.LEGAL_KEYS, *routes.LEGAL_TWINS, "docs/faq"]
     pages = indexnow.changed_pages(uploaded)

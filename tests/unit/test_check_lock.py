@@ -1,4 +1,4 @@
-"""The dependency-lock guard (tools/check_lock.py, docs/09 §4).
+"""The dependency-lock guard (tools/check_lock.py).
 
 The constraint half is pure and is tested here with its controls. The regeneration half
 needs pip-compile and the network, so CI runs it for real on every job rather than a test
@@ -64,9 +64,6 @@ def test_comments_and_blank_lines_are_not_requirements(line: str) -> None:
 def test_names_are_compared_the_way_pypi_normalises_them() -> None:
     """`tomli_w` in one file and `tomli-w` in the other is the same package."""
     assert check_lock.unsatisfied("tomli_w\n", {"tomli-w": check_lock.Version("1.2.0")}) == []
-
-
-# --- the image's inputs hash (tools/inputs-sha.sh, docs/09 §4) ---------------------------
 
 
 def inputs_sha(root: Path) -> str:

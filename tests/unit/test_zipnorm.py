@@ -1,4 +1,4 @@
-"""M1.7: zip normalisation makes zip-based fixtures reproducible (docs/06 §4)."""
+"""Zip normalisation makes zip-based fixtures reproducible."""
 
 from __future__ import annotations
 

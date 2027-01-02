@@ -1,4 +1,4 @@
-"""M1.6 DoD: the manifest lock rule, tombstones, sums and formats.json (docs/04, 06 §7).
+"""The manifest lock rule, tombstones, sums and formats.json (docs/04).
 
 The lock rule is the single promise this project makes to its users, so it gets the
 most tests: a published path's bytes, sha256 and mime can never change.
@@ -352,6 +352,6 @@ def test_schema_rejects_a_fixture_over_the_size_cap() -> None:
 def test_committed_manifest_validates_if_present() -> None:
     path = config.manifest_path()
     if not path.is_file():
-        pytest.skip("no manifest.json yet; the first fixtures arrive in M3")
+        pytest.skip("no manifest.json yet")
     document = json.loads(path.read_text(encoding="utf-8"))
     Draft202012Validator(schema()).validate(document)

@@ -3,13 +3,6 @@
 # The Ruby adapter: one reader, one file, one JSON object on stdout (compat/README.md).
 #
 #   ruby adapter.rb <reader-id> <path> [--password P] [--delimiter D]
-#
-# What ships with Ruby, and no imports of this repository: the standard library, the default and
-# bundled gems (csv and rexml load with a plain `require` on a fresh install, docs/07 section 8) and
-# RubyGems' own tar reader. Each reader opens the file the way its own documentation shows, reads
-# all of it, and reports only what the reader gives natively, under the manifest's names. Ruby has
-# no standard-library reader for zip, images or WAV, so those formats have no reader here
-# (compat/readers.yaml). A `require` that fails answers `no-reader`.
 require 'json'
 require 'openssl'
 require 'zlib'

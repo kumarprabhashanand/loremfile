@@ -1,7 +1,7 @@
 """Catalogue 1.10.0: four files each for wav, mkv, parquet and pptx, each difference measured.
 
 mkv gets three here; its fourth, VP9 and Opus in Matroska, is `expected_drift` and ships in
-a pull request of its own (docs/11 §7.9b). Every file is built twice in fresh directories
+a pull request of its own. Every file is built twice in fresh directories
 and must match itself. Every control builds the same file *without* its one declared
 difference and watches the validator refuse it, so a refusal can only be about that
 difference, never about a duration or a size that happened to differ too.
@@ -198,7 +198,7 @@ def test_each_deck_is_refused_without_its_difference(tmp_path):
 
 @pytest.mark.container
 def test_the_charts_embedded_workbook_carries_the_epoch_not_the_clock(built):
-    """XlsxWriter stamps the wall clock from below the determinism guard (docs/06 §4); the
+    """XlsxWriter stamps the wall clock from below the determinism guard; the
     generator pins it. Without that, two builds a minute apart differ in exactly this file."""
     with zipfile.ZipFile(io.BytesIO(built["pptx/with-chart.pptx"])) as deck:
         embedded = [n for n in deck.namelist() if n.startswith("ppt/embeddings/")]

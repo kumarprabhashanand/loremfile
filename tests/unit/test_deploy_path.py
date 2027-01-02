@@ -1,4 +1,4 @@
-"""M4.4: the deploy's bucket side, and the arithmetic the launch set has to keep.
+"""The deploy's bucket side, and the arithmetic the launch set has to keep.
 
 `r2.py` is the only place that talks to R2, so these run it against a fake client. What
 is being tested is not boto3 — it is that the deploy asks the bucket the right questions:
@@ -21,10 +21,6 @@ from loremfile.catalog import ALIAS_GENERATOR, Catalog, Status
 from loremfile.infra import locks, r2
 from loremfile.infra.upload import MULTIPART_THRESHOLD
 
-#: The staged first publish (`docs/09` §3.2). Ten small fixtures across ten prefixes,
-#: chosen to exercise both sides of the CSP asymmetry, the charset'd content types and
-#: the binary ones — the header contract is written into object metadata at upload and
-#: frozen there by the bucket lock, so it has exactly one chance to be right.
 STAGED_FIRST_PUBLISH = (
     "pdf/minimal.pdf",
     "svg/simple-shapes.svg",
@@ -138,7 +134,7 @@ def test_missing_in_bucket_skips_what_is_published() -> None:
 def test_missing_in_bucket_never_selects_an_expected_drift_path() -> None:
     """Rebuilding one here would produce bytes the manifest does not describe, and
     `manifest check` would then fail on a fixture the deploy was never going to upload.
-    The carry-forward artifact is the only source for these (docs/09 §3.2 gate 2)."""
+    The carry-forward artifact is the only source for these."""
     chosen = build_module.select(
         CATALOG, selection=Selection.MISSING_IN_BUCKET, in_bucket=nothing_published
     )
@@ -184,22 +180,10 @@ def _unlocked(keys: list[str], rules: list[dict[str, Any]]) -> list[str]:
 
 # --- the launch set reconciles ----------------------------------------------
 
-#: `docs/05` §9 and ADR-024. The launch set is an explicit list, not a query.
 LAUNCH_SET = 228
 
-#: Rows M3.7 (archives, fonts, mail, calendar, cert, wasm, web) and M3.8 (edge) still
-#: have to add. Maintained by hand **on purpose**: it is the one number that cannot be
-#: derived from the repository, so the test turns "someone added fixtures without
-#: thinking about the launch scope" into a failing build rather than a slow drift.
-#:
-#: It is zero as of M3.8: every row `05` §9 names is now in the catalog. It stays here
-#: rather than being deleted, because the next fixture added outside the launch set has
-#: to make that explicit — a catalogued row with nothing to decrement means the launch
-#: set itself is changing, which is a `05` §9 and ADR-024 decision.
-REMAINING_M37_M38 = 0  # M3.7 and M3.8 are catalogued; §9 is fully enumerated
+REMAINING_LAUNCH_ROWS = 0
 
-#: Fixtures catalogued after launch day, listed one by one in `05` §9. The launch set is
-#: a historical number and does not move; this is how the catalog grows without blurring it.
 AFTER_LAUNCH = (
     "csv/people-10-quoted-commas.csv",
     "edge/pdf-zip-polyglot.pdf",
@@ -256,9 +240,7 @@ AFTER_LAUNCH = (
     "pptx/with-table.pptx",
     "pptx/with-hidden-slide.pptx",
     "pptx/aspect-4-3-5slides.pptx",
-    # 1.11.0: the fourth mkv file, alone because it is expected_drift (docs/11 §7.9b).
     "mkv/vp9-opus-720p-5s.mkv",
-    # 1.12.0: the phase-1 document rows that were not in the launch set (docs/05 §3.1, §3.5).
     "pdf/a4-100pages.pdf",
     "pdf/mixed-sizes-3pages.pdf",
     "pdf/a4-with-links-1page.pdf",
@@ -284,7 +266,6 @@ AFTER_LAUNCH = (
     "rtf/with-table-and-formatting.rtf",
     "epub/epub2-3chapters.epub",
     "epub/with-images.epub",
-    # 1.13.0: the phase-1 image rows that were not in the launch set (docs/05 §3.2).
     "png/3840x2160.png",
     "png/indexed-8bit-256x256.png",
     "png/16bit-256x256.png",
@@ -303,7 +284,6 @@ AFTER_LAUNCH = (
     "svg/text-and-gradient.svg",
     "svg/viewbox-responsive.svg",
     "svg/icons-24x24.svg",
-    # 1.14.0: the phase-1 video rows that were not in the launch set (docs/05 §3.3).
     "mp4/720p-30s.mp4",
     "mp4/1080p-60s.mp4",
     "mp4/4k-5s.mp4",
@@ -313,7 +293,6 @@ AFTER_LAUNCH = (
     "webm/1080p-10s-vp9.webm",
     "webm/720p-5s-vp8.webm",
     "webm/alpha-vp9-512x512-5s.webm",
-    # 1.16.0: the phase-1 audio rows that were not in the launch set (docs/05 §3.4).
     "mp3/sweep-20-20khz-10s.mp3",
     "mp3/noise-white-5s.mp3",
     "mp3/128kbps-30s.mp3",
@@ -333,16 +312,16 @@ def test_the_launch_set_still_adds_up() -> None:
     originals = {f.path for f in CATALOG.fixtures() if f.generator != ALIAS_GENERATOR}
     active = {p for p in originals if CATALOG.by_path[p].status is Status.ACTIVE}
     assert set(AFTER_LAUNCH) <= originals, "control: the post-launch rows are catalogued"
-    assert len(active) - len(AFTER_LAUNCH) + REMAINING_M37_M38 == LAUNCH_SET, (
+    assert len(active) - len(AFTER_LAUNCH) + REMAINING_LAUNCH_ROWS == LAUNCH_SET, (
         f"{len(active)} catalogued less {len(AFTER_LAUNCH)} added after launch, plus "
-        f"{REMAINING_M37_M38} remaining != {LAUNCH_SET}. A fixture added after launch is "
+        f"{REMAINING_LAUNCH_ROWS} remaining != {LAUNCH_SET}. A fixture added after launch is "
         "named in AFTER_LAUNCH; the launch set itself is a decision, not a test edit."
     )
 
 
 def test_every_catalogued_fixture_is_in_the_manifest() -> None:
     """228 in the manifest, none withheld. The five `expected_drift` rows entered with the
-    entries of the CI run whose artifact holds their bytes (docs/11 §7.9b)."""
+    entries of the CI run whose artifact holds their bytes."""
     manifest = json.loads((Path(__file__).resolve().parents[2] / "manifest.json").read_text())
     published = {e["path"] for e in manifest["fixtures"]}
     catalogued = {f.path for f in CATALOG.fixtures()}
@@ -353,7 +332,7 @@ def test_every_catalogued_fixture_is_in_the_manifest() -> None:
     }
 
     assert published == catalogued
-    assert len(files) - len(AFTER_LAUNCH) + REMAINING_M37_M38 == LAUNCH_SET
+    assert len(files) - len(AFTER_LAUNCH) + REMAINING_LAUNCH_ROWS == LAUNCH_SET
     assert not [f.path for f in CATALOG.fixtures() if f.awaiting_publication]
     assert {f.path for f in CATALOG.fixtures() if f.expected_drift} <= published
 
@@ -382,7 +361,7 @@ def test_only_refuses_a_path_the_manifest_does_not_hold() -> None:
 
 
 def test_the_staged_set_named_in_the_docs_exists_and_spans_the_header_branches() -> None:
-    """`docs/09` §3.2's staged set is only useful if it exercises both sides of the CSP
+    """The staged set is only useful if it exercises both sides of the CSP
     asymmetry and the charset'd and binary content types. If a path is ever renamed, this
     fails here rather than in a dispatch that half-publishes."""
     manifest = json.loads((Path(__file__).resolve().parents[2] / "manifest.json").read_text())

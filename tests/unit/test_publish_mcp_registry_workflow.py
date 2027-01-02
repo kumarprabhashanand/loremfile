@@ -1,4 +1,4 @@
-"""What `publish-mcp-registry.yml` may do (docs/09 §3.9).
+"""What `publish-mcp-registry.yml` may do.
 
 It publishes the official MCP registry entry, and nothing about a release may do that for
 it: dispatch only, from main, the OIDC identity on the publishing job alone, a pinned and

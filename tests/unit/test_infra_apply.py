@@ -1,4 +1,4 @@
-"""M2.2: apply.py against a fake API, with the zone-scoping guard first (docs/08 §6).
+"""apply.py against a fake API, with the zone-scoping guard first.
 
 Ruleset entry points are written with a full PUT, and this account holds two unrelated
 production zones. A request aimed at the wrong zone id does not drift someone else's
@@ -157,7 +157,7 @@ def test_a_read_only_setting_is_skipped_not_failed() -> None:
 
 
 def test_a_403_becomes_manual_with_a_dashboard_path_and_does_not_fail() -> None:
-    """Permission names are still being confirmed (docs/08 §6); a refusal is not a crash."""
+    """Permission names are still being confirmed; a refusal is not a crash."""
     client = FakeClient(
         {f"GET /zones/{OUR_ZONE}/bot_management": Response(403, {"success": False, "errors": []})}
     )

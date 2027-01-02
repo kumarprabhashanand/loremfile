@@ -1,6 +1,6 @@
-"""M4.3: R2 operations, and the dimension the cost model actually depends on.
+"""R2 operations, and the dimension the cost model actually depends on.
 
-`docs/19` §3 rests on whether a GET for a missing key counts as a Class B operation.
+It rests on whether a GET for a missing key counts as a Class B operation.
 The measurement that answers it fires **unique** paths, because 404s are cached
 (`03` §3) and repeating one path would measure the cache instead — the same shape of
 error as `cf-cache-status`: the system's own behaviour standing between the instrument
@@ -96,9 +96,6 @@ def test_the_query_asks_for_the_dimensions_the_model_needs() -> None:
         assert field in usage.OPERATIONS_QUERY
 
 
-# --- the daily series (docs/19 §3.2) ----------------------------------------
-
-
 def daily_row(date: str, action: str, status: str, requests: int) -> dict[str, Any]:
     return {
         "sum": {"requests": requests},
@@ -109,7 +106,7 @@ def daily_row(date: str, action: str, status: str, requests: int) -> dict[str, A
 def test_the_daily_series_separates_the_rate_from_the_running_total(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Month-to-date cannot express a rate; the baseline in `docs/19` §3.2 is a series."""
+    """Month-to-date cannot express a rate; the baseline is a series."""
     monkeypatch.setenv("CLOUDFLARE_ANALYTICS_TOKEN", "t")
     monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "a")
     monkeypatch.setattr(

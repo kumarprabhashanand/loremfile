@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Is the dependency lock the faithful resolution of tools/requirements.in (docs/09 §4)?
-#
 # The question used to be asked of the diff — "requirements.in changed, so the lock and
 # the digest must have changed too" — and that gets the common case backwards: a floor
 # raised to a version the lock already pins is a legitimate no-op, and the rule turned it

@@ -277,7 +277,7 @@ def test_a_published_files_bytes_and_props_are_what_they_were(path, tmp_path) ->
 def test_the_avif_props_are_what_they_were_and_its_bytes_are_cpu_dependent_so_not_compared(
     tmp_path,
 ) -> None:
-    """Its encoder may choose kernels by CPU, so CI's bytes are the published ones (docs/06 §4);
+    """Its encoder may choose kernels by CPU, so CI's bytes are the published ones;
     what is checked here is that the generator still produces a file the validator reads the
     same way."""
     path = "avif/640x480.avif"
