@@ -44,8 +44,8 @@
     "sha256": "89395c1c41ded093320735617cb5fba1265ea9f5d4446dfe7f2a7fc036d0d169"
   },
   "compat": {
-    "date": "2026-12-02",
-    "sha256": "225e04ad555a4ed227fc5318377f73298b655e03e64dbd7eb2764270b5c4a677"
+    "date": "2027-01-02",
+    "sha256": "86ccb36efa476cfff30b402f19cf4795455d86f3f810e74498fc4fa43ebfdf36"
   },
   "compat/csv": {
     "date": "2026-12-02",
@@ -64,8 +64,8 @@
     "sha256": "4ea6a2f40d109c67b5bc0430674127c397ff89bdb0684b43c608caea77e78433"
   },
   "compat/jpg": {
-    "date": "2026-12-29",
-    "sha256": "80336a0f0556b135cf2bc074b44c8c49619f732d7df82dbba7d88504e5bc93d9"
+    "date": "2027-01-02",
+    "sha256": "58fb83d6b052aa740422f899e1ff81e7dfabc8a7d58e02de0accbd55905edb1f"
   },
   "compat/json": {
     "date": "2026-12-02",
