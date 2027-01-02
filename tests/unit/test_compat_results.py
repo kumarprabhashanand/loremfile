@@ -26,7 +26,7 @@ CONFIG = scope.load_config()
 MANIFEST = scope.load_manifest()
 RESULTS = ROOT / "compat" / "results"
 FORMATS = CONFIG["scope"]["formats"]
-AWAITING_A_RUN = {"jpg/exif-orientation-6-640x480-v2.jpg": "jpg/exif-orientation-6-640x480.jpg"}
+AWAITING_A_RUN = {}
 
 
 def document(fmt: str) -> dict[str, Any]:

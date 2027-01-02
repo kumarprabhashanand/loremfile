@@ -645,7 +645,17 @@ def test_a_file_added_to_the_manifest_after_a_run_is_not_required_of_that_runs_r
         document["files"] = [r for r in document["files"] if r["path"] not in after]
         document["skipped"] = [s for s in document["skipped"] if s["path"] not in after]
         (results / f"{fmt}.json").write_text(json.dumps(document))
-    assert check.problems(results, CONFIG, MANIFEST) == [], "newer files are not required"
+
+    def in_scope(version: str) -> set[str]:
+        files, skipped = scope.corpus(check.as_of(MANIFEST, version), CONFIG)
+        return {f["path"] for f in [*files, *skipped]}
+
+    superseded_since = in_scope("1.15.1") - in_scope(MANIFEST["catalog_version"])
+    assert "jpg/exif-orientation-6-640x480.jpg" in superseded_since, "control: superseded in 1.18.0"
+    problems = check.problems(results, CONFIG, MANIFEST)
+    assert all("no row for in-scope " in problem for problem in problems), problems
+    missing = {problem.rsplit(" ", 1)[-1] for problem in problems}
+    assert missing == superseded_since, "newer files are not required"
     wav = json.loads((results / "wav.json").read_text())
     wav["files"] = [r for r in wav["files"] if r["path"] != "wav/10mb.wav"]
     (results / "wav.json").write_text(json.dumps(wav))

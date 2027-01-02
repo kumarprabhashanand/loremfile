@@ -1334,7 +1334,7 @@
    "url": "https://loremfile.dev/jpg/exif-orientation-3-640x480.jpg"
   },
   {
-   "bytes": 16048,
+   "bytes": 16040,
    "cells": {
     "go/image/jpeg": {
      "go-1.26": {
@@ -1449,10 +1449,10 @@
    },
    "kind": "ordinary",
    "no_reader": [],
-   "path": "jpg/exif-orientation-6-640x480.jpg",
+   "path": "jpg/exif-orientation-6-640x480-v2.jpg",
    "role": "ordinary",
-   "sha256": "bba067a21d2463486b5f51d34951d7bcaea760762ad20179ca832d86c3e48bec",
-   "url": "https://loremfile.dev/jpg/exif-orientation-6-640x480.jpg"
+   "sha256": "36ee320f0b132412f6f3c6eaf659780350953d4bed12522a4e93a923fcdf56e8",
+   "url": "https://loremfile.dev/jpg/exif-orientation-6-640x480-v2.jpg"
   },
   {
    "bytes": 16011,
